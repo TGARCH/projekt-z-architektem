@@ -83,67 +83,67 @@ export function panelWarianty(el, D, { nr, phi, onZmiana }) {
   let sel = { ...D.projekt, ...(st?.sel || {}) }, par = { ...D.parametry, ...(st?.par || {}) };
   const zapisz = () => { try { localStorage.setItem(KLUCZ, JSON.stringify({ sel, par })); } catch { } };
   const K = D.kategorie;
+  const GLOWNE = ['sciany_zew', 'ogrzewanie', 'wentylacja', 'okna', 'dach', 'pv'];
+  const wybor = k => `<label class="wk-kat"><span>${esc(K[k].nazwa)}</span>
+    <select data-k="${k}">${K[k].opcje.map(x => `<option value="${esc(x.id)}">${esc(x.nazwa)}</option>`).join('')}</select></label>`;
   el.innerHTML = `<div class="wk">
-    <div class="wk-wybor">
-      <div class="wk-presety">${Object.keys(D.presety).map(n => `<button data-preset="${esc(n)}">${esc(n)}</button>`).join('')}</div>
-      ${Object.entries(K).map(([k, c]) => `<label class="wk-kat"><span>${esc(c.nazwa)}</span>
-        <select data-k="${k}">${c.opcje.map(x => `<option value="${esc(x.id)}">${esc(x.nazwa)}</option>`).join('')}</select>
-        <small data-info="${k}"></small></label>`).join('')}
-      <details class="wk-par"><summary>Ceny energii i założenia</summary><div class="pola">
-        ${[['cena_prad', 'Prąd, zł/kWh'], ['cena_gaz', 'Gaz, zł/kWh'], ['gaz_stale_rok', 'Gaz – opłaty stałe, zł/rok'], ['cena_pellet_t', 'Pellet, zł/t'],
-           ['cena_sprzedaz_pv', 'Sprzedaż nadwyżki PV, zł/kWh'], ['autokonsumpcja_pv', 'Autokonsumpcja PV (0–1)'], ['lata', 'Horyzont, lata'], ['q_int', 'Zyski wewn., W/m²']]
-          .map(([id, n]) => `<span>${n}</span><input data-p="${id}" type="number" step="any" value="${par[id]}">`).join('')}
-      </div><button data-reset class="wk-reset">Przywróć projekt i ceny domyślne</button></details>
-    </div>
-    <div class="wk-wynik" id="wkWynik"></div>
+    <div id="wkGlowne"></div>
+    <div class="wk-sel">${GLOWNE.map(wybor).join('')}</div>
+    <details class="wk-roz"><summary>Więcej opcji – elewacja, działowe, strop, podłoga</summary>
+      <div class="wk-sel">${Object.keys(K).filter(k => !GLOWNE.includes(k)).map(wybor).join('')}</div></details>
+    <details class="wk-roz"><summary>Gotowe zestawy</summary>
+      <div class="wk-presety">${Object.keys(D.presety).map(n => `<button data-preset="${esc(n)}">${esc(n)}</button>`).join('')}</div></details>
+    <div id="wkSzczegoly"></div>
+    <details class="wk-roz"><summary>Ceny energii i założenia</summary><div class="pola">
+      ${[['cena_prad', 'Prąd, zł/kWh'], ['cena_gaz', 'Gaz, zł/kWh'], ['gaz_stale_rok', 'Gaz – opłaty stałe, zł/rok'], ['cena_pellet_t', 'Pellet, zł/t'],
+         ['cena_sprzedaz_pv', 'Sprzedaż nadwyżki PV, zł/kWh'], ['autokonsumpcja_pv', 'Autokonsumpcja PV (0–1)'], ['lata', 'Horyzont, lata'], ['q_int', 'Zyski wewn., W/m²']]
+        .map(([id, n]) => `<span>${n}</span><input data-p="${id}" type="number" step="any" value="${par[id]}">`).join('')}
+    </div><button data-reset class="wk-reset">Przywróć projekt i ceny domyślne</button></details>
   </div>`;
+  const otwarte = new Set();                 // zapamiętuje rozwinięte sekcje wyników przy przeliczeniu
   const rysuj = () => {
+    el.querySelectorAll('#wkSzczegoly details[open]').forEach(d => otwarte.add(d.dataset.id));
+    el.querySelectorAll('#wkSzczegoly details:not([open])').forEach(d => otwarte.delete(d.dataset.id));
     el.querySelectorAll('select[data-k]').forEach(s => { s.value = sel[s.dataset.k]; });
     const P = oblicz(D, D.projekt, par, phi), W = oblicz(D, sel, par, phi);
-    for (const [k, c] of Object.entries(K)) {
-      const x = W.o[k], i = el.querySelector(`[data-info="${k}"]`);
+    const roz = (a, b) => { const d = b - a; if (Math.abs(d) < 0.5) return '<em>jak w projekcie</em>';
+      return `<em class="${d < 0 ? 'rp' : 'rm'}">${d > 0 ? '+' : '−'}${zl(Math.abs(d))} vs projekt</em>`; };
+    const dInw = W.INW - P.INW, dRok = P.rocznie - W.rocznie;
+    const zwrot = Math.abs(dInw) < 1 && Math.abs(dRok) < 1 ? '' : dInw > 0 && dRok > 0 ? `Dopłata ${zl(dInw)} zwraca się po ${lic(dInw / dRok, 1)} latach.`
+      : dInw <= 0 && dRok >= 0 ? 'Taniej w budowie i w użytkowaniu niż projekt.' : dInw > 0 ? `Dopłata ${zl(dInw)} się nie zwraca – użytkowanie nie jest tańsze.`
+      : `Taniej w budowie o ${zl(-dInw)}, ale drożej w użytkowaniu o ${zl(-dRok)} rocznie.`;
+    const epOk = W.EP <= EP_MAX, N = par.lata;
+    const uw = [];
+    for (const [k, n] of [['sciany', 'ściany'], ['strop', 'strop'], ['podloga', 'podłoga'], ['okna', 'okna']]) if (W.U[k] > UMAX[k] + 1e-9) uw.push(`${n} U ${lic(W.U[k], 2)}`);
+    document.getElementById('wkGlowne').innerHTML = `<div class="wk-kafle">
+        <div><span>Budowa</span><b>${zl(W.INW)}</b>${roz(P.INW, W.INW)}</div>
+        <div><span>Użytkowanie / rok</span><b>${zl(W.rocznie)}</b>${roz(P.rocznie, W.rocznie)}</div>
+        <div><span>Razem po ${N} latach</span><b>${zl(W.kN)}</b>${roz(P.kN, W.kN)}</div>
+        <div class="${epOk && !uw.length ? 'ok' : 'zle'}"><span>Energia pierwotna EP</span><b>${lic(W.EP)} <small>/ ${EP_MAX}</small></b>
+          <em>${epOk ? 'spełnia WT 2021' : 'nie spełnia WT 2021'}${uw.length ? ` · za słabe: ${esc(uw.join(', '))}` : ''}</em></div>
+      </div>${zwrot ? `<p class="wk-zwrot">${zwrot}</p>` : ''}`;
+    const wiersz = (nazwa, id, r, on) => `<tr${on ? ' class="ten"' : ''}><td>${esc(nazwa.replace(/ \(projekt.*\)/, ''))}</td><td class="${r.EP <= EP_MAX ? 'ok' : 'zle'}">${lic(r.EP)}</td><td>${zl(r.rocznie)}</td><td>${zl(r.kN)}</td></tr>`;
+    const tabOgrz = K.ogrzewanie.opcje.map(z => wiersz(z.nazwa, z.id, oblicz(D, { ...sel, ogrzewanie: z.id }, par, phi), z.id === sel.ogrzewanie)).join('');
+    const tabWent = K.wentylacja.opcje.map(v => wiersz(v.nazwa, v.id, oblicz(D, { ...sel, wentylacja: v.id }, par, phi), v.id === sel.wentylacja)).join('');
+    const info = Object.entries(K).map(([k, c]) => { const x = W.o[k];
       const bity = [x.U != null ? `U ${lic(x.U, 3)}` : k === 'podloga' ? `U ${lic(W.U.podloga, 3)}` : '', x.Rw ? `Rw ${x.Rw}` : '',
         x.koszt != null ? `${lic(x.koszt)} zł/${c.j.split(' ')[0]}` : x.urzadzenie ? `${zl(x.urzadzenie + x.inne)} + emisja` : '',
         x.trwalosc ? `trwałość ${x.trwalosc} lat` : '', x.konserwacja ? `${x.konserwacja.opis} co ${x.konserwacja.co_lat} lat` : '',
         x.zr === 'założenie' ? '<b class="zal">założenie</b>' : ''].filter(Boolean);
-      i.innerHTML = bity.join(' · ') + (x.uwagi ? `<br><span class="uw">${esc(x.uwagi)}</span>` : '');
-    }
-    const roz = (a, b, odw) => { const d = b - a; if (Math.abs(d) < 0.5) return '<span class="r0">bez zmian</span>'; const lepiej = odw ? d > 0 : d < 0;
-      return `<span class="${lepiej ? 'rp' : 'rm'}">${d > 0 ? '+' : '−'}${zl(Math.abs(d)).replace(' zł', '')} zł</span>`; };
-    const dInw = W.INW - P.INW, dRok = P.rocznie - W.rocznie;
-    const zwrot = dInw > 0 && dRok > 0 ? `${lic(dInw / dRok, 1)} lat` : dInw <= 0 && dRok >= 0 ? 'od razu' : dInw > 0 ? 'nie zwraca się' : '–';
-    const epOk = W.EP <= EP_MAX, N = par.lata;
-    const uw = [];
-    for (const [k, n] of [['sciany', 'ściany'], ['strop', 'strop'], ['podloga', 'podłoga'], ['okna', 'okna']]) if (W.U[k] > UMAX[k] + 1e-9) uw.push(`${n}: U ${lic(W.U[k], 2)} > ${lic(UMAX[k], 2)}`);
-    const tabWszystkie = K.ogrzewanie.opcje.map(z => { const r = oblicz(D, { ...sel, ogrzewanie: z.id }, par, phi);
-      return `<tr${z.id === sel.ogrzewanie ? ' class="ten"' : ''}><td>${esc(z.nazwa.replace(/ \(projekt.*\)/, ''))}</td><td class="${r.EP <= EP_MAX ? 'ok' : 'zle'}">${lic(r.EP)}</td><td>${zl(r.rocznie)}</td><td>${zl(r.kN)}</td></tr>`; }).join('');
-    const tabWent = K.wentylacja.opcje.map(v => { const r = oblicz(D, { ...sel, wentylacja: v.id }, par, phi);
-      return `<tr${v.id === sel.wentylacja ? ' class="ten"' : ''}><td>${esc(v.nazwa.replace(/ \(projekt.*\)/, ''))}</td><td class="${r.EP <= EP_MAX ? 'ok' : 'zle'}">${lic(r.EP)}</td><td>${zl(r.rocznie)}</td><td>${zl(r.kN)}</td></tr>`; }).join('');
-    document.getElementById('wkWynik').innerHTML = `
-      <div class="wk-kafle">
-        <div><span>Budowa – pozycje wariantowane</span><b>${zl(W.INW)}</b>${roz(P.INW, W.INW)}</div>
-        <div><span>Użytkowanie rocznie</span><b>${zl(W.rocznie)}</b>${roz(P.rocznie, W.rocznie)}</div>
-        <div><span>Razem po 10 latach</span><b>${zl(W.k10)}</b>${roz(P.k10, W.k10)}</div>
-        <div><span>Razem po ${N} latach</span><b>${zl(W.kN)}</b>${roz(P.kN, W.kN)}</div>
-        <div class="${epOk ? 'ok' : 'zle'}"><span>EP (max ${EP_MAX})</span><b>${lic(W.EP)} kWh/m²·rok</b><em>${epOk ? 'spełnia WT 2021' : 'nie spełnia WT 2021'}</em></div>
-        <div><span>Zwrot względem projektu</span><b>${zwrot}</b><em>dopłata ${zl(Math.max(0, dInw))}, oszczędność ${zl(Math.max(0, dRok))}/rok</em></div>
-      </div>
-      ${uw.length ? `<p class="werdykt">Przegrody powyżej Umax WT 2021: ${esc(uw.join('; '))}.</p>` : ''}
-      <table class="wk-tab"><thead><tr><th></th><th>Projekt</th><th>Wariant</th></tr></thead><tbody>
-        ${[['Pow. ogrzewana', P.Af, W.Af, v => lic(v, 1) + ' m²'], ['Zapotrz. na ciepło (EU)', P.EU, W.EU, v => lic(v) + ' kWh/m²'], ['Energia końcowa (EK)', P.EK, W.EK, v => lic(v) + ' kWh/m²'],
-           ['Energia pierwotna (EP)', P.EP, W.EP, v => lic(v) + ' kWh/m²'], ['Obciążenie cieplne', P.Phi, W.Phi, v => lic(v, 1) + ' kW'],
-           ['Energia rocznie', P.kEn, W.kEn, zl], ['Serwis i konserwacja / rok', P.rocznie - P.kEn, W.rocznie - W.kEn, zl], ['Inwestycja', P.INW, W.INW, zl]]
-          .map(([n, a, b, f]) => `<tr><td>${n}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`).join('')}
-      </tbody></table>
-      <h4>Charakterystyka dla każdego źródła ciepła <small>(ta obudowa i wentylacja)</small></h4>
-      <table class="wk-tab"><thead><tr><th>Źródło</th><th>EP</th><th>Rocznie</th><th>${N} lat</th></tr></thead><tbody>${tabWszystkie}</tbody></table>
-      <h4>Dla każdego rodzaju wentylacji <small>(to źródło ciepła)</small></h4>
-      <table class="wk-tab"><thead><tr><th>Wentylacja</th><th>EP</th><th>Rocznie</th><th>${N} lat</th></tr></thead><tbody>${tabWent}</tbody></table>
-      <details class="wk-skad"><summary>Skąd te liczby</summary>
-        <p>Ilości z modelu IFC: ściany zewn. netto ${lic(W.Asc, 1)} m², okna ${lic(W.Aok, 1)} m², strop/podłoga ${lic(W.Aw, 1)} m², działowe ${lic(D.ilosci.A_dzialowe_m2, 1)} m², dach ${lic(D.ilosci.A_dach_m2, 1)} m²; wywiew ${W.Vreq} m³/h (${D.ilosci.wentylacja_wywiew.map(x => esc(x.pom)).join(', ')}).
-        ${W.mur ? `Ściany murowane: doliczony wieniec i nadproża ${zl(W.mur)}. ` : ''}Koszt budowy obejmuje tylko pozycje, które się zmieniają (bez fundamentów, instalacji wod-kan, elektrycznej i wykończenia wnętrz) – ceny netto KNR.
-        Koszty użytkowania brutto. Szacunek roboczy do porównań, nie świadectwo charakterystyki energetycznej.</p>
-        <ul>${D.zrodla.map(z => `<li>${esc(z)}</li>`).join('')}</ul></details>`;
+      return `<tr><td><b>${esc(c.nazwa)}</b><br>${esc(x.nazwa)}</td><td>${bity.join('<br>')}${x.uwagi ? `<div class="uw">${esc(x.uwagi)}</div>` : ''}</td></tr>`; }).join('');
+    const sek = (id, tytul, html) => `<details class="wk-roz" data-id="${id}"${otwarte.has(id) ? ' open' : ''}><summary>${tytul}</summary>${html}</details>`;
+    document.getElementById('wkSzczegoly').innerHTML =
+      sek('por', 'Projekt a wariant – energia i koszty', `<table class="wk-tab"><thead><tr><th></th><th>Projekt</th><th>Wariant</th></tr></thead><tbody>
+        ${[['Pow. ogrzewana', P.Af, W.Af, v => lic(v, 1) + ' m²'], ['Zapotrzebowanie na ciepło EU', P.EU, W.EU, v => lic(v) + ' kWh/m²'], ['Energia końcowa EK', P.EK, W.EK, v => lic(v) + ' kWh/m²'],
+           ['Energia pierwotna EP', P.EP, W.EP, v => lic(v) + ' kWh/m²'], ['Obciążenie cieplne', P.Phi, W.Phi, v => lic(v, 1) + ' kW'],
+           ['Energia / rok', P.kEn, W.kEn, zl], ['Serwis i konserwacja / rok', P.rocznie - P.kEn, W.rocznie - W.kEn, zl], ['Po 10 latach', P.k10, W.k10, zl], ['Budowa', P.INW, W.INW, zl]]
+          .map(([n, a, b, f]) => `<tr><td>${n}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`).join('')}</tbody></table>`)
+      + sek('zr', 'Każde źródło ciepła i każda wentylacja – EP i koszty', `<table class="wk-tab"><thead><tr><th>Źródło ciepła</th><th>EP</th><th>Rok</th><th>${N} lat</th></tr></thead><tbody>${tabOgrz}</tbody></table>
+        <table class="wk-tab"><thead><tr><th>Wentylacja</th><th>EP</th><th>Rok</th><th>${N} lat</th></tr></thead><tbody>${tabWent}</tbody></table>`)
+      + sek('opc', 'Parametry wybranych opcji', `<table class="wk-tab wk-info"><tbody>${info}</tbody></table>`)
+      + sek('skad', 'Skąd te liczby', `<div class="wk-skad"><p>Ilości z modelu IFC: ściany zewn. netto ${lic(W.Asc, 1)} m², okna ${lic(W.Aok, 1)} m², strop i podłoga ${lic(W.Aw, 1)} m², działowe ${lic(D.ilosci.A_dzialowe_m2, 1)} m², dach ${lic(D.ilosci.A_dach_m2, 1)} m²; wywiew ${W.Vreq} m³/h (${D.ilosci.wentylacja_wywiew.map(x => esc(x.pom)).join(', ')}).
+        ${W.mur ? `Ściany murowane: doliczony wieniec i nadproża ${zl(W.mur)}. ` : ''}Budowa obejmuje tylko pozycje, które się zmieniają (bez fundamentów, instalacji wod-kan, elektrycznej i wykończenia wnętrz) – ceny netto KNR. Użytkowanie brutto. Szacunek roboczy do porównań, nie świadectwo charakterystyki energetycznej.</p>
+        <ul>${D.zrodla.map(z => `<li>${esc(z)}</li>`).join('')}</ul></div>`);
     onZmiana?.(W, sel);
   };
   el.querySelectorAll('select[data-k]').forEach(s => s.onchange = () => { sel[s.dataset.k] = s.value; zapisz(); rysuj(); });
