@@ -91,10 +91,9 @@ const adminWidoczny = () => { try { return jestAdmin || /[?&]admin\b/.test(locat
 // ---------- zakładki: #/start · #/warianty · #/architektura · #/konstrukcja · #/sanitarne · #/elektryczne (+ /opis) ----------
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const BR = { architektura: 'Architektura', konstrukcja: 'Konstrukcja', sanitarne: 'Instalacje sanitarne', elektryczne: 'Instalacje elektryczne' };
-const ETAPY = { pab: 'Projekt PAB', pt: 'Projekt PT' };
-const ETAP_PELNY = { pab: 'projekt architektoniczno-budowlany', pt: 'projekt techniczny' };
-const ZAKLADKI = [['start', 'Start'], ['warianty', 'Warianty i koszty'], ...Object.entries(ETAPY), ['kosztorys', 'Przedmiar i kosztorys']];
-const ZAMKNIETE = ['pab', 'pt', 'kosztorys'];
+const ETAPY = { pab: 'PAB', pt: 'PT' };
+const ZAKLADKI = [['start', 'Start'], ['warianty', 'Warianty i koszty'], ['projekt', 'Projekt PAB i PT'], ['kosztorys', 'Przedmiar i kosztorys']];
+const ZAMKNIETE = ['projekt', 'kosztorys'];
 let petlaStart = false;
 const sekcje = ['start', 'zamkn', 'opisWidok', 'wPrzyg', 'widokSek'];
 function pokaz(id) { sekcje.forEach(s => document.getElementById(s).hidden = s !== id); }
@@ -112,11 +111,11 @@ function rysujZakladki(akt) {
   } else el.textContent = p ? p.nazwa : '';
 }
 // nawigacja wewnątrz etapu: projekt › branża (model 3D / opis) albo warianty i koszty
-function chipyProjektu(id, et, p, br, tryb) {
-  const baza = `#/${et}/${encodeURIComponent(p.numer)}`;
-  document.getElementById(id).innerHTML = `<div class="okr"><a href="#/${et}">${ETAPY[et]}</a> › <a href="${baza}">${esc(p.numer)} ${esc(p.nazwa)}</a>${br ? ' › ' + esc(BR[br] || 'Warianty i koszty') : ''}</div>
+function chipyProjektu(id, p, br, tryb) {
+  const baza = `#/projekt/${encodeURIComponent(p.numer)}`;
+  document.getElementById(id).innerHTML = `<div class="okr"><a href="#/projekt">Projekt PAB i PT</a> › <a href="${baza}">${esc(p.numer)} ${esc(p.nazwa)}</a>${br ? ' › ' + esc(BR[br] || 'Warianty i koszty') : ''}</div>
     <div class="row">${Object.entries(BR).map(([k, n]) => `<a class="chip${k === br ? ' on' : ''}" href="${baza}/${k}">${n}</a>`).join('')}${p.warianty ? `<a class="chip${br === 'warianty' ? ' on' : ''}" href="${baza}/warianty">Warianty i koszty</a>` : ''}</div>
-    ${br && BR[br] ? `<div class="row" style="margin-top:8px"><a class="chip${tryb === 'model' ? ' on' : ''}" href="${baza}/${br}">Model 3D</a><a class="chip${tryb === 'opis' ? ' on' : ''}" href="${baza}/${br}/opis">Opis ${ETAPY[et].replace('Projekt ', '')}</a></div>` : ''}`;
+    ${br && BR[br] ? `<div class="row" style="margin-top:8px"><a class="chip${tryb === 'model' ? ' on' : ''}" href="${baza}/${br}">Model 3D</a>${Object.entries(ETAPY).map(([e, n]) => `<a class="chip${tryb === e ? ' on' : ''}" href="${baza}/${br}/${e}">Opis ${n}</a>`).join('')}</div>` : ''}`;
 }
 const tysZl = v => Math.round(v / 1000).toLocaleString('pl-PL') + ' tys. zł';
 
@@ -217,12 +216,13 @@ function zamknieta(html) { pokaz('zamkn'); document.getElementById('zamkn').inne
 async function trasa() {
   let h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
   const czesci = h.split('/');
-  // dawne adresy: #numer[/branza[/opis]], #/branza[/opis] → #/pt/numer/branza
+  // dawne adresy: #/pab|pt/…, #numer[/branza[/opis]], #/branza[/opis] → #/projekt/numer/branza[/pab|pt]
+  if (czesci[0] === 'pab' || czesci[0] === 'pt') { const [et, n2, b2, p2] = czesci; location.replace(['#/projekt', n2, b2, p2 === 'opis' ? et : p2].filter(Boolean).map((x, i) => i ? encodeURIComponent(x) : x).join('/')); return; }
   if (h && !ZAKLADKI.some(([id]) => czesci[0] === id)) {
-    if (BR[czesci[0]]) { location.replace(`#/pt/${encodeURIComponent(projekt()?.numer || '')}/${czesci[0]}${czesci[1] === 'opis' ? '/opis' : ''}`); return; }
+    if (BR[czesci[0]]) { location.replace(`#/projekt/${encodeURIComponent(projekt()?.numer || '')}/${czesci[0]}${czesci[1] === 'opis' ? '/pt' : ''}`); return; }
     const [nr, br, pod] = czesci;
     if (lista.some(p => p.numer === nr)) ustawAkt(nr);
-    location.replace(br && BR[br] ? `#/pt/${encodeURIComponent(nr)}/${br}${pod === 'opis' ? '/opis' : ''}` : '#/warianty'); return;
+    location.replace(br && BR[br] ? `#/projekt/${encodeURIComponent(nr)}/${br}${pod === 'opis' ? '/pt' : ''}` : '#/warianty'); return;
   }
   const [zak = 'start', nr, br, pod] = h ? czesci : ['start'];
   rysujZakladki(zak); zabarw(null);
@@ -246,33 +246,33 @@ async function trasa() {
     return;
   }
   // Projekt PAB / Projekt PT / kosztorys – tylko administrator
-  if (!jestAdmin) { zamknieta(`<h2>${ETAPY[zak] || 'Przedmiar i kosztorys'}</h2><p class="mut">Zakładka dla administratora – zaloguj się na stronie Start (?admin).</p>`); return; }
+  if (!jestAdmin) { zamknieta(`<h2>${zak === 'projekt' ? 'Projekt PAB i PT' : 'Przedmiar i kosztorys'}</h2><p class="mut">Zakładka dla administratora – zaloguj się na stronie Start (?admin).</p>`); return; }
   const wlasne = lista.filter(p => p.dostep === 'admin');
   if (zak === 'kosztorys') { rysujKosztorys(wlasne.filter(p => p.warianty)); return; }
   if (!nr) {
-    zamknieta(`<h2>${ETAPY[zak]} – ${ETAP_PELNY[zak]}</h2><div class="karty">${wlasne.map(p => `<a class="karta" href="#/${zak}/${encodeURIComponent(p.numer)}">
+    zamknieta(`<h2>Projekt PAB i PT</h2><p class="lead">Projekt architektoniczno-budowlany i projekt techniczny: branże, opisy oraz warianty i koszty.</p><div class="karty">${wlasne.map(p => `<a class="karta" href="#/${zak}/${encodeURIComponent(p.numer)}">
       <div class="nz">${esc(p.numer)} ${esc(p.nazwa)}</div><div class="op">${esc(p.temat || '')}</div><div class="st">${esc([p.miejsce, p.data].filter(Boolean).join(' · '))}</div></a>`).join('') || '<p class="mut">Brak projektów.</p>'}</div>`);
     return;
   }
   const p = wlasne.find(x => x.numer === nr);
-  if (!p) { zamknieta(`<h2>${ETAPY[zak]}</h2><p class="mut">Nie ma projektu ${esc(nr)}.</p>`); return; }
+  if (!p) { zamknieta(`<h2>Projekt PAB i PT</h2><p class="mut">Nie ma projektu ${esc(nr)}.</p>`); return; }
   ustawAkt(p.numer);
   if (!br) {
     zamknieta(`<div id="pChipy"></div><h2>${esc(p.numer)} ${esc(p.nazwa)}</h2><p class="lead">${esc([p.temat, p.miejsce, p.data].filter(Boolean).join(' · '))}</p>
       <div class="karty">${Object.entries(BR).map(([k, n]) => { const b = p.branze?.[k] || {};
-        return `<a class="karta${b.model || b.opis ? '' : ' off'}" href="#/${zak}/${encodeURIComponent(p.numer)}/${k}${b.model ? '' : '/opis'}"><div class="nz">${n}</div><div class="op">${esc(b.status || 'W przygotowaniu')}</div><div class="st">${b.model ? 'model 3D · ' : ''}opis ${ETAPY[zak].replace('Projekt ', '')}</div></a>`; }).join('')}
+        return `<a class="karta${b.model || b.opis ? '' : ' off'}" href="#/${zak}/${encodeURIComponent(p.numer)}/${k}${b.model ? '' : '/pab'}"><div class="nz">${n}</div><div class="op">${esc(b.status || 'W przygotowaniu')}</div><div class="st">${b.model ? 'model 3D · ' : ''}opis PAB · opis PT</div></a>`; }).join('')}
       ${p.warianty ? `<a class="karta" href="#/${zak}/${encodeURIComponent(p.numer)}/warianty"><div class="nz">Warianty i koszty</div><div class="op">Technologia, ogrzewanie, wentylacja, okna, dach, fotowoltaika – koszt i czas budowy, użytkowanie, EP.</div></a>` : ''}</div>`);
-    chipyProjektu('pChipy', zak, p, null);
+    chipyProjektu('pChipy', p, null);
     return;
   }
-  if (br === 'warianty') { chipyProjektu('mChipy', zak, p, 'warianty'); await pokazWarianty(p, ''); return; }
+  if (br === 'warianty') { chipyProjektu('mChipy', p, 'warianty'); await pokazWarianty(p, ''); return; }
   const b = p.branze?.[br] || {};
-  if (pod === 'opis') { chipyProjektu('oChipy', zak, p, br, 'opis'); await pokazOpis(p, br, b, zak); return; }
+  if (ETAPY[pod] || pod === 'opis') { const et = ETAPY[pod] ? pod : 'pt'; chipyProjektu('oChipy', p, br, et); await pokazOpis(p, br, b, et); return; }
   if (!b.model) {
-    pokaz('wPrzyg'); chipyProjektu('wChipy', zak, p, br, 'model'); document.getElementById('wTytul').textContent = `${p.nazwa} – ${BR[br]}`;
+    pokaz('wPrzyg'); chipyProjektu('wChipy', p, br, 'model'); document.getElementById('wTytul').textContent = `${p.nazwa} – ${BR[br]}`;
     return;
   }
-  pokaz('widokSek'); widok.className = 'sym'; chipyProjektu('mChipy', zak, p, br, 'model'); document.getElementById('wkNaglowek').innerHTML = '';
+  pokaz('widokSek'); widok.className = 'sym'; chipyProjektu('mChipy', p, br, 'model'); document.getElementById('wkNaglowek').innerHTML = '';
   resize();
   await wczytaj({ ...b, numer: p.numer, nazwa: p.nazwa, technologia: p.technologia, klucz: p.numer + '/' + br }); resize();
   if (!petlaStart) { petlaStart = true; petla(); }
@@ -280,12 +280,12 @@ async function trasa() {
 }
 async function pokazOpis(p, br, b, et) {
   pokaz('opisWidok');
-  document.getElementById('oTytul').textContent = `${p.nazwa} – ${BR[br]}: opis ${et ? ETAPY[et].replace('Projekt ', '') : ''}`;
+  document.getElementById('oTytul').textContent = `${p.nazwa} – ${BR[br]}: opis ${et ? ETAPY[et] : ''}`;
   const t = document.getElementById('oTresc');
   if (!b.opis) { t.textContent = 'Brak szablonu opisu.'; return; }
   const d = await dane(b.opis);
   if (et) { const E = et.toUpperCase(); d.etapy = d.etapy.filter(e => e.etap.toUpperCase().startsWith(E + ' ')); }
-  if (!d.etapy.length) { document.getElementById('oLead').textContent = ''; t.innerHTML = `<p class="mut">W tej branży opis ${et ? ETAPY[et].replace('Projekt ', '') : ''} nie jest przewidziany – opis jest w drugim etapie.</p>`; return; }
+  if (!d.etapy.length) { document.getElementById('oLead').textContent = ''; t.innerHTML = `<p class="mut">W tej branży opis ${et ? ETAPY[et] : ''} nie jest przewidziany – opis jest w drugim etapie.</p>`; return; }
   document.getElementById('oLead').textContent = `Układ wg: ${d.wzor || 'szablon'}. Sekcje uzupełniają się z modelu i rozwiązań 3D, z przepisów oraz ręcznie.`;
   const pola = Object.fromEntries((d.pola || []).map(f => [f.id, f]));
   const formatuj = tx => esc(tx)
