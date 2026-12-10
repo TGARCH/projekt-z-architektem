@@ -67,3 +67,20 @@ summary{cursor:pointer;font-weight:600;font-size:13px;text-transform:uppercase;l
 .kroki{max-width:70ch;line-height:1.55;padding-left:20px}
 .kroki li{margin-bottom:8px}
 code{background:#ece8e0;padding:1px 5px;border-radius:4px;font-size:.92em}
+.podlinki{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.podlinki a{font-size:13px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;color:var(--ink);text-decoration:none;background:#faf9f6}
+.podlinki a:hover{border-color:var(--accent);color:var(--accent)}
+.karta.blok{cursor:default}
+.legenda{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.zr{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:10px;border:1px solid}
+.zr.model{color:#1d4ed8;border-color:#93c5fd;background:#eff6ff}
+.zr.przepisy{color:#7c2d12;border-color:#fdba74;background:#fff7ed}
+.zr.ręcznie{color:#3f3f46;border-color:#d4d4d8;background:#fafafa}
+.opis{max-width:900px}
+.opis h2{font-size:22px;margin:28px 0 10px;letter-spacing:-.01em}
+.sek{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.sek .nr{font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.sek .t{font-weight:700}
+.sek .tx{grid-column:2;line-height:1.55;white-space:pre-wrap}
+.sek .tx.pusty{color:var(--muted);font-style:italic}
+.sek .meta{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}

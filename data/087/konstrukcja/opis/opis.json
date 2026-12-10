@@ -1,0 +1,121 @@
+{
+  "branza": "Konstrukcja",
+  "etapy": [
+    {
+      "etap": "PT – projekt techniczny konstrukcji",
+      "sekcje": [
+        {
+          "nr": "I.1",
+          "tytul": "Przedmiot i zakres opracowania",
+          "zrodlo": [
+            "ręcznie",
+            "model"
+          ],
+          "tekst": "Konstrukcja dachu kopertowego nad nadbudową garażu: więźba drewniana, belka kalenicowa, podpory P1–P3, wieniec ścian nadbudowy.",
+          "podstawa": [],
+          "status": "z modelu – wstępnie"
+        },
+        {
+          "nr": "I.2",
+          "tytul": "Podstawa opracowania",
+          "zrodlo": [
+            "ręcznie"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "PN-EN 1990",
+            "PN-EN 1991",
+            "PN-EN 1992",
+            "PN-EN 1993",
+            "PN-EN 1995",
+            "PN-EN 1996",
+            "PN-EN 1997"
+          ]
+        },
+        {
+          "nr": "I.3",
+          "tytul": "Warunki lokalizacji (strefa śniegowa, wiatrowa, przemarzanie, grunt, szkody górnicze)",
+          "zrodlo": [
+            "przepisy",
+            "ręcznie"
+          ],
+          "tekst": "Strefa śniegowa – do potwierdzenia (przyjęto s_k = 1,2 kN/m², μ = 0,8); wiatr wg PN-EN 1991-1-4 – do określenia.",
+          "podstawa": [
+            "PN-EN 1991-1-3",
+            "PN-EN 1991-1-4"
+          ],
+          "status": "z modelu – wstępnie"
+        },
+        {
+          "nr": "I.4",
+          "tytul": "Rozwiązania materiałowe",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "Drewno C24 impregnowane; stal S235 ocynkowana ogniowo i malowana; beton C25/30, stal zbrojeniowa B500.",
+          "podstawa": [],
+          "status": "z modelu – wstępnie"
+        },
+        {
+          "nr": "I.5",
+          "tytul": "Rozwiązania konstrukcyjne: fundamenty, ściany fundamentowe, ściany nadziemia, wieniec, rdzenie, nadproża, stropy, schody, dach",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "Dach: krokwie 8×18 co ok. 80 cm na murłatach 15×15 i belce kalenicowej, kosze 16×22. Belka kalenicowa IPE 220 (S235), rozpiętość ok. 6,2 m, załamana przy końcu kalenicy. P2 – przegub stały na słupku 30×30 na ścianie domu; P3 – podpora przesuwna na wieńcu (blacha ~250×200×15, 2×M16, przekładka ślizgowa, otwory fasolkowe ±15 mm); P1 – osobny odcinek P1–P2 na słupku 25×60 nad istniejącym słupem 25×25. Wieniec ≥ 25×25, 4Ø12, strzemiona Ø6 co 20 cm.",
+          "podstawa": [],
+          "status": "z modelu – wstępnie"
+        },
+        {
+          "nr": "I.6",
+          "tytul": "Informacje BIOZ",
+          "zrodlo": [
+            "ręcznie",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "I.7",
+          "tytul": "Uwagi końcowe",
+          "zrodlo": [
+            "ręcznie"
+          ],
+          "tekst": "Do weryfikacji: nośność słupa 25×25 i stropu pod P1, worek śnieżny w koszu, połączenia krokwi z belką, węzeł załamania, stężenia połaci, zwichrzenie i oparcie widełkowe belki.",
+          "podstawa": [],
+          "status": "z modelu – wstępnie"
+        },
+        {
+          "nr": "II",
+          "tytul": "Obliczenia statyczno-wytrzymałościowe (dach, stropy, elementy piętra i parteru, posadowienie)",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "Belka kalenicowa: q_d ≈ 7,1 kN/m, M_Ed ≈ 34 kNm, W_wym 146 cm³ < 252 cm³ (IPE 220), ugięcie ≈ 16 mm < L/250 = 25 mm, reakcje P2 i P3 ≈ 22 kN, P1 ≈ 8 kN. Szczegóły: model 3D i PDF.",
+          "podstawa": [],
+          "status": "z modelu – wstępnie"
+        },
+        {
+          "nr": "III",
+          "tytul": "Zbrojenie elementów żelbetowych",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "IV",
+          "tytul": "Część rysunkowa",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        }
+      ]
+    }
+  ],
+  "wzor": "Twój Projekt Techniczny Konstrukcji"
+}

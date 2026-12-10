@@ -1,0 +1,311 @@
+{
+  "branza": "Architektura",
+  "etapy": [
+    {
+      "etap": "PAB – projekt architektoniczno-budowlany",
+      "sekcje": [
+        {
+          "nr": "1",
+          "tytul": "Architektura – stan istniejący",
+          "zrodlo": [
+            "ręcznie",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "1.1",
+          "tytul": "Charakterystyka obiektu i program użytkowy",
+          "zrodlo": [
+            "ręcznie",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "1.2",
+          "tytul": "Zestawienie charakterystycznych parametrów technicznych obiektu",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "1.3",
+          "tytul": "Rozwiązania konstrukcyjno-budowlane obiektu",
+          "zrodlo": [
+            "model",
+            "ręcznie"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "2",
+          "tytul": "Architektura – stan projektowany",
+          "zrodlo": [],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "2.1.1",
+          "tytul": "Rodzaj i kategoria obiektu budowlanego",
+          "zrodlo": [
+            "ręcznie",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "Prawo budowlane, załącznik – kategorie obiektów"
+          ]
+        },
+        {
+          "nr": "2.1.2",
+          "tytul": "Sposób użytkowania i program użytkowy",
+          "zrodlo": [
+            "ręcznie",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "2.1.3",
+          "tytul": "Układ przestrzenny oraz forma architektoniczna",
+          "zrodlo": [
+            "model",
+            "ręcznie"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "2.2",
+          "tytul": "Zestawienie charakterystycznych parametrów technicznych obiektu",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "PN-ISO 9836"
+          ]
+        },
+        {
+          "nr": "2.3",
+          "tytul": "Warunki lokalizacyjne i sposób posadowienia obiektu",
+          "zrodlo": [
+            "ręcznie",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "2.4",
+          "tytul": "Liczba lokali mieszkalnych i użytkowych",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "2.5",
+          "tytul": "Dostępność dla osób niepełnosprawnych",
+          "zrodlo": [
+            "przepisy",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "Prawo budowlane art. 5 ust. 1 pkt 4",
+            "WT"
+          ]
+        },
+        {
+          "nr": "2.6",
+          "tytul": "Charakterystyka ekologiczna (woda i ścieki, emisje gazów, odpady, hałas i wibracje, drzewostan)",
+          "zrodlo": [
+            "ręcznie",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "2.7",
+          "tytul": "Analiza możliwości realizacji wydajnych systemów alternatywnych zaopatrzenia w energię i ciepło",
+          "zrodlo": [
+            "ręcznie",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "2.8",
+          "tytul": "Analiza możliwości wykorzystania urządzeń regulujących temperaturę",
+          "zrodlo": [
+            "ręcznie",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "3",
+          "tytul": "Rozwiązania konstrukcyjno-budowlane obiektu",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "4",
+          "tytul": "Instalacje wewnętrzne i technologia",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "5",
+          "tytul": "Warunki ochrony przeciwpożarowej",
+          "zrodlo": [
+            "model",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "Rozporządzenie MSWiA z 07.06.2010 w sprawie ochrony ppoż.",
+            "WT dział VI"
+          ]
+        },
+        {
+          "nr": "6",
+          "tytul": "Oświadczenia projektantów",
+          "zrodlo": [
+            "ręcznie"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        }
+      ]
+    },
+    {
+      "etap": "PT – projekt techniczny",
+      "sekcje": [
+        {
+          "nr": "1",
+          "tytul": "Architektura – stan istniejący (1.1–1.3)",
+          "zrodlo": [
+            "ręcznie",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "2.1",
+          "tytul": "Charakterystyka obiektu i program użytkowy (rodzaj i kategoria, sposób użytkowania, układ i forma)",
+          "zrodlo": [
+            "ręcznie",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "2.2",
+          "tytul": "Zestawienie charakterystycznych parametrów technicznych obiektu",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "3",
+          "tytul": "Rozwiązania konstrukcyjno-budowlane obiektu – przegrody, warstwy, stolarka",
+          "zrodlo": [
+            "model",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "WT 2021, załącznik 2 – Umax"
+          ]
+        },
+        {
+          "nr": "4",
+          "tytul": "Instalacje wewnętrzne i technologia",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "5",
+          "tytul": "Warunki ochrony przeciwpożarowej (5.1–5.14: powierzchnie i kubatura, ZL/PM, strefy, klasa odporności, ewakuacja, gaśnice, przepisy)",
+          "zrodlo": [
+            "model",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "6",
+          "tytul": "Analiza akustyczna (hałas zewnętrzny, izolacyjność przegród, wyroby, dopuszczalny hałas)",
+          "zrodlo": [
+            "przepisy",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "PN-B-02151-3",
+            "PN-B-02151-2"
+          ]
+        },
+        {
+          "nr": "7",
+          "tytul": "Dokumenty – oświadczenia, uprawnienia, izby",
+          "zrodlo": [
+            "ręcznie"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "8",
+          "tytul": "Charakterystyka energetyczna obiektu",
+          "zrodlo": [
+            "model",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "Rozporządzenie MIiB z 27.02.2015 – metodologia ŚChE"
+          ]
+        },
+        {
+          "nr": "9",
+          "tytul": "Część rysunkowa – rzuty, więźba, dach, sufity, przekroje, elewacje, ewakuacja, zestawienia powierzchni, drzwi, okien",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        }
+      ]
+    }
+  ],
+  "wzor": "Twoje opisy PAB i A_PT (budynek usługowy, Katowice)",
+  "podstawa": "Rozporządzenie MRiT z 11.09.2020 w sprawie szczegółowego zakresu i formy projektu budowlanego"
+}

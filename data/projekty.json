@@ -7,19 +7,23 @@
     "data": "10.12.2026",
     "branze": {
       "architektura": {
-        "status": "W przygotowaniu"
+        "status": "W przygotowaniu",
+        "opis": "data/087/architektura/opis/opis.json"
       },
       "konstrukcja": {
         "status": "Koncepcja – wariant 1: P3 przesuwna",
         "model": "data/087/konstrukcja/model.json",
         "propozycja": "data/087/konstrukcja/propozycja.json",
-        "pdf": "data/087/konstrukcja/087_BIESZCZAD_belka_kalenicowa_koncepcja.pdf"
+        "pdf": "data/087/konstrukcja/087_BIESZCZAD_belka_kalenicowa_koncepcja.pdf",
+        "opis": "data/087/konstrukcja/opis/opis.json"
       },
       "sanitarne": {
-        "status": "W przygotowaniu"
+        "status": "W przygotowaniu",
+        "opis": "data/087/sanitarne/opis/opis.json"
       },
       "elektryczne": {
-        "status": "W przygotowaniu"
+        "status": "W przygotowaniu",
+        "opis": "data/087/elektryczne/opis/opis.json"
       }
     }
   }

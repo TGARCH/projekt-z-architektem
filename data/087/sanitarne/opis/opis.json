@@ -1,0 +1,99 @@
+{
+  "branza": "Instalacje sanitarne",
+  "etapy": [
+    {
+      "etap": "PT – projekt techniczny",
+      "sekcje": [
+        {
+          "nr": "I",
+          "tytul": "Dane ogólne – obiekt, podstawa i zakres opracowania",
+          "zrodlo": [
+            "ręcznie",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "II",
+          "tytul": "Instalacja gazu – aparaty, przyłącze w ziemi, zawór główny i gazomierz, przewody, pomieszczenie kotła, próba szczelności",
+          "zrodlo": [
+            "model",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "III",
+          "tytul": "Instalacja c.o. – założenia, źródło ciepła, ogrzewanie podłogowe, rozdzielacze, grzejniki, regulacja, zabezpieczenie, napełnianie, odpowietrzenie, próba",
+          "zrodlo": [
+            "model",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "PN-EN 12831",
+            "PN-EN 1264"
+          ]
+        },
+        {
+          "nr": "IV",
+          "tytul": "Instalacja kanalizacji sanitarnej",
+          "zrodlo": [
+            "model",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "PN-EN 12056"
+          ]
+        },
+        {
+          "nr": "V",
+          "tytul": "Instalacja wodociągowa i c.w.u.",
+          "zrodlo": [
+            "model",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "PN-EN 806"
+          ]
+        },
+        {
+          "nr": "VI",
+          "tytul": "Wentylacja mechaniczna – system, sterowanie, urządzenia, materiały, mocowanie, izolacja, zestawienie pomieszczeń i ilości powietrza",
+          "zrodlo": [
+            "model",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "PN-B-03430",
+            "WT §149–155"
+          ]
+        },
+        {
+          "nr": "VII",
+          "tytul": "Uwagi końcowe",
+          "zrodlo": [
+            "ręcznie"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "VIII",
+          "tytul": "Część rysunkowa",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        }
+      ]
+    }
+  ],
+  "wzor": "Twój IS_PT"
+}

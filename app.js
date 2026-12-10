@@ -62,16 +62,17 @@ document.getElementById('karty').innerHTML = lista.map(p => `<a class="karta" hr
   <div class="nr">${esc(p.numer)}</div><div class="nz">${esc(p.nazwa)}</div>
   <div class="op">${esc(p.temat)}</div><div class="st">${esc(p.miejsce)} · ${esc(p.data)}</div></a>`).join('');
 let petlaStart = false;
-const sekcje = ['lista', 'projektWidok', 'wPrzyg', 'widok'];
+const sekcje = ['lista', 'projektWidok', 'wPrzyg', 'opisWidok', 'widok'];
 function pokaz(id) { sekcje.forEach(s => document.getElementById(s).hidden = s !== id); }
-function okruchy(p, br) {
+function okruchy(p, br, pod) {
   const o = ['<a href="#">Projekty</a>'];
   if (p) o.push(br ? `<a href="#${esc(p.numer)}">${esc(p.numer)} ${esc(p.nazwa)}</a>` : `${esc(p.numer)} ${esc(p.nazwa)}`);
-  if (br) o.push(esc(BR[br]));
+  if (br) o.push(pod ? `<a href="#${esc(p.numer)}/${br}">${esc(BR[br])}</a>` : esc(BR[br]));
+  if (pod) o.push('Opis');
   document.getElementById('okruchy').innerHTML = o.join('<span>›</span>');
 }
 async function trasa() {
-  const [nr, br] = location.hash.slice(1).split('/');
+  const [nr, br, pod] = location.hash.slice(1).split('/');
   const p = lista.find(x => x.numer === nr);
   document.getElementById('projekt').textContent = '';
   if (!p) { okruchy(); pokaz('lista'); return; }
@@ -80,12 +81,14 @@ async function trasa() {
     document.getElementById('pTytul').textContent = `${p.numer} ${p.nazwa}`;
     document.getElementById('pOpis').textContent = `${p.temat} · ${p.miejsce} · ${p.data}`;
     document.getElementById('branze').innerHTML = Object.keys(BR).map(k => { const b = p.branze?.[k] || {}; const gotowe = !!b.model;
-      return `<a class="karta${gotowe ? '' : ' off'}" href="#${esc(p.numer)}/${k}"><div class="nz">${BR[k]}</div>
-        <div class="op">${BR_OPIS[k]}</div><div class="st">${esc(b.status || 'W przygotowaniu')}</div></a>`; }).join('');
+      return `<div class="karta blok${gotowe ? '' : ' off'}"><div class="nz">${BR[k]}</div>
+        <div class="op">${BR_OPIS[k]}</div><div class="st">${esc(b.status || 'W przygotowaniu')}</div>
+        <div class="podlinki"><a href="#${esc(p.numer)}/${k}">${gotowe ? 'Model 3D i rozwiązanie' : 'Model – w przygotowaniu'}</a><a href="#${esc(p.numer)}/${k}/opis">Opis</a></div></div>`; }).join('');
     return;
   }
-  okruchy(p, br);
+  okruchy(p, br, pod);
   const b = p.branze?.[br] || {};
+  if (pod === 'opis') { await pokazOpis(p, br, b); return; }
   if (!b.model) {
     pokaz('wPrzyg'); document.getElementById('wTytul').textContent = `${p.numer} ${p.nazwa} – ${BR[br]}`;
     const k = document.getElementById('wKroki'); k.dataset.inst ??= k.innerHTML;
@@ -99,6 +102,20 @@ async function trasa() {
   pokaz('widok');
   await wczytaj({ ...b, numer: p.numer, nazwa: p.nazwa, klucz: p.numer + '/' + br }); resize();
   if (!petlaStart) { petlaStart = true; petla(); }
+}
+async function pokazOpis(p, br, b) {
+  pokaz('opisWidok');
+  document.getElementById('oTytul').textContent = `${p.numer} ${p.nazwa} – ${BR[br]}: opis`;
+  const t = document.getElementById('oTresc');
+  if (!b.opis) { t.textContent = 'Brak szablonu opisu.'; return; }
+  const d = await (await fetch(b.opis)).json();
+  document.getElementById('oLead').textContent = `Układ wg: ${d.wzor || 'szablon'}. Sekcje uzupełniają się z modelu i rozwiązań 3D, z przepisów oraz ręcznie.`;
+  t.innerHTML = d.etapy.map(e => `<h2>${esc(e.etap)}</h2>` + e.sekcje.map(x => {
+    const pusty = !x.tekst || x.tekst.includes('⟨do uzupełnienia⟩');
+    return `<div class="sek"><div class="nr">${esc(x.nr)}</div><div class="t">${esc(x.tytul)}</div>
+      <div class="tx${pusty ? ' pusty' : ''}">${esc(pusty ? 'do uzupełnienia' : x.tekst)}</div>
+      <div class="meta">${(x.zrodlo || []).map(z => `<span class="zr ${esc(z)}">${esc(z)}</span>`).join('')}${(x.podstawa || []).length ? ' · ' + esc(x.podstawa.join('; ')) : ''}</div></div>`;
+  }).join('')).join('');
 }
 addEventListener('hashchange', trasa);
 await trasa();

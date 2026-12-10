@@ -23,3 +23,7 @@ Belka kalenicowa jako swobodnie podparta: q = 1,5·s<sub>k</sub>·μ·b + 1,35·
 Statyczna strona (HTML + three.js z CDN), bez budowania – Vercel serwuje katalog główny.
 
 Strona: https://projekt-z-architektem.vercel.app
+
+## Opisy
+
+Każda branża ma podfolder `opis/` (`data/NNN/<branża>/opis/opis.json`). Układ sekcji wg szablonów w `szablony/` (na wzór opisów PAB, A_PT, K_PT, IS_PT, E_PT TGARCHITEKT). Każda sekcja ma źródło: `model` (dane z IFC / rozwiązań 3D), `przepisy`, `ręcznie`. Adres: `#NNN/<branża>/opis`.
