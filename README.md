@@ -6,9 +6,11 @@ Przeglądarka 3D wstępnych koncepcji branżowych (konstrukcja; dalej instalacje
 
 1. **Revit** – w polu *Komentarze* elementów potrzebnych do analizy wpisz `KONSTR: <opis>` (np. `KONSTR: krokiew`, `KONSTR: podparcie kalenicy`, `KONSTR: ściana zewnętrzna garażu_nadbudowa`).
 2. **Eksport IFC** (IFC2x3 CV 2.0) z zaznaczonym *Eksportuj zestawy właściwości Revit*. Może być cały widok – filtr wybiera tylko elementy z `KONSTR`.
-3. **Konwersja**: `python3 tools/ifc_to_json.py plik.ifc data/NAZWA.json --kat <obrót osi>` (wymaga `pip install ifcopenshell numpy`).
-4. **Propozycja**: `data/NAZWA.propozycja.json` – podpory, obciążenia, uwagi.
-5. Dopisz projekt do `data/projekty.json`.
+3. **Konwersja**: `python3 tools/ifc_to_json.py plik.ifc data/NNN/konstrukcja/model.json --kat <obrót osi>` (wymaga `pip install ifcopenshell numpy`).
+4. **Propozycja**: `data/NNN/konstrukcja/propozycja.json` – podpory, obciążenia, rozwiązanie, uwagi.
+5. Dopisz projekt do `data/projekty.json` (branże: konstrukcja, sanitarne, elektryczne).
+
+Struktura: `data/NNN/{konstrukcja,sanitarne,elektryczne}/`. Adresy: `#NNN` – projekt, `#NNN/konstrukcja` – dział.
 
 Kategorie rozpoznawane z komentarza: dach, krokiew, kosz, murłata, kalenica, słup/podparcie, wieniec, strop, ściana, spa.
 

@@ -15,13 +15,27 @@
 <body>
 <header>
   <a href="#" class="brand"><b>Branże</b> z Architektem</a>
-  <a href="#" class="wstecz" id="wstecz" hidden>← Projekty</a>
+  <nav id="okruchy" class="okruchy"></nav>
   <div id="projekt" class="projekt"></div>
 </header>
 <section id="lista" class="lista" hidden>
   <h1>Projekty</h1>
   <p class="lead">Wstępne koncepcje branżowe z modeli Revit (IFC): konstrukcja, a wkrótce instalacje sanitarne i elektryczne. Kliknij numer projektu, żeby zobaczyć rozwiązanie w 3D.</p>
   <div id="karty" class="karty"></div>
+</section>
+<section id="projektWidok" class="lista" hidden>
+  <h1 id="pTytul"></h1>
+  <p class="lead" id="pOpis"></p>
+  <div id="branze" class="karty"></div>
+</section>
+<section id="wPrzyg" class="lista" hidden>
+  <h1 id="wTytul"></h1>
+  <p class="lead">Ten dział jest w przygotowaniu. Żeby go zasilić danymi z modelu:</p>
+  <ol class="kroki">
+    <li>W Revicie LT użyj rodzin „Model ogólny” z własnymi parametrami: liniowe dla rur i kanałów (średnica, medium, spadek), punktowe dla urządzeń (przepływ, moc, podejście).</li>
+    <li>W polu Komentarze wpisz <code>INST: …</code>, np. <code>INST: kanalizacja pion</code>, <code>INST: wentylacja nawiew</code>, <code>INST: gniazdo 230V</code>.</li>
+    <li>Eksportuj IFC z zaznaczonym „Eksportuj zestawy właściwości Revit” i prześlij plik w rozmowie z Claude.</li>
+  </ol>
 </section>
 <main id="widok" hidden>
   <section id="scena">

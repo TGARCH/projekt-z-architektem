@@ -2,13 +2,22 @@
   {
     "numer": "087",
     "nazwa": "BIESZCZAD",
-    "temat": "Nadbudowa garażu – dach kopertowy, belka kalenicowa",
+    "temat": "Nadbudowa garażu ze spa – dach kopertowy",
     "miejsce": "Bielsko-Biała",
     "data": "10.12.2026",
-    "status": "Koncepcja – wariant 1: P3 przesuwna",
-    "model": "087_BIESZCZAD.json",
-    "propozycja": "087_BIESZCZAD.propozycja.json",
-    "pdf": "pdf/087_BIESZCZAD_belka_kalenicowa_koncepcja.pdf",
-    "branza": "Konstrukcja"
+    "branze": {
+      "konstrukcja": {
+        "status": "Koncepcja – wariant 1: P3 przesuwna",
+        "model": "data/087/konstrukcja/model.json",
+        "propozycja": "data/087/konstrukcja/propozycja.json",
+        "pdf": "data/087/konstrukcja/087_BIESZCZAD_belka_kalenicowa_koncepcja.pdf"
+      },
+      "sanitarne": {
+        "status": "W przygotowaniu"
+      },
+      "elektryczne": {
+        "status": "W przygotowaniu"
+      }
+    }
   }
 ]

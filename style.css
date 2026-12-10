@@ -47,7 +47,9 @@ summary{cursor:pointer;font-weight:600;font-size:13px;text-transform:uppercase;l
 }
 
 .brand{color:var(--ink);text-decoration:none}
-.wstecz{font-size:13px;color:var(--accent);text-decoration:none;white-space:nowrap}
+.okruchy{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.okruchy a{color:var(--accent);text-decoration:none}
+.okruchy span{color:var(--muted);margin:0 6px}
 .lista{height:calc(100% - 52px);overflow:auto;padding:32px max(5vw,16px)}
 .lista h1{font-size:40px;line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
 .lead{color:var(--muted);max-width:60ch;margin:0 0 24px}
@@ -60,3 +62,8 @@ summary{cursor:pointer;font-weight:600;font-size:13px;text-transform:uppercase;l
 .karta .st{font-size:13px;color:var(--muted);margin-top:10px}
 .rozw li{margin-bottom:4px}
 .pdf{display:inline-block;margin-top:8px;font-size:13px;color:#fff;background:var(--accent);padding:6px 10px;border-radius:6px;text-decoration:none}
+.karta.off{opacity:.6}
+.karta .ik{font-size:13px;font-weight:700;color:var(--muted);text-transform:none}
+.kroki{max-width:70ch;line-height:1.55;padding-left:20px}
+.kroki li{margin-bottom:8px}
+code{background:#ece8e0;padding:1px 5px;border-radius:4px;font-size:.92em}

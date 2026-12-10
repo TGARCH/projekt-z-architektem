@@ -53,28 +53,50 @@ function resize() {
 }
 addEventListener('resize', resize);
 
-// ---------- lista projektów i routing #numer ----------
+// ---------- routing: #numer / #numer/branza ----------
 const lista = await (await fetch('data/projekty.json')).json();
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const BR = { konstrukcja: 'Konstrukcja', sanitarne: 'Instalacje sanitarne', elektryczne: 'Instalacje elektryczne' };
+const BR_OPIS = { konstrukcja: 'Belki, słupy, podpory, wieńce – wstępny dobór przekrojów.', sanitarne: 'Woda, kanalizacja, c.o., wentylacja – trasy i dobór urządzeń.', elektryczne: 'Gniazda, oświetlenie, obwody, moc przyłączeniowa.' };
 document.getElementById('karty').innerHTML = lista.map(p => `<a class="karta" href="#${esc(p.numer)}">
   <div class="nr">${esc(p.numer)}</div><div class="nz">${esc(p.nazwa)}</div>
-  <div class="op"><b>${esc(p.branza || '')}</b> · ${esc(p.temat)}</div><div class="st">${esc(p.miejsce)} · ${esc(p.data)} · ${esc(p.status)}</div></a>`).join('');
+  <div class="op">${esc(p.temat)}</div><div class="st">${esc(p.miejsce)} · ${esc(p.data)}</div></a>`).join('');
 let petlaStart = false;
+const sekcje = ['lista', 'projektWidok', 'wPrzyg', 'widok'];
+function pokaz(id) { sekcje.forEach(s => document.getElementById(s).hidden = s !== id); }
+function okruchy(p, br) {
+  const o = ['<a href="#">Projekty</a>'];
+  if (p) o.push(br ? `<a href="#${esc(p.numer)}">${esc(p.numer)} ${esc(p.nazwa)}</a>` : `${esc(p.numer)} ${esc(p.nazwa)}`);
+  if (br) o.push(esc(BR[br]));
+  document.getElementById('okruchy').innerHTML = o.join('<span>›</span>');
+}
 async function trasa() {
-  const nr = location.hash.slice(1), p = lista.find(x => x.numer === nr);
-  document.getElementById('lista').hidden = !!p;
-  document.getElementById('widok').hidden = !p;
-  document.getElementById('wstecz').hidden = !p;
-  if (!p) { document.getElementById('projekt').textContent = ''; return; }
-  await wczytaj(p); resize();
+  const [nr, br] = location.hash.slice(1).split('/');
+  const p = lista.find(x => x.numer === nr);
+  document.getElementById('projekt').textContent = '';
+  if (!p) { okruchy(); pokaz('lista'); return; }
+  if (!br || !BR[br]) {
+    okruchy(p); pokaz('projektWidok');
+    document.getElementById('pTytul').textContent = `${p.numer} ${p.nazwa}`;
+    document.getElementById('pOpis').textContent = `${p.temat} · ${p.miejsce} · ${p.data}`;
+    document.getElementById('branze').innerHTML = Object.keys(BR).map(k => { const b = p.branze?.[k] || {}; const gotowe = !!b.model;
+      return `<a class="karta${gotowe ? '' : ' off'}" href="#${esc(p.numer)}/${k}"><div class="nz">${BR[k]}</div>
+        <div class="op">${BR_OPIS[k]}</div><div class="st">${esc(b.status || 'W przygotowaniu')}</div></a>`; }).join('');
+    return;
+  }
+  okruchy(p, br);
+  const b = p.branze?.[br] || {};
+  if (!b.model) { pokaz('wPrzyg'); document.getElementById('wTytul').textContent = `${p.numer} ${p.nazwa} – ${BR[br]}`; return; }
+  pokaz('widok');
+  await wczytaj({ ...b, numer: p.numer, nazwa: p.nazwa, klucz: p.numer + '/' + br }); resize();
   if (!petlaStart) { petlaStart = true; petla(); }
 }
 addEventListener('hashchange', trasa);
 await trasa();
 
 async function wczytaj(p) {
-  if (model && wczytaj.nr === p.numer) return; wczytaj.nr = p.numer;
-  [model, prop] = await Promise.all([fetch('data/' + p.model).then(r => r.json()), fetch('data/' + p.propozycja).then(r => r.json())]);
+  if (model && wczytaj.nr === p.klucz) return; wczytaj.nr = p.klucz;
+  [model, prop] = await Promise.all([fetch(p.model).then(r => r.json()), fetch(p.propozycja).then(r => r.json())]);
   document.getElementById('projekt').textContent = `${p.numer} ${p.nazwa} · ${prop.status}`;
   document.getElementById('rozw').innerHTML = `<ul class="rozw" style="padding-left:18px;margin:4px 0">${(prop.rozwiazanie || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul>`
     + (p.pdf ? `<a class="pdf" href="${esc(p.pdf)}" target="_blank" rel="noopener">Podsumowanie PDF</a>` : '');
