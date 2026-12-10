@@ -237,7 +237,7 @@ function rysujAlternatywe(pokaz, qd, qk, L) {
   p.forEach(s => etyk(s.nazwa.split(' – ')[0], s.x, k.os_y - 0.4, z0 - 0.25));
   etyk(`L = ${zl(p[2].x - p[1].x, 2)} m`, (p[1].x + p[2].x) / 2, k.os_y - 1.2, z0 - 0.1, 'wym');
   etyk(`${zl(p[1].x - p[0].x, 2)} m`, (p[0].x + p[1].x) / 2, k.os_y - 1.2, z0 - 0.1, 'wym');
-  etyk('Belka żelbetowa – analiza', (p[1].x + p[2].x) / 2 - 1, k.os_y, z0 + 0.75);
+  etyk('Belka żelbetowa / belka stalowa', (p[1].x + p[2].x) / 2 - 1, k.os_y, z0 + 0.75);
   if (!pokaz) return;
   let w;
   for (const r of PROFILE.IPE) { const [n, I, W, h, bf] = r; const f = 5 * qk * L ** 4 / (384 * 210e6 * I * 1e-8) * 1000;
