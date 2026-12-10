@@ -1,0 +1,632 @@
+{
+  "branza": "Instalacje sanitarne",
+  "wzor": "Twój IS_PT (budynek usługowy) – tekst stały + pola z modelu, obliczeń i danych projektu",
+  "etapy": [
+    {
+      "etap": "PT – projekt techniczny instalacji sanitarnych",
+      "sekcje": [
+        {
+          "nr": "I.1",
+          "tytul": "Obiekt",
+          "zrodlo": [
+            "ręcznie"
+          ],
+          "tekst": "Opracowanie dotyczy budynku {{rodzaj_budynku}} zlokalizowanego przy {{adres}}, dz. nr {{dzialka}}.",
+          "podstawa": []
+        },
+        {
+          "nr": "I.2",
+          "tytul": "Podstawa opracowania",
+          "zrodlo": [
+            "ręcznie"
+          ],
+          "tekst": "- ustalenia z inwestorem\n- projekt budowlany branży architektonicznej i konstrukcyjnej\n- zapewnienie dostawy wody oraz warunki techniczne podłączenia do sieci wod.-kan.\n- warunki przyłączenia do sieci gazowej {{gdy:gaz}}\n- rozporządzenia, normy i przepisy prawne obowiązujące w projektowaniu instalacji",
+          "podstawa": []
+        },
+        {
+          "nr": "I.3",
+          "tytul": "Zakres opracowania",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "Zakres opracowania obejmuje projekt wewnętrznych instalacji: {{zakres_instalacji}}. Opracowanie nie obejmuje projektów przyłączy.",
+          "podstawa": []
+        },
+        {
+          "nr": "II.1",
+          "tytul": "Instalacja gazu – zakres opracowania",
+          "zrodlo": [
+            "ręcznie"
+          ],
+          "tekst": "Zgodnie z warunkami przyłączenia do sieci gazowej wydanymi przez {{gaz_dostawca}}, budynek zasilany będzie z gazociągu {{gaz_cisnienie}} ciśnienia w ulicy {{ulica}}, przyłączem zakończonym kurkiem głównym i układem pomiarowym oraz reduktorem. Przyłącze nie jest przedmiotem tego opracowania. Opracowanie obejmuje wykonanie projektu instalacji wewnętrznej.",
+          "podstawa": [],
+          "warunek": "gaz"
+        },
+        {
+          "nr": "II.2",
+          "tytul": "Aparaty gazowe",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "W pomieszczeniu {{kociol_pomieszczenie}} przewidziano instalację kotła gazowego kondensacyjnego {{kociol_typ}} o mocy {{kociol_moc_kW}} kW (Q = {{kociol_gaz_m3h}} m³/h). Dobrany kocioł jest kotłem z zamkniętą komorą spalania. Kocioł będzie źródłem ciepła dla instalacji c.o. oraz c.w.u.",
+          "podstawa": [],
+          "warunek": "gaz"
+        },
+        {
+          "nr": "II.3–4",
+          "tytul": "Instalacja gazowa w ziemi, roboty ziemne",
+          "zrodlo": [
+            "przepisy"
+          ],
+          "tekst": "⟨tekst stały – wytyczne wykonania odcinka PE 100RC SDR 11, strefa kontrolowana 1 m, przykrycie min. 0,8 m, taśma ostrzegawcza, przewód lokalizacyjny; roboty ziemne wg PN-B-06050, PN-B-10736⟩ Średnica odcinka w ziemi: {{gaz_dn_ziemia}}.",
+          "podstawa": [
+            "Rozporządzenie MG z 26.04.2013 – sieci gazowe",
+            "PN-EN 1555"
+          ],
+          "warunek": "gaz"
+        },
+        {
+          "nr": "II.5",
+          "tytul": "Zawór główny i gazomierz",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "Zawór główny umieszczony zostanie {{gaz_szafka_lokalizacja}} w szafce razem z reduktorem do {{reduktor_m3h}} m³/h i gazomierzem {{gazomierz}}. ⟨tekst stały – wysokość szafki 0,5–1,8 m, odległość od otworów min. 0,5 m⟩",
+          "podstawa": [],
+          "warunek": "gaz"
+        },
+        {
+          "nr": "II.6",
+          "tytul": "Przewody instalacji gazowej",
+          "zrodlo": [
+            "przepisy"
+          ],
+          "tekst": "⟨tekst stały – rury stalowe czarne bez szwu spawane, mocowanie co ≤ 3,0 m, odległości od innych instalacji, rury ochronne DW ≥ DZR + 40 mm, malowanie⟩",
+          "podstawa": [],
+          "warunek": "gaz"
+        },
+        {
+          "nr": "II.7",
+          "tytul": "Pomieszczenie kotła",
+          "zrodlo": [
+            "model",
+            "przepisy"
+          ],
+          "tekst": "W pomieszczeniu kotła zainstalowany zostanie kocioł {{kociol_typ}} o mocy {{kociol_moc_kW}} kW. Kubatura pomieszczenia {{kotlownia_kubatura_m3}} m³ jest wystarczająca dla lokalizacji urządzenia. Nawiew powietrza przez otwór w drzwiach o powierzchni czynnej {{kotlownia_nawiew_cm2}} cm². Odprowadzenie spalin przewodem {{spaliny_przewod}}.",
+          "podstawa": [
+            "WT §… – pomieszczenia z urządzeniami gazowymi"
+          ],
+          "warunek": "gaz"
+        },
+        {
+          "nr": "II.8",
+          "tytul": "Próba szczelności",
+          "zrodlo": [
+            "przepisy"
+          ],
+          "tekst": "⟨tekst stały – próba PE wg PN-EN 12327, ciśnienie ≥ 0,21 MPa (zalecane 0,5 MPa); wewnątrz budynku 50 kPa (niemieszkalne) / 100 kPa (mieszkalne), 30 min⟩",
+          "podstawa": [
+            "PN-EN 12327"
+          ],
+          "warunek": "gaz"
+        },
+        {
+          "nr": "III.1",
+          "tytul": "C.o. – założenia",
+          "zrodlo": [
+            "obliczenia"
+          ],
+          "tekst": "Projektowe obciążenie cieplne dla budynku wynosi → {{obciazenie_cieplne_kW}} kW.\nCzynnik grzewczy obiegu ogrzewania podłogowego (woda) o temperaturze: tz / tp = {{temp_zasilania_powrotu}} °C.",
+          "podstawa": [
+            "PN-EN 12831"
+          ]
+        },
+        {
+          "nr": "III.2",
+          "tytul": "Źródło ciepła",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "Dla pokrycia potrzeb cieplnych na cele c.o. planuje się zainstalowanie {{zrodlo_ciepla_typ}} o mocy {{kociol_moc_kW}} kW. Urządzenie zostanie zainstalowane w pomieszczeniu {{kociol_pomieszczenie}}. Do regulacji przewidziano {{regulator}}.",
+          "podstawa": []
+        },
+        {
+          "nr": "III.3",
+          "tytul": "Ogrzewanie podłogowe",
+          "zrodlo": [
+            "model",
+            "przepisy"
+          ],
+          "tekst": "Przyjęto temperaturę wody grzejnej {{temp_zasilania_powrotu}} °C, jako wykończeniową warstwę podłogi {{posadzki_wykonczenie}}. Rury grzejne {{rury_op}}. Pomieszczenia z ogrzewaniem podłogowym: {{pomieszczenia_op}}. ⟨tekst stały – izolacja dwuwarstwowa, jastrych ≥ 3,5 cm nad rurami, taśma brzegowa, dylatacje, próba przed wylaniem, wygrzewanie 8 dni⟩",
+          "podstawa": [
+            "PN-EN 1264"
+          ]
+        },
+        {
+          "nr": "III.4",
+          "tytul": "Rozdzielacze",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "Rozdzielacze ({{rozdzielacze_lista}}) z wbudowanymi zaworami pod głowice termoelektryczne sterowane termostatami pokojowymi, z rotametrami; w szafkach listwy przyłączeniowe.",
+          "podstawa": []
+        },
+        {
+          "nr": "III.5",
+          "tytul": "Instalacja grzejnikowa",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "{{grzejniki_opis}}",
+          "podstawa": []
+        },
+        {
+          "nr": "III.6–9",
+          "tytul": "Regulacja, zabezpieczenie, napełnianie, odpowietrzenie",
+          "zrodlo": [
+            "przepisy",
+            "model"
+          ],
+          "tekst": "⟨tekst stały – termostaty i głowice, pomieszczenie reprezentatywne; zabezpieczenie wg PN-EN 12828⟩ Dodatkowe naczynie wzbiorcze c.o.: {{naczynie_co}}.",
+          "podstawa": [
+            "PN-EN 12828"
+          ]
+        },
+        {
+          "nr": "III.10",
+          "tytul": "Próba ciśnieniowa",
+          "zrodlo": [
+            "przepisy"
+          ],
+          "tekst": "⟨tekst stały – 0,6 MPa przez 24 h przed zalaniem jastrychem; podczas wiązania 0,2–0,3 MPa⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "IV",
+          "tytul": "Instalacja kanalizacji sanitarnej",
+          "zrodlo": [
+            "model",
+            "przepisy"
+          ],
+          "tekst": "Zgodnie z warunkami przyłączenia ścieki zostaną odprowadzone do {{kanalizacja_odbiornik}}. Przyłącze będzie przedmiotem odrębnego opracowania. Piony: {{piony_kan}}. Przybory: {{przybory_lista}}. ⟨tekst stały – PP/PVC nad posadzką, PVC klasy S SDR 34 pod posadzką, podsypka 15 cm, rewizje, zawory napowietrzające, spadki min. 1,5 %, miski Ø110, próby szczelności⟩",
+          "podstawa": [
+            "PN-EN 12056"
+          ]
+        },
+        {
+          "nr": "V",
+          "tytul": "Instalacja wodociągowa i c.w.u.",
+          "zrodlo": [
+            "model",
+            "przepisy",
+            "obliczenia"
+          ],
+          "tekst": "Źródłem wody będzie {{woda_zrodlo}}. Zestaw wodomierzowy w pomieszczeniu {{wodomierz_pomieszczenie}}: wodomierz {{wodomierz}} (DN, Q3), zawór antyskażeniowy, filtr z reduktorem. C.w.u. z podgrzewacza {{podgrzewacz_cwu}}{{gdy:cyrkulacja}}, pompa cyrkulacyjna {{pompa_cyrkulacyjna}}, zabezpieczenia: {{zabezpieczenia_cwu}}. ⟨tekst stały – PP-R PN16/PN20, prowadzenie w posadzce i bruzdach, izolacje wg WT zał. 2 pkt 1.5, próby wstępna/główna/końcowa, płukanie i badania wody⟩",
+          "podstawa": [
+            "PN-EN 806",
+            "PN-EN 1717",
+            "WT zał. 2 pkt 1.5"
+          ]
+        },
+        {
+          "nr": "VI.1–2",
+          "tytul": "Wentylacja – opis systemu i sterowanie",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "Zaprojektowano system {{wentylacja_system}}. Przewody prowadzone {{wentylacja_prowadzenie}}. Pomieszczenia z wentylacją wyciągową indywidualną: {{pomieszczenia_wyciag}} – wentylatory {{wentylatory_wyciag}}. Sterowanie: {{wentylacja_sterowanie}}.",
+          "podstawa": [
+            "WT §149–155",
+            "PN-B-03430"
+          ]
+        },
+        {
+          "nr": "VI.3",
+          "tytul": "Urządzenia",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "Centrala wentylacyjna {{centrala_typ}} z odzyskiem ciepła; nagrzewnica wstępna {{nagrzewnica_wstepna_kW}} kW, wtórna {{nagrzewnica_wtorna_kW}} kW; tłumiki akustyczne na nawiewie i wywiewie.",
+          "podstawa": []
+        },
+        {
+          "nr": "VI.4–6",
+          "tytul": "Materiały, mocowanie, izolacja",
+          "zrodlo": [
+            "przepisy"
+          ],
+          "tekst": "⟨tekst stały – Spiro/Flex, anemostaty regulowane, czerpnie i wyrzutnie z siatką, klapy ppoż. na przejściach przez oddzielenia; mocowanie bez przenoszenia drgań, ≤ 1 kN w pożarze; izolacja wełną z folią 8 cm do czerpni/wyrzutni i w nieogrzewanych, 2 cm pozostałe⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "VI.7",
+          "tytul": "Zestawienie pomieszczeń i ilości powietrza",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "{{tabela_powietrza}}\nUwaga: należy przewidzieć o 10 % powiększone ilości dla układu nawiewnego w celu uzyskania nadciśnienia.",
+          "podstawa": []
+        },
+        {
+          "nr": "VI.8",
+          "tytul": "Zestawienie urządzeń",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "{{zestawienie_urzadzen}}",
+          "podstawa": []
+        },
+        {
+          "nr": "VII",
+          "tytul": "Uwagi końcowe",
+          "zrodlo": [
+            "przepisy"
+          ],
+          "tekst": "⟨tekst stały – montaż wg producentów, dezynfekcja i badania wody, rury osłonowe; wykaz: COBRTI INSTAL cz. 7 i 12, Legionella 2005, WT, BHP, PN-EN 806, PN-B-10700, PN-EN 1717, PN-B-10720, PN-B-02440, PN-EN 12056-1⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "VIII",
+          "tytul": "Część rysunkowa",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "{{lista_rysunkow}}",
+          "podstawa": []
+        }
+      ]
+    }
+  ],
+  "pola": [
+    {
+      "id": "rodzaj_budynku",
+      "nazwa": "Rodzaj budynku",
+      "zrodlo": "projekt",
+      "skad": "projekty.json / Architektura",
+      "przyklad": "usługowego"
+    },
+    {
+      "id": "adres",
+      "nazwa": "Adres inwestycji",
+      "zrodlo": "projekt",
+      "skad": "projekty.json",
+      "przyklad": "ul. Przykładowej 1 w Katowicach"
+    },
+    {
+      "id": "dzialka",
+      "nazwa": "Nr działki",
+      "zrodlo": "projekt",
+      "skad": "projekty.json",
+      "przyklad": "123/4"
+    },
+    {
+      "id": "ulica",
+      "nazwa": "Ulica z siecią",
+      "zrodlo": "projekt",
+      "skad": "warunki przyłączenia",
+      "przyklad": "Przykładowa"
+    },
+    {
+      "id": "gaz_dostawca",
+      "nazwa": "Wydający warunki gazowe",
+      "zrodlo": "projekt",
+      "skad": "warunki przyłączenia",
+      "przyklad": "PSG sp. z o.o."
+    },
+    {
+      "id": "gaz_cisnienie",
+      "nazwa": "Ciśnienie gazociągu",
+      "zrodlo": "projekt",
+      "skad": "warunki przyłączenia",
+      "przyklad": "średniego"
+    },
+    {
+      "id": "kanalizacja_odbiornik",
+      "nazwa": "Odbiornik ścieków",
+      "zrodlo": "projekt",
+      "skad": "warunki przyłączenia",
+      "przyklad": "kanalizacji w ul. …"
+    },
+    {
+      "id": "woda_zrodlo",
+      "nazwa": "Źródło wody",
+      "zrodlo": "projekt",
+      "skad": "warunki przyłączenia",
+      "przyklad": "wodociąg w ul. …"
+    },
+    {
+      "id": "obciazenie_cieplne_kW",
+      "nazwa": "Projektowe obciążenie cieplne",
+      "zrodlo": "obliczenia",
+      "skad": "PN-EN 12831 – z pomieszczeń i przegród",
+      "przyklad": "7,2"
+    },
+    {
+      "id": "temp_zasilania_powrotu",
+      "nazwa": "Temperatury zasilania/powrotu OP",
+      "zrodlo": "obliczenia",
+      "skad": "założenie",
+      "przyklad": "35/29"
+    },
+    {
+      "id": "kotlownia_nawiew_cm2",
+      "nazwa": "Otwór nawiewny kotłowni",
+      "zrodlo": "obliczenia",
+      "skad": "z mocy kotła",
+      "przyklad": "220"
+    },
+    {
+      "id": "tabela_powietrza",
+      "nazwa": "Tabela nawiew/wywiew pomieszczeń",
+      "zrodlo": "IFC",
+      "skad": "Pomieszczenia: Numer, Nazwa + parametry INST_Nawiew, INST_NawiewPosredni, INST_Wywiew, INST_WywiewPosredni [m³/h]",
+      "przyklad": "tabela jak w IS_PT VI.7"
+    },
+    {
+      "id": "pomieszczenia_op",
+      "nazwa": "Pomieszczenia z ogrzewaniem podłogowym",
+      "zrodlo": "IFC",
+      "skad": "Pomieszczenia: INST_Ogrzewanie = podłogowe",
+      "przyklad": "0.03, 0.10, …"
+    },
+    {
+      "id": "posadzki_wykonczenie",
+      "nazwa": "Wykończenie posadzek",
+      "zrodlo": "IFC",
+      "skad": "Pomieszczenia: Wykończenie podłogi",
+      "przyklad": "płytki ceramiczne"
+    },
+    {
+      "id": "pomieszczenia_wyciag",
+      "nazwa": "Pomieszczenia z wyciągiem indywidualnym",
+      "zrodlo": "IFC",
+      "skad": "Pomieszczenia: INST_Wentylacja = wyciąg indywidualny",
+      "przyklad": "WC, łazienki"
+    },
+    {
+      "id": "kotlownia_kubatura_m3",
+      "nazwa": "Kubatura kotłowni",
+      "zrodlo": "IFC",
+      "skad": "Pomieszczenie z INST_Kotlownia = tak (Objętość)",
+      "przyklad": "18"
+    },
+    {
+      "id": "kociol_pomieszczenie",
+      "nazwa": "Pomieszczenie kotła",
+      "zrodlo": "IFC",
+      "skad": "Urządzenie INST: kocioł → pomieszczenie, w którym stoi",
+      "przyklad": "0.05"
+    },
+    {
+      "id": "wodomierz_pomieszczenie",
+      "nazwa": "Pomieszczenie wodomierza",
+      "zrodlo": "IFC",
+      "skad": "Urządzenie INST: wodomierz → pomieszczenie",
+      "przyklad": "0.01 Wiatrołap"
+    },
+    {
+      "id": "kociol_typ",
+      "nazwa": "Kocioł – typ",
+      "zrodlo": "IFC",
+      "skad": "INST: kocioł – parametr INST_Typ",
+      "przyklad": "Buderus GB122i-20"
+    },
+    {
+      "id": "kociol_moc_kW",
+      "nazwa": "Kocioł – moc",
+      "zrodlo": "IFC",
+      "skad": "INST: kocioł – INST_Moc_kW",
+      "przyklad": "20"
+    },
+    {
+      "id": "kociol_gaz_m3h",
+      "nazwa": "Kocioł – zużycie gazu",
+      "zrodlo": "IFC",
+      "skad": "INST: kocioł – INST_Gaz_m3h",
+      "przyklad": "2,1"
+    },
+    {
+      "id": "zrodlo_ciepla_typ",
+      "nazwa": "Źródło ciepła",
+      "zrodlo": "IFC",
+      "skad": "INST: kocioł / pompa ciepła – INST_Typ",
+      "przyklad": "kotła gazowego kondensacyjnego"
+    },
+    {
+      "id": "regulator",
+      "nazwa": "Regulator",
+      "zrodlo": "IFC",
+      "skad": "INST: kocioł – INST_Regulator",
+      "przyklad": "pogodowy RC310"
+    },
+    {
+      "id": "spaliny_przewod",
+      "nazwa": "Przewód spalinowy",
+      "zrodlo": "IFC",
+      "skad": "INST: komin – INST_Typ",
+      "przyklad": "Ø80 w szachcie Ø200, 80/125"
+    },
+    {
+      "id": "gazomierz",
+      "nazwa": "Gazomierz",
+      "zrodlo": "IFC",
+      "skad": "INST: gazomierz – INST_Typ",
+      "przyklad": "G-2,5"
+    },
+    {
+      "id": "reduktor_m3h",
+      "nazwa": "Reduktor",
+      "zrodlo": "IFC",
+      "skad": "INST: gazomierz – INST_Reduktor_m3h",
+      "przyklad": "10"
+    },
+    {
+      "id": "gaz_szafka_lokalizacja",
+      "nazwa": "Lokalizacja szafki gazowej",
+      "zrodlo": "IFC",
+      "skad": "INST: gazomierz – położenie (ogrodzenie/elewacja)",
+      "przyklad": "w linii ogrodzenia"
+    },
+    {
+      "id": "gaz_dn_ziemia",
+      "nazwa": "Średnica gazu w ziemi",
+      "zrodlo": "IFC",
+      "skad": "INST: gaz przewód – INST_Srednica",
+      "przyklad": "DN32"
+    },
+    {
+      "id": "rozdzielacze_lista",
+      "nazwa": "Rozdzielacze OP",
+      "zrodlo": "IFC",
+      "skad": "INST: rozdzielacz – INST_LiczbaObwodow, pomieszczenie",
+      "przyklad": "R1 (6 obw.) – 0.03"
+    },
+    {
+      "id": "rury_op",
+      "nazwa": "Rury OP",
+      "zrodlo": "IFC",
+      "skad": "INST: rozdzielacz – INST_Rury",
+      "przyklad": "Ø16×2 PE-Xc/EVOH"
+    },
+    {
+      "id": "grzejniki_opis",
+      "nazwa": "Grzejniki",
+      "zrodlo": "IFC",
+      "skad": "INST: grzejnik – INST_Typ, INST_Moc_W, pomieszczenie",
+      "przyklad": "drabinkowy elektryczny 500 W w łazience"
+    },
+    {
+      "id": "naczynie_co",
+      "nazwa": "Naczynie wzbiorcze c.o.",
+      "zrodlo": "IFC",
+      "skad": "INST: naczynie co – INST_Pojemnosc_l",
+      "przyklad": "Reflex NG 18 l"
+    },
+    {
+      "id": "podgrzewacz_cwu",
+      "nazwa": "Podgrzewacz c.w.u.",
+      "zrodlo": "IFC",
+      "skad": "INST: zasobnik cwu – INST_Typ, INST_Pojemnosc_l",
+      "przyklad": "Buderus SU500"
+    },
+    {
+      "id": "pompa_cyrkulacyjna",
+      "nazwa": "Pompa cyrkulacyjna",
+      "zrodlo": "IFC",
+      "skad": "INST: pompa cyrkulacyjna – INST_Typ",
+      "przyklad": "Grundfos Comfort 15-14"
+    },
+    {
+      "id": "zabezpieczenia_cwu",
+      "nazwa": "Zabezpieczenia c.w.u.",
+      "zrodlo": "IFC",
+      "skad": "INST: zawór bezpieczeństwa / naczynie cwu",
+      "przyklad": "SYR 2115 ¾\", Reflex DD 25 l"
+    },
+    {
+      "id": "wodomierz",
+      "nazwa": "Wodomierz",
+      "zrodlo": "IFC",
+      "skad": "INST: wodomierz – INST_DN, INST_Q3",
+      "przyklad": "DN15, Q3 ≤ 2,5 m³/h"
+    },
+    {
+      "id": "przybory_lista",
+      "nazwa": "Przybory sanitarne",
+      "zrodlo": "IFC",
+      "skad": "Urządzenia hydrauliczne (umywalki, miski, natryski, zlewy) – liczba i pomieszczenie",
+      "przyklad": "3 WC, 4 umywalki, …"
+    },
+    {
+      "id": "piony_kan",
+      "nazwa": "Piony kanalizacyjne",
+      "zrodlo": "IFC",
+      "skad": "INST: pion kan – INST_Srednica, INST_Zakonczenie (wywiewka / zawór napowietrzający)",
+      "przyklad": "Pk1 Ø110 – wywiewka"
+    },
+    {
+      "id": "centrala_typ",
+      "nazwa": "Centrala wentylacyjna",
+      "zrodlo": "IFC",
+      "skad": "INST: centrala – INST_Typ, INST_Wydajnosc_m3h, INST_MocEl_kW",
+      "przyklad": "Daikin VAM1500J"
+    },
+    {
+      "id": "nagrzewnica_wstepna_kW",
+      "nazwa": "Nagrzewnica wstępna",
+      "zrodlo": "IFC",
+      "skad": "INST: nagrzewnica wstępna – INST_Moc_kW",
+      "przyklad": "6"
+    },
+    {
+      "id": "nagrzewnica_wtorna_kW",
+      "nazwa": "Nagrzewnica wtórna",
+      "zrodlo": "IFC",
+      "skad": "INST: nagrzewnica wtórna – INST_Moc_kW",
+      "przyklad": "2"
+    },
+    {
+      "id": "wentylatory_wyciag",
+      "nazwa": "Wentylatory wyciągowe",
+      "zrodlo": "IFC",
+      "skad": "INST: wentylator – INST_Wydajnosc_m3h",
+      "przyklad": "osiowe 50 m³/h"
+    },
+    {
+      "id": "wentylacja_system",
+      "nazwa": "System wentylacji",
+      "zrodlo": "IFC",
+      "skad": "INST: centrala – INST_System",
+      "przyklad": "nawiewno-wywiewny z odzyskiem ciepła"
+    },
+    {
+      "id": "wentylacja_prowadzenie",
+      "nazwa": "Prowadzenie kanałów",
+      "zrodlo": "IFC",
+      "skad": "INST: kanał – poziom / strefa",
+      "przyklad": "w przestrzeni nad sufitem podwieszonym"
+    },
+    {
+      "id": "wentylacja_sterowanie",
+      "nazwa": "Sterowanie wentylacji",
+      "zrodlo": "IFC",
+      "skad": "INST: centrala – INST_Sterownik",
+      "przyklad": "standardowy DAIKIN BRC1H52"
+    },
+    {
+      "id": "zestawienie_urzadzen",
+      "nazwa": "Zestawienie urządzeń",
+      "zrodlo": "IFC",
+      "skad": "wszystkie elementy INST: … z typem i mocą",
+      "przyklad": "lista jak w IS_PT VI.8"
+    },
+    {
+      "id": "zakres_instalacji",
+      "nazwa": "Zakres instalacji",
+      "zrodlo": "IFC",
+      "skad": "wynika z obecnych elementów INST: (gaz, co, wod-kan, cwu, wentylacja)",
+      "przyklad": "c.o., wod-kan, c.w.u., wentylacja, gaz"
+    },
+    {
+      "id": "lista_rysunkow",
+      "nazwa": "Lista rysunków",
+      "zrodlo": "IFC",
+      "skad": "arkusze/widoki z prefiksem S-, SG-, SCO-, SW-",
+      "przyklad": "S-1 … SW-3"
+    }
+  ],
+  "warunki": {
+    "gaz": false,
+    "cyrkulacja": false
+  },
+  "wartosci": {
+    "rodzaj_budynku": "mieszkalnego jednorodzinnego",
+    "zakres_instalacji": "c.o. (ogrzewanie podłogowe), wodociągowej, c.w.u., kanalizacji sanitarnej, wentylacji mechanicznej",
+    "zrodlo_ciepla_typ": "pompy ciepła powietrze–woda Fondital Procida AWS X4 z modułem wewnętrznym IWU 4",
+    "posadzki_wykonczenie": "gres (M1.01 Kuchnia, M1.02 Spiżarka, M1.03 Wiatrołap, M1.04 Łazienka) oraz panele (M1.05 Pokój, M1.06 Pokój, M1.07 Korytarz, M1.08 Salon)",
+    "pomieszczenia_op": "M1.01 Kuchnia, M1.02 Spiżarka, M1.03 Wiatrołap, M1.04 Łazienka, M1.05 Pokój, M1.06 Pokój, M1.07 Korytarz, M1.08 Salon",
+    "przybory_lista": "miska ustępowa, umywalka, natrysk (M1.04 Łazienka); zlew w kuchni – do potwierdzenia",
+    "piony_kan": "1 pion z wywiewką kanalizacyjną (blacha)",
+    "wentylacja_system": "wentylacji mechanicznej z czerpnią i wyrzutnią ścienną 300×300 (centrala do doboru)"
+  }
+}

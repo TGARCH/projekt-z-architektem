@@ -14,6 +14,16 @@ const KAT = {
   strop:    { nazwa: 'Stropy',          kolor: 0xd6d3cd, przezr: 0.55, wid: true },
   sciana:   { nazwa: 'Ściany',          kolor: 0xe9e5dd, przezr: 0.7, wid: true },
   spa:      { nazwa: 'Spa',             kolor: 0x38bdf8, wid: true },
+  panel:    { nazwa: 'Panele Wood-core', kolor: 0xd9b382, wid: true },
+  wiazar:   { nazwa: 'Wiązary',         kolor: 0xb07a3c, wid: true },
+  okno:     { nazwa: 'Okna',            kolor: 0x7dd3fc, przezr: 0.6, wid: true },
+  drzwi:    { nazwa: 'Drzwi',           kolor: 0x8b6b4a, wid: true },
+  instalacje:{ nazwa: 'Instalacje',     kolor: 0x0ea5e9, wid: true },
+  elektryka:{ nazwa: 'Elektryka',       kolor: 0xeab308, wid: true },
+  wyposazenie:{ nazwa: 'Wyposażenie',   kolor: 0xa3a3a3, wid: true },
+  teren:    { nazwa: 'Teren / PZT',     kolor: 0xcfd8c4, wid: true },
+  inne:     { nazwa: 'Inne',            kolor: 0x9ca3af, wid: true },
+  pomieszczenie:{ nazwa: 'Pomieszczenia', kolor: 0x22c55e, przezr: 0.25, wid: false },
   prop:     { nazwa: 'Propozycja',      kolor: 0xc2410c, wid: true },
 };
 const PROFILE = {
@@ -100,7 +110,7 @@ async function trasa() {
     return;
   }
   pokaz('widok');
-  await wczytaj({ ...b, numer: p.numer, nazwa: p.nazwa, klucz: p.numer + '/' + br }); resize();
+  await wczytaj({ ...b, numer: p.numer, nazwa: p.nazwa, technologia: p.technologia, klucz: p.numer + '/' + br }); resize();
   if (!petlaStart) { petlaStart = true; petla(); }
 }
 async function pokazOpis(p, br, b) {
@@ -112,18 +122,18 @@ async function pokazOpis(p, br, b) {
   document.getElementById('oLead').textContent = `Układ wg: ${d.wzor || 'szablon'}. Sekcje uzupełniają się z modelu i rozwiązań 3D, z przepisów oraz ręcznie.`;
   const pola = Object.fromEntries((d.pola || []).map(f => [f.id, f]));
   const formatuj = tx => esc(tx)
-    .replace(/\{\{gdy:([\w]+)\}\}/g, (_, w) => `<span class="war">jeśli ${w}</span>`)
-    .replace(/\{\{([\w]+)\}\}/g, (_, id) => `<span class="pole ${esc(pola[id]?.zrodlo || '')}" title="${esc(pola[id]?.skad || '')}">${esc(pola[id]?.nazwa || id)}</span>`)
+    .replace(/\{\{gdy:([\w]+)\}\}/g, (_, w) => d.warunki?.[w] === false ? '' : d.warunki?.[w] ? '' : `<span class="war">jeśli ${w}</span>`)
+    .replace(/\{\{([\w]+)\}\}/g, (_, id) => d.wartosci?.[id] != null ? `<span class="wart" title="${esc(pola[id]?.nazwa || id)}">${esc(d.wartosci[id])}</span>` : `<span class="pole ${esc(pola[id]?.zrodlo || '')}" title="${esc(pola[id]?.skad || '')}">${esc(pola[id]?.nazwa || id)}</span>`)
     .replace(/⟨tekst stały – ([^⟩]*)⟩/g, '<span class="stały">tekst stały: $1</span>');
-  t.innerHTML = d.etapy.map(e => `<h2>${esc(e.etap)}</h2>` + e.sekcje.map(x => {
+  t.innerHTML = d.etapy.map(e => `<h2>${esc(e.etap)}</h2>` + e.sekcje.filter(x => !x.warunek || d.warunki?.[x.warunek] !== false).map(x => {
     const pusty = !x.tekst || x.tekst.includes('⟨do uzupełnienia⟩');
     return `<div class="sek"><div class="nr">${esc(x.nr)}</div><div class="t">${esc(x.tytul)}${x.warunek ? ` <span class="war">jeśli ${esc(x.warunek)}</span>` : ''}</div>
       <div class="tx${pusty ? ' pusty' : ''}">${pusty ? 'do uzupełnienia' : formatuj(x.tekst)}</div>
       <div class="meta">${(x.zrodlo || []).map(z => `<span class="zr ${esc(z)}">${esc(z)}</span>`).join('')}${(x.podstawa || []).length ? ' · ' + esc(x.podstawa.join('; ')) : ''}</div></div>`;
   }).join('')).join('') + (d.pola ? `<h2>Dane do naniesienia</h2>
     <p class="lead">Pola w opisie wypełniają się z tych danych. <b>IFC</b> – nanosisz w modelu Revit (Komentarze <code>INST: …</code> i parametry <code>INST_…</code>), <b>obliczenia</b> – liczone, <b>projekt</b> – z karty projektu i warunków przyłączenia.</p>
-    <div class="scroll"><table class="pola"><thead><tr><th>Pole</th><th>Źródło</th><th>Skąd w modelu / dokumentach</th><th>Przykład</th></tr></thead><tbody>
-    ${['IFC', 'obliczenia', 'projekt'].flatMap(z => d.pola.filter(f => f.zrodlo === z)).map(f => `<tr><td>${esc(f.nazwa)}</td><td><span class="pole ${esc(f.zrodlo)}">${esc(f.zrodlo)}</span></td><td>${esc(f.skad)}</td><td>${esc(f.przyklad)}</td></tr>`).join('')}
+    <div class="scroll"><table class="pola"><thead><tr><th>Pole</th><th>Źródło</th><th>Skąd w modelu / dokumentach</th><th>Wartość / przykład</th></tr></thead><tbody>
+    ${['IFC', 'obliczenia', 'projekt'].flatMap(z => d.pola.filter(f => f.zrodlo === z)).map(f => `<tr><td>${esc(f.nazwa)}</td><td><span class="pole ${esc(f.zrodlo)}">${esc(f.zrodlo)}</span></td><td>${esc(f.skad)}</td><td>${d.wartosci?.[f.id] != null ? `<span class="wart">${esc(d.wartosci[f.id])}</span>` : esc(f.przyklad)}</td></tr>`).join('')}
     </tbody></table></div>` : '');
 }
 addEventListener('hashchange', trasa);
@@ -131,10 +141,14 @@ await trasa();
 
 async function wczytaj(p) {
   if (model && wczytaj.nr === p.klucz) return; wczytaj.nr = p.klucz;
-  [model, prop] = await Promise.all([fetch(p.model).then(r => r.json()), fetch(p.propozycja).then(r => r.json())]);
-  document.getElementById('projekt').textContent = `${p.numer} ${p.nazwa} · ${prop.status}`;
-  document.getElementById('rozw').innerHTML = `<ul class="rozw" style="padding-left:18px;margin:4px 0">${(prop.rozwiazanie || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul>`
-    + (p.pdf ? `<a class="pdf" href="${esc(p.pdf)}" target="_blank" rel="noopener">Podsumowanie PDF</a>` : '');
+  [model, prop] = await Promise.all([fetch(p.model).then(r => r.json()), p.propozycja ? fetch(p.propozycja).then(r => r.json()) : null]);
+  ['propozycja', 'uwagi'].forEach(id => document.getElementById(id).closest('details').hidden = !prop);
+  document.getElementById('projekt').textContent = `${p.numer} ${p.nazwa} · ${prop?.status || p.status || ''}`;
+  document.getElementById('rozw').closest('details').querySelector('summary').textContent = prop ? 'Rozwiązanie' : 'Zestawienie';
+  document.getElementById('rozw').innerHTML = prop
+    ? `<ul class="rozw" style="padding-left:18px;margin:4px 0">${(prop.rozwiazanie || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul>`
+      + (p.pdf ? `<a class="pdf" href="${esc(p.pdf)}" target="_blank" rel="noopener">Podsumowanie PDF</a>` : '')
+    : zestawienie(model, p);
   for (const g of Object.values(grupy)) scene.remove(g);
   siatki = [];
   for (const k of Object.keys(KAT)) { grupy[k] = new THREE.Group(); grupy[k].visible = KAT[k].wid; scene.add(grupy[k]); }
@@ -151,15 +165,32 @@ async function wczytaj(p) {
     const kr = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), new THREE.LineBasicMaterial({ color: 0x1d1d1b, transparent: true, opacity: c.przezr ? .18 : .35 }));
     m.add(kr); grupy[k].add(m); siatki.push(m);
   }
-  rysujWarstwy(); rysujUwagi(); rysujPropozycje();
+  rysujWarstwy();
+  if (prop) { rysujUwagi(); rysujPropozycje(); } else grupy.prop.clear();
 
-  const bb = new THREE.Box3(); siatki.forEach(m => bb.expandByObject(m));
-  const c = bb.getCenter(new THREE.Vector3());
-  // kadr na część projektowaną (kalenica + nadbudowa)
-  const k = prop.kalenica; const cel = new THREE.Vector3((k.podpory[0].x + k.podpory.at(-1).x) / 2, k.os_y, k.gora_z - 1.5);
-  controls.target.copy(cel);
-  camera.position.set(cel.x + 13, cel.y - 15, cel.z + 10);
+  const bb = new THREE.Box3(); siatki.filter(m => m.userData.kat !== 'teren').forEach(m => bb.expandByObject(m));
+  const c = bb.getCenter(new THREE.Vector3()), r = bb.getSize(new THREE.Vector3()).length();
+  if (prop?.kalenica) {
+    const k = prop.kalenica; const cel = new THREE.Vector3((k.podpory[0].x + k.podpory.at(-1).x) / 2, k.os_y, k.gora_z - 1.5);
+    controls.target.copy(cel); camera.position.set(cel.x + 13, cel.y - 15, cel.z + 10);
+  } else { controls.target.copy(c); camera.position.set(c.x + r * .8, c.y - r * .9, c.z + r * .6); }
   controls.update();
+}
+
+function zestawienie(m, p) {
+  const P = m.pomieszczenia || [];
+  const kond = [...new Set(P.map(x => x.kondygnacja))];
+  const suma = (L, f) => L.filter(f).reduce((a, x) => a + x.powierzchnia, 0);
+  const ogrz = P.filter(x => !/nieużytk/i.test(x.uzytkowanie || ''));
+  const tab = kond.map(k => `<tr><td colspan="3"><b>${esc(k)}</b></td></tr>` + P.filter(x => x.kondygnacja === k).map(x =>
+    `<tr><td>${esc(x.numer)} ${esc(x.nazwa)}</td><td>${esc(x.podloga || '')}</td><td>${zl(x.powierzchnia, 2)} m²</td></tr>`).join('')).join('');
+  return `${p.technologia ? `<p style="margin:4px 0 8px;font-size:13px">Technologia: <b>${esc(p.technologia)}</b></p>` : ''}
+    <table>${tab}
+    <tr><td colspan="2"><b>Pow. użytkowa (bez nieużytkowej)</b></td><td><b>${zl(suma(ogrz, () => true), 2)} m²</b></td></tr>
+    <tr><td colspan="2">w tym podstawowa / pomocnicza / ruchu</td><td>${zl(suma(ogrz, x => /użytkowa$/.test(x.uzytkowanie || '')), 2)} / ${zl(suma(ogrz, x => /pomocnicza/.test(x.uzytkowanie || '')), 2)} / ${zl(suma(ogrz, x => /ruchu/.test(x.uzytkowanie || '')), 2)}</td></tr>
+    </table>
+    <details style="border:0;padding:6px 0 0"><summary style="text-transform:none;letter-spacing:0;font-weight:600;font-size:12.5px">Typy elementów z modelu (${(m.zestawienie_typow || []).length})</summary>
+    <table>${(m.zestawienie_typow || []).map(t => `<tr><td>${esc(t.typ)}</td><td>${t.ile} szt.</td></tr>`).join('')}</table></details>`;
 }
 
 // ---------- warstwy ----------

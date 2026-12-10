@@ -1,0 +1,158 @@
+{
+  "branza": "Instalacje elektryczne",
+  "etapy": [
+    {
+      "etap": "PT – projekt techniczny",
+      "sekcje": [
+        {
+          "nr": "1.1",
+          "tytul": "Zakres opracowania",
+          "zrodlo": [
+            "ręcznie",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "1.2",
+          "tytul": "Podstawa opracowania",
+          "zrodlo": [
+            "ręcznie",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "1.3",
+          "tytul": "Zasilanie",
+          "zrodlo": [
+            "model",
+            "ręcznie"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "1.4",
+          "tytul": "Przeciwpożarowy wyłącznik prądu",
+          "zrodlo": [
+            "przepisy",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "1.5",
+          "tytul": "Instalacje obiektowe",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩ Uwaga: rodzina „Gniazdka” (gniazda, internet, TV, włączniki) nie trafiła do eksportu IFC – sprawdzić widoczność w widoku eksportu; każdy typ = jeden rodzaj osprzętu, parametry OBWÓD i STERUJE.",
+          "podstawa": []
+        },
+        {
+          "nr": "1.6",
+          "tytul": "Oprzewodowanie ogólne",
+          "zrodlo": [
+            "model",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "1.7",
+          "tytul": "Trasy kablowe",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "1.8",
+          "tytul": "Ochrona przeciwprzepięciowa",
+          "zrodlo": [
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "1.9",
+          "tytul": "Ochrona przeciwporażeniowa",
+          "zrodlo": [
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "PN-HD 60364-4-41"
+          ]
+        },
+        {
+          "nr": "1.10",
+          "tytul": "Zabezpieczenia przeciwpożarowe",
+          "zrodlo": [
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "1.11",
+          "tytul": "Połączenia wyrównawcze główne i dodatkowe",
+          "zrodlo": [
+            "przepisy",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "1.12",
+          "tytul": "Instalacja odgromowa",
+          "zrodlo": [
+            "przepisy",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "PN-EN 62305"
+          ]
+        },
+        {
+          "nr": "1.13",
+          "tytul": "Instalacje teletechniczne",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "1.14",
+          "tytul": "Instalacja fotowoltaiczna",
+          "zrodlo": [
+            "model",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "1.15",
+          "tytul": "Badania",
+          "zrodlo": [
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        }
+      ]
+    }
+  ],
+  "wzor": "Twój E_PT"
+}

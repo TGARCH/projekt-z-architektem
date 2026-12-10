@@ -1,5 +1,32 @@
 [
   {
+    "numer": "META-M1",
+    "nazwa": "Meta house M1",
+    "temat": "Dom parterowy z poddaszem nieużytkowym – projekt wielobranżowy",
+    "technologia": "Wood-core house",
+    "miejsce": "lokalizacja do uzupełnienia",
+    "data": "10.12.2026",
+    "branze": {
+      "architektura": {
+        "status": "Model z IFC 10.12.2026 – 122 elementów, 9 pomieszczeń",
+        "model": "data/META-M1/architektura/model.json",
+        "opis": "data/META-M1/architektura/opis/opis.json"
+      },
+      "konstrukcja": {
+        "status": "Wood-core: panele + wiązary – w przygotowaniu",
+        "opis": "data/META-M1/konstrukcja/opis/opis.json"
+      },
+      "sanitarne": {
+        "status": "Pompa ciepła, przybory, wentylacja – częściowo z modelu",
+        "opis": "data/META-M1/sanitarne/opis/opis.json"
+      },
+      "elektryczne": {
+        "status": "Osprzęt nie trafił do IFC",
+        "opis": "data/META-M1/elektryczne/opis/opis.json"
+      }
+    }
+  },
+  {
     "numer": "087",
     "nazwa": "BIESZCZAD",
     "temat": "Nadbudowa garażu ze spa – dach kopertowy",

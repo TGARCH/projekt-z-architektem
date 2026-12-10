@@ -1,0 +1,115 @@
+{
+  "branza": "Konstrukcja",
+  "etapy": [
+    {
+      "etap": "PT – projekt techniczny konstrukcji",
+      "sekcje": [
+        {
+          "nr": "I.1",
+          "tytul": "Przedmiot i zakres opracowania",
+          "zrodlo": [
+            "ręcznie",
+            "model"
+          ],
+          "tekst": "Konstrukcja budynku parterowego w technologii Wood-core: ściany z prefabrykowanych paneli drewnianych, strop i dach na wiązarach.",
+          "podstawa": []
+        },
+        {
+          "nr": "I.2",
+          "tytul": "Podstawa opracowania",
+          "zrodlo": [
+            "ręcznie"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "PN-EN 1990",
+            "PN-EN 1991",
+            "PN-EN 1992",
+            "PN-EN 1993",
+            "PN-EN 1995",
+            "PN-EN 1996",
+            "PN-EN 1997"
+          ]
+        },
+        {
+          "nr": "I.3",
+          "tytul": "Warunki lokalizacji (strefa śniegowa, wiatrowa, przemarzanie, grunt, szkody górnicze)",
+          "zrodlo": [
+            "przepisy",
+            "ręcznie"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "PN-EN 1991-1-3",
+            "PN-EN 1991-1-4"
+          ]
+        },
+        {
+          "nr": "I.4",
+          "tytul": "Rozwiązania materiałowe",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "I.5",
+          "tytul": "Rozwiązania konstrukcyjne: fundamenty, ściany fundamentowe, ściany nadziemia, wieniec, rdzenie, nadproża, stropy, schody, dach",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "Ściany: panele Wood_core_pack – MP (13), MPo (6+2 top wall), MD (5), MO_nP, MO_nPo, Nw3. Dach: wiązary prefabrykowane (14 szt.). Posadowienie: płyta 0_WCH_PG, izolacja fundamentu (gzyms Fundation_isolation). ⟨parametry paneli i wiązarów – od producenta systemu⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "I.6",
+          "tytul": "Informacje BIOZ",
+          "zrodlo": [
+            "ręcznie",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "I.7",
+          "tytul": "Uwagi końcowe",
+          "zrodlo": [
+            "ręcznie"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "II",
+          "tytul": "Obliczenia statyczno-wytrzymałościowe (dach, stropy, elementy piętra i parteru, posadowienie)",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "III",
+          "tytul": "Zbrojenie elementów żelbetowych",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "IV",
+          "tytul": "Część rysunkowa",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        }
+      ]
+    }
+  ],
+  "wzor": "Twój Projekt Techniczny Konstrukcji"
+}

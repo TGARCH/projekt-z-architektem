@@ -1,0 +1,320 @@
+{
+  "branza": "Architektura",
+  "etapy": [
+    {
+      "etap": "PAB – projekt architektoniczno-budowlany",
+      "sekcje": [
+        {
+          "nr": "1",
+          "tytul": "Architektura – stan istniejący",
+          "zrodlo": [
+            "ręcznie",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "1.1",
+          "tytul": "Charakterystyka obiektu i program użytkowy",
+          "zrodlo": [
+            "ręcznie",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "1.2",
+          "tytul": "Zestawienie charakterystycznych parametrów technicznych obiektu",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "1.3",
+          "tytul": "Rozwiązania konstrukcyjno-budowlane obiektu",
+          "zrodlo": [
+            "model",
+            "ręcznie"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "2",
+          "tytul": "Architektura – stan projektowany",
+          "zrodlo": [],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "2.1.1",
+          "tytul": "Rodzaj i kategoria obiektu budowlanego",
+          "zrodlo": [
+            "ręcznie",
+            "przepisy"
+          ],
+          "tekst": "Budynek mieszkalny jednorodzinny, parterowy, z nieużytkowym poddaszem, w technologii Wood-core (prefabrykowane panele ścienne Wood_core_pack: MP, MPo, MD, MO, Nw), dach dwuspadowy na wiązarach, pokrycie blachą.",
+          "podstawa": [
+            "Prawo budowlane, załącznik – kategorie obiektów"
+          ],
+          "status": "z modelu"
+        },
+        {
+          "nr": "2.1.2",
+          "tytul": "Sposób użytkowania i program użytkowy",
+          "zrodlo": [
+            "ręcznie",
+            "model"
+          ],
+          "tekst": "Program parteru: M1.01 Kuchnia 4,82 m², M1.02 Spiżarka 1,56 m², M1.03 Wiatrołap 4,37 m², M1.04 Łazienka 4,09 m², M1.05 Pokój 8,67 m², M1.06 Pokój 9,89 m², M1.07 Korytarz 2,27 m², M1.08 Salon 17,82 m². Poddasze M1.11 nieużytkowe (49,20 m²), dostęp schodami strychowymi FAKRO LWF 60×120.",
+          "podstawa": [],
+          "status": "z modelu"
+        },
+        {
+          "nr": "2.1.3",
+          "tytul": "Układ przestrzenny oraz forma architektoniczna",
+          "zrodlo": [
+            "model",
+            "ręcznie"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "2.2",
+          "tytul": "Zestawienie charakterystycznych parametrów technicznych obiektu",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "Powierzchnia użytkowa parteru: 53,49 m² (podstawowa 36,38 m², pomocnicza 10,47 m², ruchu 6,64 m²). Kubatura pomieszczeń parteru: 130,44 m³. Wysokość pomieszczeń: 2,44 m. Liczba kondygnacji nadziemnych: 1 + poddasze nieużytkowe. ⟨powierzchnia zabudowy, kubatura brutto i wysokość budynku – do dodania z modelu⟩",
+          "podstawa": [
+            "PN-ISO 9836"
+          ],
+          "status": "z modelu"
+        },
+        {
+          "nr": "2.3",
+          "tytul": "Warunki lokalizacyjne i sposób posadowienia obiektu",
+          "zrodlo": [
+            "ręcznie",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "2.4",
+          "tytul": "Liczba lokali mieszkalnych i użytkowych",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "1 lokal mieszkalny, 0 lokali użytkowych.",
+          "podstawa": [],
+          "status": "z modelu"
+        },
+        {
+          "nr": "2.5",
+          "tytul": "Dostępność dla osób niepełnosprawnych",
+          "zrodlo": [
+            "przepisy",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "Prawo budowlane art. 5 ust. 1 pkt 4",
+            "WT"
+          ]
+        },
+        {
+          "nr": "2.6",
+          "tytul": "Charakterystyka ekologiczna (woda i ścieki, emisje gazów, odpady, hałas i wibracje, drzewostan)",
+          "zrodlo": [
+            "ręcznie",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "2.7",
+          "tytul": "Analiza możliwości realizacji wydajnych systemów alternatywnych zaopatrzenia w energię i ciepło",
+          "zrodlo": [
+            "ręcznie",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "2.8",
+          "tytul": "Analiza możliwości wykorzystania urządzeń regulujących temperaturę",
+          "zrodlo": [
+            "ręcznie",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "3",
+          "tytul": "Rozwiązania konstrukcyjno-budowlane obiektu",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "Ściany zewnętrzne: 0_WCH_SZ2_zew – drewno (panele Wood-core); ściany wewnętrzne: 0_WCH_SW2_wew; strop: 0-WCH_ST_02, płyta posadzkowa 0_WCH_PG; dach: wiązary (14 szt.), 0-WCH-D2 konstrukcja z 18 cm wełny, pokrycie D1 blacha; obróbki: wiatrownica, rynny R150 i rury spustowe RS100.",
+          "podstawa": [],
+          "status": "z modelu"
+        },
+        {
+          "nr": "4",
+          "tytul": "Instalacje wewnętrzne i technologia",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "Źródło ciepła: pompa ciepła powietrze–woda Fondital Procida AWS X4 + moduł wewnętrzny IWU 4. Wentylacja: czerpnia i wyrzutnia ścienna 300×300. Kanalizacja: pion z wywiewką. Elektryka – do uzupełnienia (osprzęt nie trafił do eksportu IFC).",
+          "podstawa": [],
+          "status": "z modelu"
+        },
+        {
+          "nr": "5",
+          "tytul": "Warunki ochrony przeciwpożarowej",
+          "zrodlo": [
+            "model",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "Rozporządzenie MSWiA z 07.06.2010 w sprawie ochrony ppoż.",
+            "WT dział VI"
+          ]
+        },
+        {
+          "nr": "6",
+          "tytul": "Oświadczenia projektantów",
+          "zrodlo": [
+            "ręcznie"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        }
+      ]
+    },
+    {
+      "etap": "PT – projekt techniczny",
+      "sekcje": [
+        {
+          "nr": "1",
+          "tytul": "Architektura – stan istniejący (1.1–1.3)",
+          "zrodlo": [
+            "ręcznie",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "2.1",
+          "tytul": "Charakterystyka obiektu i program użytkowy (rodzaj i kategoria, sposób użytkowania, układ i forma)",
+          "zrodlo": [
+            "ręcznie",
+            "model"
+          ],
+          "tekst": "Budynek mieszkalny jednorodzinny, parterowy, z nieużytkowym poddaszem, w technologii Wood-core (prefabrykowane panele ścienne Wood_core_pack: MP, MPo, MD, MO, Nw), dach dwuspadowy na wiązarach, pokrycie blachą. Program parteru: M1.01 Kuchnia 4,82 m², M1.02 Spiżarka 1,56 m², M1.03 Wiatrołap 4,37 m², M1.04 Łazienka 4,09 m², M1.05 Pokój 8,67 m², M1.06 Pokój 9,89 m², M1.07 Korytarz 2,27 m², M1.08 Salon 17,82 m². Poddasze M1.11 nieużytkowe (49,20 m²), dostęp schodami strychowymi FAKRO LWF 60×120.",
+          "podstawa": []
+        },
+        {
+          "nr": "2.2",
+          "tytul": "Zestawienie charakterystycznych parametrów technicznych obiektu",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "Powierzchnia użytkowa parteru: 53,49 m² (podstawowa 36,38 m², pomocnicza 10,47 m², ruchu 6,64 m²). Kubatura pomieszczeń parteru: 130,44 m³. Wysokość pomieszczeń: 2,44 m. Liczba kondygnacji nadziemnych: 1 + poddasze nieużytkowe. ⟨powierzchnia zabudowy, kubatura brutto i wysokość budynku – do dodania z modelu⟩",
+          "podstawa": [],
+          "status": "z modelu"
+        },
+        {
+          "nr": "3",
+          "tytul": "Rozwiązania konstrukcyjno-budowlane obiektu – przegrody, warstwy, stolarka",
+          "zrodlo": [
+            "model",
+            "przepisy"
+          ],
+          "tekst": "Ściany zewnętrzne: 0_WCH_SZ2_zew – drewno (panele Wood-core); ściany wewnętrzne: 0_WCH_SW2_wew; strop: 0-WCH_ST_02, płyta posadzkowa 0_WCH_PG; dach: wiązary (14 szt.), 0-WCH-D2 konstrukcja z 18 cm wełny, pokrycie D1 blacha; obróbki: wiatrownica, rynny R150 i rury spustowe RS100.",
+          "podstawa": [
+            "WT 2021, załącznik 2 – Umax"
+          ],
+          "status": "z modelu"
+        },
+        {
+          "nr": "4",
+          "tytul": "Instalacje wewnętrzne i technologia",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "Źródło ciepła: pompa ciepła powietrze–woda Fondital Procida AWS X4 + moduł wewnętrzny IWU 4. Wentylacja: czerpnia i wyrzutnia ścienna 300×300. Kanalizacja: pion z wywiewką. Elektryka – do uzupełnienia (osprzęt nie trafił do eksportu IFC).",
+          "podstawa": [],
+          "status": "z modelu"
+        },
+        {
+          "nr": "5",
+          "tytul": "Warunki ochrony przeciwpożarowej (5.1–5.14: powierzchnie i kubatura, ZL/PM, strefy, klasa odporności, ewakuacja, gaśnice, przepisy)",
+          "zrodlo": [
+            "model",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "6",
+          "tytul": "Analiza akustyczna (hałas zewnętrzny, izolacyjność przegród, wyroby, dopuszczalny hałas)",
+          "zrodlo": [
+            "przepisy",
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "PN-B-02151-3",
+            "PN-B-02151-2"
+          ]
+        },
+        {
+          "nr": "7",
+          "tytul": "Dokumenty – oświadczenia, uprawnienia, izby",
+          "zrodlo": [
+            "ręcznie"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        },
+        {
+          "nr": "8",
+          "tytul": "Charakterystyka energetyczna obiektu",
+          "zrodlo": [
+            "model",
+            "przepisy"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": [
+            "Rozporządzenie MIiB z 27.02.2015 – metodologia ŚChE"
+          ]
+        },
+        {
+          "nr": "9",
+          "tytul": "Część rysunkowa – rzuty, więźba, dach, sufity, przekroje, elewacje, ewakuacja, zestawienia powierzchni, drzwi, okien",
+          "zrodlo": [
+            "model"
+          ],
+          "tekst": "⟨do uzupełnienia⟩",
+          "podstawa": []
+        }
+      ]
+    }
+  ],
+  "wzor": "Twoje opisy PAB i A_PT (budynek usługowy, Katowice)",
+  "podstawa": "Rozporządzenie MRiT z 11.09.2020 w sprawie szczegółowego zakresu i formy projektu budowlanego"
+}
