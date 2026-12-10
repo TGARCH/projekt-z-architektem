@@ -6,6 +6,9 @@
     "miejsce": "Bielsko-Biała",
     "data": "10.12.2026",
     "branze": {
+      "architektura": {
+        "status": "W przygotowaniu"
+      },
       "konstrukcja": {
         "status": "Koncepcja – wariant 1: P3 przesuwna",
         "model": "data/087/konstrukcja/model.json",

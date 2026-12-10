@@ -56,8 +56,8 @@ addEventListener('resize', resize);
 // ---------- routing: #numer / #numer/branza ----------
 const lista = await (await fetch('data/projekty.json')).json();
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const BR = { konstrukcja: 'Konstrukcja', sanitarne: 'Instalacje sanitarne', elektryczne: 'Instalacje elektryczne' };
-const BR_OPIS = { konstrukcja: 'Belki, słupy, podpory, wieńce – wstępny dobór przekrojów.', sanitarne: 'Woda, kanalizacja, c.o., wentylacja – trasy i dobór urządzeń.', elektryczne: 'Gniazda, oświetlenie, obwody, moc przyłączeniowa.' };
+const BR = { architektura: 'Architektura', konstrukcja: 'Konstrukcja', sanitarne: 'Instalacje sanitarne', elektryczne: 'Instalacje elektryczne' };
+const BR_OPIS = { architektura: 'Rzuty, przekroje, pomieszczenia, zestawienia powierzchni – baza dla pozostałych branż.', konstrukcja: 'Belki, słupy, podpory, wieńce – wstępny dobór przekrojów.', sanitarne: 'Woda, kanalizacja, c.o., wentylacja – trasy i dobór urządzeń.', elektryczne: 'Gniazda, oświetlenie, obwody, moc przyłączeniowa.' };
 document.getElementById('karty').innerHTML = lista.map(p => `<a class="karta" href="#${esc(p.numer)}">
   <div class="nr">${esc(p.numer)}</div><div class="nz">${esc(p.nazwa)}</div>
   <div class="op">${esc(p.temat)}</div><div class="st">${esc(p.miejsce)} · ${esc(p.data)}</div></a>`).join('');
@@ -86,7 +86,16 @@ async function trasa() {
   }
   okruchy(p, br);
   const b = p.branze?.[br] || {};
-  if (!b.model) { pokaz('wPrzyg'); document.getElementById('wTytul').textContent = `${p.numer} ${p.nazwa} – ${BR[br]}`; return; }
+  if (!b.model) {
+    pokaz('wPrzyg'); document.getElementById('wTytul').textContent = `${p.numer} ${p.nazwa} – ${BR[br]}`;
+    const k = document.getElementById('wKroki'); k.dataset.inst ??= k.innerHTML;
+    k.innerHTML = br === 'architektura'
+      ? '<li>W Revicie umieść pomieszczenia (Room) z nazwą i numerem we wszystkich kondygnacjach.</li><li>Przy eksporcie IFC zaznacz „Eksportuj pomieszczenia” i „Eksportuj zestawy właściwości Revit”.</li><li>Prześlij plik w rozmowie z Claude – powstaną rzuty, zestawienie powierzchni i baza pomieszczeń dla instalacji.</li>'
+      : br === 'konstrukcja'
+      ? '<li>W polu Komentarze elementów wpisz <code>KONSTR: …</code>.</li><li>Eksportuj IFC z zestawami właściwości Revit i prześlij plik w rozmowie z Claude.</li>'
+      : k.dataset.inst;
+    return;
+  }
   pokaz('widok');
   await wczytaj({ ...b, numer: p.numer, nazwa: p.nazwa, klucz: p.numer + '/' + br }); resize();
   if (!petlaStart) { petlaStart = true; petla(); }

@@ -1,6 +1,6 @@
 # Branże z Architektem
 
-Przeglądarka 3D wstępnych koncepcji branżowych (konstrukcja; dalej instalacje sanitarne i elektryczne) – z modelu Revit (IFC) do propozycji przekrojów do rozmowy z konstruktorem.
+Przeglądarka 3D wstępnych koncepcji branżowych (architektura, konstrukcja, instalacje sanitarne i elektryczne) – z modelu Revit (IFC) do propozycji przekrojów do rozmowy z konstruktorem.
 
 ## Jak to działa
 
@@ -8,9 +8,9 @@ Przeglądarka 3D wstępnych koncepcji branżowych (konstrukcja; dalej instalacje
 2. **Eksport IFC** (IFC2x3 CV 2.0) z zaznaczonym *Eksportuj zestawy właściwości Revit*. Może być cały widok – filtr wybiera tylko elementy z `KONSTR`.
 3. **Konwersja**: `python3 tools/ifc_to_json.py plik.ifc data/NNN/konstrukcja/model.json --kat <obrót osi>` (wymaga `pip install ifcopenshell numpy`).
 4. **Propozycja**: `data/NNN/konstrukcja/propozycja.json` – podpory, obciążenia, rozwiązanie, uwagi.
-5. Dopisz projekt do `data/projekty.json` (branże: konstrukcja, sanitarne, elektryczne).
+5. Dopisz projekt do `data/projekty.json` (branże: architektura, konstrukcja, sanitarne, elektryczne).
 
-Struktura: `data/NNN/{konstrukcja,sanitarne,elektryczne}/`. Adresy: `#NNN` – projekt, `#NNN/konstrukcja` – dział.
+Struktura: `data/NNN/{architektura,konstrukcja,sanitarne,elektryczne}/`. Adresy: `#NNN` – projekt, `#NNN/konstrukcja` – dział.
 
 Kategorie rozpoznawane z komentarza: dach, krokiew, kosz, murłata, kalenica, słup/podparcie, wieniec, strop, ściana, spa.
 
