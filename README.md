@@ -19,3 +19,5 @@ Belka kalenicowa jako swobodnie podparta: q = 1,5·s<sub>k</sub>·μ·b + 1,35·
 **To narzędzie koncepcyjne – nie zastępuje obliczeń statycznych konstruktora.**
 
 Statyczna strona (HTML + three.js z CDN), bez budowania – Vercel serwuje katalog główny.
+
+Strona: https://branze-z-architektem.vercel.app
