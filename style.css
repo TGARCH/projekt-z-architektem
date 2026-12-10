@@ -1,13 +1,14 @@
 :root{
-  --bg:#f4f2ee; --panel:#fff; --ink:#1d1d1b; --muted:#77736b; --line:#e2ded6;
-  --accent:#c2410c; --ok:#15803d; --warn:#b45309;
-  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:light;
+  --bg:#f5f5f5; --panel:#fff; --ink:#111; --muted:#5c5c5c; --line:#dedede; --soft:#fafafa;
+  --accent:#111; --ok:#1f8a4c; --warn:#b26b00; --zle:#c62f26;
+  font-family: Inter, system-ui, sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
 header{height:52px;display:flex;align-items:center;gap:16px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--panel)}
-.brand{font-size:17px;letter-spacing:.2px}
-.brand b{color:var(--accent)}
+.brand{font:400 20px "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.brand b{font-weight:700;color:var(--ink)}
 .projekt{color:var(--muted);font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 select{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
 main{display:flex;height:calc(100% - 52px)}
@@ -28,7 +29,7 @@ summary{cursor:pointer;font-weight:600;font-size:13px;text-transform:uppercase;l
 .pola{display:grid;grid-template-columns:1fr 90px;gap:6px 10px;font-size:13px;align-items:center;padding-top:6px}
 .pola input,.pola select{width:100%;font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:5px;text-align:right}
 .wyniki{margin-top:10px}
-.werdykt{margin-top:10px;padding:8px 10px;border-radius:8px;background:#fff7ed;border:1px solid #fed7aa;font-size:13px;line-height:1.45}
+.werdykt{margin-top:10px;padding:8px 12px;border-radius:0 8px 8px 0;background:#fff6e8;border-left:3px solid var(--warn);font-size:13px;line-height:1.45}
 .werdykt b{color:var(--accent)}
 .uwaga{font-size:13px;line-height:1.45;padding:8px 0;border-bottom:1px dashed var(--line);cursor:pointer}
 .uwaga:last-child{border-bottom:0}
@@ -48,28 +49,30 @@ summary{cursor:pointer;font-weight:600;font-size:13px;text-transform:uppercase;l
 
 .brand{color:var(--ink);text-decoration:none}
 .okruchy{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.okruchy a{color:var(--accent);text-decoration:none}
+.okruchy a{color:var(--muted);text-decoration:none}
+.okruchy a:hover{color:var(--ink)}
 .okruchy span{color:var(--muted);margin:0 6px}
 .lista{height:calc(100% - 52px);overflow:auto;padding:32px max(5vw,16px)}
-.lista h1{font-size:40px;line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+.lista h1{font:400 clamp(30px,4.4vw,52px)/1.04 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 8px;text-transform:uppercase}
 .lead{color:var(--muted);max-width:60ch;margin:0 0 24px}
 .karty{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;max-width:1240px}
-.karta{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;color:var(--ink);text-decoration:none}
+.karta{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;color:var(--ink);text-decoration:none}
 .karta:hover{border-color:var(--accent)}
-.karta .nr{font-size:44px;font-weight:800;letter-spacing:-.03em;color:var(--accent);line-height:1}
-.karta .nz{font-size:18px;font-weight:700;margin:4px 0 6px}
+.karta .nr{font:700 40px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;color:var(--ink);text-transform:uppercase}
+.karta .nz{font:600 18px "Inter Tight",Inter,sans-serif;text-transform:uppercase;margin:4px 0 6px}
 .karta .op{font-size:14px;line-height:1.4}
 .karta .st{font-size:13px;color:var(--muted);margin-top:10px}
 .rozw li{margin-bottom:4px}
-.pdf{display:inline-block;margin-top:8px;font-size:13px;color:#fff;background:var(--accent);padding:6px 10px;border-radius:6px;text-decoration:none}
+.pdf{display:inline-flex;align-items:center;min-height:36px;margin-top:8px;font:600 14px Inter,sans-serif;color:#fff;background:#111;padding:0 14px;border-radius:10px;text-decoration:none}
 .karta.off{opacity:.6}
 .karta .ik{font-size:13px;font-weight:700;color:var(--muted);text-transform:none}
 .kroki{max-width:70ch;line-height:1.55;padding-left:20px}
 .kroki li{margin-bottom:8px}
-code{background:#ece8e0;padding:1px 5px;border-radius:4px;font-size:.92em}
+code{background:var(--soft);border:1px solid var(--line);padding:1px 5px;border-radius:4px;font-size:.92em}
 .podlinki{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.podlinki a{font-size:13px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;color:var(--ink);text-decoration:none;background:#faf9f6}
-.podlinki a:hover{border-color:var(--accent);color:var(--accent)}
+.podlinki a{font:500 14px Inter,sans-serif;min-height:36px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:18px;color:var(--ink);text-decoration:none;background:var(--panel)}
+.podlinki a:hover{border-color:var(--ink)}
+.podlinki a:last-child{background:#111;color:#fff;border-color:#111}
 .karta.blok{cursor:default}
 .legenda{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
 .zr{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:10px;border:1px solid}
@@ -77,9 +80,9 @@ code{background:#ece8e0;padding:1px 5px;border-radius:4px;font-size:.92em}
 .zr.przepisy{color:#7c2d12;border-color:#fdba74;background:#fff7ed}
 .zr.ręcznie{color:#3f3f46;border-color:#d4d4d8;background:#fafafa}
 .opis{max-width:900px}
-.opis h2{font-size:22px;margin:28px 0 10px;letter-spacing:-.01em}
+.opis h2{font:600 22px/1.2 "Inter Tight",Inter,sans-serif;text-transform:uppercase;margin:28px 0 10px;letter-spacing:-.01em}
 .sek{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;padding:12px 0;border-top:1px solid var(--line)}
-.sek .nr{font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.sek .nr{font:700 15px "Inter Tight",Inter,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
 .sek .t{font-weight:700}
 .sek .tx{grid-column:2;line-height:1.55;white-space:pre-wrap}
 .sek .tx.pusty{color:var(--muted);font-style:italic}
@@ -95,3 +98,7 @@ table.pola{border-collapse:collapse;width:100%;font-size:13.5px;min-width:640px}
 table.pola th{text-align:left;border-bottom:1px solid var(--ink);padding:6px 8px}
 table.pola td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:top}
 .wart{background:#dcfce7;border-bottom:2px solid #22c55e;padding:0 3px;border-radius:3px}
+summary{font-family:"Inter Tight",Inter,sans-serif}
+.lead{color:var(--muted)}
+input[type=checkbox]{accent-color:#111}
+.etykieta{border-color:#111;color:#111}
