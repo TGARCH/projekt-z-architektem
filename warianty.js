@@ -175,20 +175,21 @@ export function panelWarianty(el, D, { nr, phi, onZmiana }) {
       ...zapisane.map((z, i) => ({ n: z.nazwa, s: z.sel, typ: 'zap', i })),
       { n: 'Bieżący', s: sel, typ: 'biez' }].map(c => ({ ...c, W: oblicz(D, c.s, par, phi) }));
     const min = f => Math.min(...kol.map(c => f(c.W)));
+    const KR = { sciany_zew: 'Ściany', elewacja: 'Elewacja', dzialowe: 'Działowe', strop: 'Strop', podloga: 'Podłoga', dach: 'Dach', okna: 'Okna', ogrzewanie: 'Ogrzewanie', wentylacja: 'Wentylacja', pv: 'PV' };
     const krotko = (k, id) => (K[k].opcje.find(x => x.id === id)?.nazwa || '').replace(/ \(projekt.*\)/, '').replace(/^Pompa ciepła /, 'PC ');
-    const wierszP = (n, f, fmt, naj) => `<tr><td>${n}</td>${kol.map(c => { const v = f(c.W); return `<td${naj && Math.abs(v - min(f)) < 0.5 ? ' class="naj"' : ''}>${fmt(v, c.W)}</td>`; }).join('')}</tr>`;
-    const takSame = k => kol.every(c => c.s[k] === kol[0].s[k]);
+    const tys = v => lic(v / 1000) + ' tys.';
+    const kom = (f, c, fmt) => { const v = f(c.W); return `<td${Math.abs(v - min(f)) < 0.5 ? ' class="naj"' : ''}>${fmt(v)}</td>`; };
+    const rozn = c => c.typ === 'proj' ? '' : Object.keys(K).filter(k => c.s[k] !== D.projekt[k]).map(k => `${KR[k]}: ${esc(krotko(k, c.s[k]))}`).join(' · ') || 'jak projekt';
     document.getElementById('wkPorownanie').innerHTML = `<div class="wk-por">
       <div class="wk-por-g"><b>Porównanie wariantów</b><span>
-        <button data-zap>+ Zapisz bieżący</button>${opt.INW ? '<button data-opt="INW">Pokaż najtańszy w budowie</button>' : ''}${opt.kN ? `<button data-opt="kN">Pokaż najtańszy po ${N} latach</button>` : ''}</span></div>
-      <div class="scroll"><table class="wk-tab wk-por-t"><thead><tr><th></th>${kol.map((c, j) => `<th class="${c.typ}">${esc(c.n)}${c.typ === 'zap' ? ` <a href="#" data-wcz="${j}" title="Wczytaj">↺</a> <a href="#" data-usun="${c.i}" title="Usuń">×</a>` : c.typ !== 'biez' ? ` <a href="#" data-wcz="${j}" title="Wczytaj">↺</a>` : ''}</th>`).join('')}</tr></thead><tbody>
-        ${wierszP('Budowa', w => w.INW, zl, true)}
-        ${wierszP('Użytkowanie / rok', w => w.rocznie, zl, true)}
-        ${wierszP(`Razem po ${N} latach`, w => w.kN, zl, true)}
-        ${wierszP('EP', w => w.EP, (v, w) => `<span class="${spelniaWT(w) ? 'ok' : 'zle'}">${lic(v)}</span>`, false)}
-        <tr class="sep"><td colspan="${kol.length + 1}">Różnice w wyborach</td></tr>
-        ${Object.keys(K).filter(k => !takSame(k)).map(k => `<tr class="wyb"><td>${esc(K[k].nazwa)}</td>${kol.map(c => `<td>${esc(krotko(k, c.s[k]))}</td>`).join('')}</tr>`).join('') || `<tr class="wyb"><td colspan="${kol.length + 1}">wszystkie warianty mają te same wybory</td></tr>`}
-      </tbody></table></div>
+        <button data-zap>+ Zapisz bieżący</button>${opt.INW ? '<button data-opt="INW">Najtańszy w budowie</button>' : ''}${opt.kN ? `<button data-opt="kN">Najtańszy po ${N} latach</button>` : ''}</span></div>
+      <table class="wk-tab wk-por-t"><thead><tr><th>Wariant</th><th>Budowa</th><th>Rok</th><th>${N} lat</th><th>EP</th></tr></thead><tbody>
+        ${kol.map((c, j) => `<tr class="${c.typ}"><td><b>${esc(c.n)}</b>${c.typ !== 'biez' ? ` <a href="#" data-wcz="${j}" title="Wczytaj do kalkulatora">↺</a>` : ''}${c.typ === 'zap' ? ` <a href="#" data-usun="${c.i}" title="Usuń">×</a>` : ''}
+            ${c.typ !== 'proj' ? `<div class="rozn">${rozn(c)}</div>` : ''}</td>
+          ${kom(w => w.INW, c, tys)}${kom(w => w.rocznie, c, v => lic(v))}${kom(w => w.kN, c, tys)}
+          <td><span class="${spelniaWT(c.W) ? 'ok' : 'zle'}">${lic(c.W.EP)}</span></td></tr>`).join('')}
+      </tbody></table>
+      <p class="wk-przyp">Kwoty w zł. Zielone – najniższe w kolumnie. EP zielone = spełnia WT 2021.</p>
       ${!opt.INW ? '<p class="wk-zwrot">Żadna kombinacja nie spełnia WT 2021 przy obecnych założeniach.</p>' : ''}</div>`;
     const P_ = document.getElementById('wkPorownanie');
     P_.querySelector('[data-zap]').onclick = () => { zapisane.push({ nazwa: 'Wariant ' + String.fromCharCode(65 + zapisane.length % 26), sel: { ...sel } }); zapisz(); rysuj(); };
