@@ -213,3 +213,22 @@ input[type=checkbox]{accent-color:#111}
 .karta.off{opacity:.6}
 .okr{font-size:14px;color:var(--mut);margin:0 0 10px}.okr a{color:var(--mut);text-decoration:none}.okr a:hover{color:var(--ink)}
 #zamkn .karty{margin-top:8px}
+/* przedmiar i kosztorys */
+.ks-pole{display:grid;gap:4px;font-size:14px}.ks-pole select{font:inherit;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;max-width:340px}
+.ks-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 8px}
+.ks-sum>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:grid;gap:2px}
+.ks-sum span{font-size:12.5px;color:var(--mut)}.ks-sum b{font:700 20px "Inter Tight",Inter,sans-serif;white-space:nowrap}.ks-sum em{font-style:normal;font-size:12px;color:var(--mut)}
+.ks-sum>div:nth-child(3){background:#111;color:#fff;border-color:#111}.ks-sum>div:nth-child(3) span{color:#cfcfcf}
+.ks-tab-w{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.ks-tab{width:100%;border-collapse:collapse;font-size:13px}
+.ks-tab th{text-align:left;font-weight:600;color:var(--mut);border-bottom:1px solid var(--ink);padding:6px 8px;white-space:nowrap}
+.ks-tab td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ks-tab td:nth-child(n+5),.ks-tab th:nth-child(n+5){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ks-tab td:nth-child(4){white-space:nowrap}
+.ks-tab .ks-ob{color:var(--mut);font-size:12px;min-width:160px}
+.ks-tab .ks-uw{color:var(--mut);font-size:11.5px}
+.ks-tab tr.ks-dz td{background:var(--soft);font:600 13px "Inter Tight",Inter,sans-serif;text-transform:uppercase;padding-top:9px}
+.ks-tab tr.ks-dz td:last-child{text-align:right}
+.ks-tab tr.ks-raz td{font-weight:700;border-top:2px solid var(--ink)}.ks-tab tr.ks-raz td:last-child{text-align:right}
+@media (max-width:800px){.ks-sum{grid-template-columns:1fr 1fr}}
+@media print{.parts,header.top,.lead,footer,#ksLicz,.card,.row,h1{display:none!important}.ks-tab-w{overflow:visible;border:0}}

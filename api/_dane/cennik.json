@@ -1,0 +1,1690 @@
+[
+{
+"kat": "00 Prace formalne i projektowe",
+"nazwa": "Mapa do celów projektowych",
+"j": "kpl",
+"mat": 0,
+"rob": 2800,
+"uw": "Geodeta uprawniony, 3–6 tyg."
+},
+{
+"kat": "00 Prace formalne i projektowe",
+"nazwa": "Badania geotechniczne gruntu (opinia)",
+"j": "kpl",
+"mat": 0,
+"rob": 2500,
+"uw": "3–4 odwierty do 6 m"
+},
+{
+"kat": "00 Prace formalne i projektowe",
+"nazwa": "Projekt budowlany indywidualny – dom jednorodzinny",
+"j": "kpl",
+"mat": 0,
+"rob": 15000,
+"uw": "PZT + PAB + PT"
+},
+{
+"kat": "00 Prace formalne i projektowe",
+"nazwa": "Adaptacja projektu gotowego",
+"j": "kpl",
+"mat": 3500,
+"rob": 6000,
+"uw": "Materiał = zakup projektu gotowego"
+},
+{
+"kat": "00 Prace formalne i projektowe",
+"nazwa": "Projekt do zgłoszenia (rysunki + opis)",
+"j": "kpl",
+"mat": 0,
+"rob": 4000,
+"uw": ""
+},
+{
+"kat": "00 Prace formalne i projektowe",
+"nazwa": "Projekt techniczny / branżowy instalacji",
+"j": "kpl",
+"mat": 0,
+"rob": 6000,
+"uw": "Za branżę"
+},
+{
+"kat": "00 Prace formalne i projektowe",
+"nazwa": "Ekspertyza / opinia konstrukcyjna",
+"j": "kpl",
+"mat": 0,
+"rob": 2500,
+"uw": "Przy ingerencji w konstrukcję"
+},
+{
+"kat": "00 Prace formalne i projektowe",
+"nazwa": "Audyt energetyczny / ocena energetyczna",
+"j": "kpl",
+"mat": 0,
+"rob": 1500,
+"uw": "Wymagany przy wyższych poziomach CP"
+},
+{
+"kat": "00 Prace formalne i projektowe",
+"nazwa": "Świadectwo charakterystyki energetycznej",
+"j": "kpl",
+"mat": 0,
+"rob": 700,
+"uw": ""
+},
+{
+"kat": "00 Prace formalne i projektowe",
+"nazwa": "Kierownik budowy – nadzór",
+"j": "kpl",
+"mat": 0,
+"rob": 7000,
+"uw": "Dom jednorodzinny, cały proces"
+},
+{
+"kat": "00 Prace formalne i projektowe",
+"nazwa": "Inspektor nadzoru inwestorskiego",
+"j": "kpl",
+"mat": 0,
+"rob": 5000,
+"uw": ""
+},
+{
+"kat": "00 Prace formalne i projektowe",
+"nazwa": "Geodezja – wytyczenie budynku",
+"j": "kpl",
+"mat": 0,
+"rob": 1800,
+"uw": ""
+},
+{
+"kat": "00 Prace formalne i projektowe",
+"nazwa": "Geodezja – inwentaryzacja powykonawcza",
+"j": "kpl",
+"mat": 0,
+"rob": 2200,
+"uw": ""
+},
+{
+"kat": "00 Prace formalne i projektowe",
+"nazwa": "Plan BIOZ + tablica informacyjna",
+"j": "kpl",
+"mat": 150,
+"rob": 500,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Zagospodarowanie placu budowy (ogrodzenie, zaplecze, WC)",
+"j": "kpl",
+"mat": 2500,
+"rob": 1500,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Rozbiórka ścianek działowych murowanych",
+"j": "m2",
+"mat": 0,
+"rob": 55,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Rozbiórka ścian nośnych murowanych",
+"j": "m3",
+"mat": 0,
+"rob": 280,
+"uw": "Wymaga ekspertyzy konstrukcyjnej"
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Wykucie otworu w ścianie nośnej z nadprożem stalowym",
+"j": "szt",
+"mat": 900,
+"rob": 1800,
+"uw": "Przebudowa – wymaga projektu konstrukcji"
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Skucie tynków wewnętrznych",
+"j": "m2",
+"mat": 0,
+"rob": 30,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Skucie płytek ceramicznych",
+"j": "m2",
+"mat": 0,
+"rob": 35,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Demontaż podłóg (deski / panele)",
+"j": "m2",
+"mat": 0,
+"rob": 18,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Skucie posadzek / wylewek betonowych",
+"j": "m2",
+"mat": 0,
+"rob": 55,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Demontaż okna",
+"j": "szt",
+"mat": 0,
+"rob": 120,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Demontaż drzwi",
+"j": "szt",
+"mat": 0,
+"rob": 90,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Demontaż pokrycia dachowego (bez azbestu)",
+"j": "m2",
+"mat": 0,
+"rob": 28,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Demontaż i utylizacja pokrycia azbestowego",
+"j": "m2",
+"mat": 25,
+"rob": 40,
+"uw": "Firma z uprawnieniami; możliwe dotacje gminne"
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Wywóz gruzu – kontener 7 m3",
+"j": "szt",
+"mat": 950,
+"rob": 0,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Rozbiórka budynku gospodarczego",
+"j": "m3",
+"mat": 0,
+"rob": 60,
+"uw": "Za m3 kubatury; do 8 m wys. – zgłoszenie"
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Demontaż starego kotła / pieca",
+"j": "szt",
+"mat": 0,
+"rob": 600,
+"uw": "Likwidacja źródła wymagana w CP"
+},
+{
+"kat": "02 Roboty ziemne",
+"nazwa": "Zdjęcie humusu mechanicznie",
+"j": "m2",
+"mat": 0,
+"rob": 8,
+"uw": "gr. ok. 20–30 cm"
+},
+{
+"kat": "02 Roboty ziemne",
+"nazwa": "Wykopy mechaniczne pod fundamenty",
+"j": "m3",
+"mat": 0,
+"rob": 55,
+"uw": ""
+},
+{
+"kat": "02 Roboty ziemne",
+"nazwa": "Wykopy ręczne",
+"j": "m3",
+"mat": 0,
+"rob": 160,
+"uw": ""
+},
+{
+"kat": "02 Roboty ziemne",
+"nazwa": "Wywóz nadmiaru ziemi",
+"j": "m3",
+"mat": 0,
+"rob": 60,
+"uw": ""
+},
+{
+"kat": "02 Roboty ziemne",
+"nazwa": "Zasypanie wykopów z zagęszczeniem",
+"j": "m3",
+"mat": 0,
+"rob": 45,
+"uw": ""
+},
+{
+"kat": "02 Roboty ziemne",
+"nazwa": "Podsypka piaskowa zagęszczana pod posadzkę",
+"j": "m3",
+"mat": 90,
+"rob": 70,
+"uw": ""
+},
+{
+"kat": "02 Roboty ziemne",
+"nazwa": "Drenaż opaskowy fundamentów",
+"j": "mb",
+"mat": 70,
+"rob": 60,
+"uw": ""
+},
+{
+"kat": "03 Fundamenty i izolacje",
+"nazwa": "Beton podkładowy C8/10 gr. 10 cm",
+"j": "m2",
+"mat": 38,
+"rob": 22,
+"uw": ""
+},
+{
+"kat": "03 Fundamenty i izolacje",
+"nazwa": "Ławy fundamentowe żelbetowe C20/25 (deskowanie + zbrojenie)",
+"j": "m3",
+"mat": 950,
+"rob": 450,
+"uw": ""
+},
+{
+"kat": "03 Fundamenty i izolacje",
+"nazwa": "Stopy fundamentowe żelbetowe",
+"j": "m3",
+"mat": 1000,
+"rob": 550,
+"uw": ""
+},
+{
+"kat": "03 Fundamenty i izolacje",
+"nazwa": "Płyta fundamentowa żelbetowa z izolacją XPS",
+"j": "m2",
+"mat": 420,
+"rob": 160,
+"uw": ""
+},
+{
+"kat": "03 Fundamenty i izolacje",
+"nazwa": "Ściany fundamentowe z bloczków betonowych 24 cm",
+"j": "m2",
+"mat": 95,
+"rob": 75,
+"uw": ""
+},
+{
+"kat": "03 Fundamenty i izolacje",
+"nazwa": "Ściany fundamentowe żelbetowe monolityczne",
+"j": "m3",
+"mat": 1050,
+"rob": 650,
+"uw": ""
+},
+{
+"kat": "03 Fundamenty i izolacje",
+"nazwa": "Izolacja przeciwwilgociowa pozioma",
+"j": "m2",
+"mat": 18,
+"rob": 15,
+"uw": ""
+},
+{
+"kat": "03 Fundamenty i izolacje",
+"nazwa": "Hydroizolacja pionowa ścian fundamentowych (masa KMB)",
+"j": "m2",
+"mat": 45,
+"rob": 30,
+"uw": ""
+},
+{
+"kat": "03 Fundamenty i izolacje",
+"nazwa": "Ocieplenie ścian fundamentowych XPS 10 cm",
+"j": "m2",
+"mat": 70,
+"rob": 45,
+"uw": ""
+},
+{
+"kat": "03 Fundamenty i izolacje",
+"nazwa": "Ocieplenie podłogi na gruncie EPS 100 gr. 15 cm",
+"j": "m2",
+"mat": 55,
+"rob": 15,
+"uw": ""
+},
+{
+"kat": "04 Ściany i konstrukcja",
+"nazwa": "Ściany nośne z pustaków ceramicznych 25 cm",
+"j": "m2",
+"mat": 95,
+"rob": 85,
+"uw": ""
+},
+{
+"kat": "04 Ściany i konstrukcja",
+"nazwa": "Ściany nośne z betonu komórkowego 24 cm",
+"j": "m2",
+"mat": 90,
+"rob": 75,
+"uw": ""
+},
+{
+"kat": "04 Ściany i konstrukcja",
+"nazwa": "Ściany nośne silikatowe 24 cm",
+"j": "m2",
+"mat": 95,
+"rob": 70,
+"uw": ""
+},
+{
+"kat": "04 Ściany i konstrukcja",
+"nazwa": "Ścianki działowe murowane 11,5–12 cm",
+"j": "m2",
+"mat": 55,
+"rob": 60,
+"uw": ""
+},
+{
+"kat": "04 Ściany i konstrukcja",
+"nazwa": "Ścianki działowe g-k na profilach z wełną",
+"j": "m2",
+"mat": 65,
+"rob": 70,
+"uw": ""
+},
+{
+"kat": "04 Ściany i konstrukcja",
+"nazwa": "Nadproża prefabrykowane L19",
+"j": "mb",
+"mat": 45,
+"rob": 25,
+"uw": ""
+},
+{
+"kat": "04 Ściany i konstrukcja",
+"nazwa": "Wieńce żelbetowe (deskowanie + zbrojenie)",
+"j": "m3",
+"mat": 1100,
+"rob": 900,
+"uw": ""
+},
+{
+"kat": "04 Ściany i konstrukcja",
+"nazwa": "Słupy i podciągi żelbetowe",
+"j": "m3",
+"mat": 1200,
+"rob": 1100,
+"uw": ""
+},
+{
+"kat": "04 Ściany i konstrukcja",
+"nazwa": "Komin systemowy ceramiczny jednociągowy",
+"j": "mb",
+"mat": 650,
+"rob": 250,
+"uw": ""
+},
+{
+"kat": "05 Stropy i schody",
+"nazwa": "Strop gęstożebrowy (Teriva) z betonem",
+"j": "m2",
+"mat": 190,
+"rob": 90,
+"uw": ""
+},
+{
+"kat": "05 Stropy i schody",
+"nazwa": "Strop żelbetowy monolityczny gr. 18–20 cm",
+"j": "m2",
+"mat": 230,
+"rob": 130,
+"uw": ""
+},
+{
+"kat": "05 Stropy i schody",
+"nazwa": "Strop drewniany (belki + ślepa podłoga)",
+"j": "m2",
+"mat": 180,
+"rob": 110,
+"uw": ""
+},
+{
+"kat": "05 Stropy i schody",
+"nazwa": "Schody żelbetowe monolityczne",
+"j": "m2",
+"mat": 450,
+"rob": 400,
+"uw": "m2 płyty biegowej"
+},
+{
+"kat": "06 Dach",
+"nazwa": "Więźba dachowa z drewna C24 impregnowanego",
+"j": "m2",
+"mat": 110,
+"rob": 80,
+"uw": "m2 połaci"
+},
+{
+"kat": "06 Dach",
+"nazwa": "Membrana dachowa + kontrłaty i łaty",
+"j": "m2",
+"mat": 35,
+"rob": 25,
+"uw": ""
+},
+{
+"kat": "06 Dach",
+"nazwa": "Pokrycie blachodachówką",
+"j": "m2",
+"mat": 75,
+"rob": 90,
+"uw": "Remont pokrycia bez zmiany konstrukcji"
+},
+{
+"kat": "06 Dach",
+"nazwa": "Pokrycie dachówką ceramiczną",
+"j": "m2",
+"mat": 140,
+"rob": 130,
+"uw": ""
+},
+{
+"kat": "06 Dach",
+"nazwa": "Pokrycie blachą na rąbek stojący",
+"j": "m2",
+"mat": 120,
+"rob": 120,
+"uw": ""
+},
+{
+"kat": "06 Dach",
+"nazwa": "Papa termozgrzewalna 2-warstwowa (dach płaski)",
+"j": "m2",
+"mat": 55,
+"rob": 45,
+"uw": ""
+},
+{
+"kat": "06 Dach",
+"nazwa": "Obróbki blacharskie",
+"j": "mb",
+"mat": 55,
+"rob": 45,
+"uw": ""
+},
+{
+"kat": "06 Dach",
+"nazwa": "Rynny i rury spustowe",
+"j": "mb",
+"mat": 65,
+"rob": 40,
+"uw": ""
+},
+{
+"kat": "06 Dach",
+"nazwa": "Okno dachowe 78x118 z kołnierzem",
+"j": "szt",
+"mat": 2200,
+"rob": 600,
+"uw": ""
+},
+{
+"kat": "06 Dach",
+"nazwa": "Ocieplenie połaci wełną 30 cm (między i pod krokwiami)",
+"j": "m2",
+"mat": 80,
+"rob": 55,
+"uw": ""
+},
+{
+"kat": "06 Dach",
+"nazwa": "Ocieplenie stropu ostatniej kondygnacji (wełna / granulat 30 cm)",
+"j": "m2",
+"mat": 55,
+"rob": 25,
+"uw": ""
+},
+{
+"kat": "06 Dach",
+"nazwa": "Stropodach – ocieplenie PIR + papa termozgrzewalna",
+"j": "m2",
+"mat": 170,
+"rob": 90,
+"uw": ""
+},
+{
+"kat": "07 Stolarka okienna i drzwiowa",
+"nazwa": "Okno PCV 3-szybowe Uw ≤ 0,9",
+"j": "m2",
+"mat": 1100,
+"rob": 150,
+"uw": "Wymiana w tych samych otworach"
+},
+{
+"kat": "07 Stolarka okienna i drzwiowa",
+"nazwa": "Ciepły montaż okien – dopłata",
+"j": "mb",
+"mat": 35,
+"rob": 55,
+"uw": "mb obwodu okna"
+},
+{
+"kat": "07 Stolarka okienna i drzwiowa",
+"nazwa": "Okno aluminiowe / drzwi tarasowe HS",
+"j": "m2",
+"mat": 2500,
+"rob": 250,
+"uw": ""
+},
+{
+"kat": "07 Stolarka okienna i drzwiowa",
+"nazwa": "Drzwi zewnętrzne ocieplone Ud ≤ 1,3",
+"j": "szt",
+"mat": 5500,
+"rob": 500,
+"uw": ""
+},
+{
+"kat": "07 Stolarka okienna i drzwiowa",
+"nazwa": "Drzwi wewnętrzne z ościeżnicą regulowaną",
+"j": "szt",
+"mat": 900,
+"rob": 250,
+"uw": ""
+},
+{
+"kat": "07 Stolarka okienna i drzwiowa",
+"nazwa": "Brama garażowa segmentowa z napędem",
+"j": "szt",
+"mat": 6500,
+"rob": 900,
+"uw": ""
+},
+{
+"kat": "07 Stolarka okienna i drzwiowa",
+"nazwa": "Parapety zewnętrzne stalowe / aluminiowe",
+"j": "mb",
+"mat": 60,
+"rob": 40,
+"uw": ""
+},
+{
+"kat": "07 Stolarka okienna i drzwiowa",
+"nazwa": "Parapety wewnętrzne z konglomeratu",
+"j": "mb",
+"mat": 160,
+"rob": 70,
+"uw": ""
+},
+{
+"kat": "07 Stolarka okienna i drzwiowa",
+"nazwa": "Rolety zewnętrzne podtynkowe",
+"j": "m2",
+"mat": 650,
+"rob": 150,
+"uw": "m2 okna"
+},
+{
+"kat": "08 Ocieplenie i elewacja",
+"nazwa": "Ocieplenie ścian ETICS – styropian grafitowy 20 cm + tynk",
+"j": "m2",
+"mat": 150,
+"rob": 100,
+"uw": "Docieplenie budynku do 25 m wys. – zgłoszenie"
+},
+{
+"kat": "08 Ocieplenie i elewacja",
+"nazwa": "Ocieplenie ścian ETICS – wełna mineralna 20 cm + tynk",
+"j": "m2",
+"mat": 200,
+"rob": 120,
+"uw": ""
+},
+{
+"kat": "08 Ocieplenie i elewacja",
+"nazwa": "Przygotowanie podłoża elewacji (skucie odparzeń, gruntowanie)",
+"j": "m2",
+"mat": 8,
+"rob": 20,
+"uw": ""
+},
+{
+"kat": "08 Ocieplenie i elewacja",
+"nazwa": "Ocieplenie ościeży okiennych",
+"j": "mb",
+"mat": 15,
+"rob": 30,
+"uw": ""
+},
+{
+"kat": "08 Ocieplenie i elewacja",
+"nazwa": "Ocieplenie cokołu XPS + tynk mozaikowy",
+"j": "m2",
+"mat": 110,
+"rob": 110,
+"uw": ""
+},
+{
+"kat": "08 Ocieplenie i elewacja",
+"nazwa": "Renowacja elewacji – tynk silikonowy bez ocieplenia",
+"j": "m2",
+"mat": 35,
+"rob": 45,
+"uw": ""
+},
+{
+"kat": "08 Ocieplenie i elewacja",
+"nazwa": "Okładzina z płytek klinkierowych",
+"j": "m2",
+"mat": 150,
+"rob": 160,
+"uw": ""
+},
+{
+"kat": "08 Ocieplenie i elewacja",
+"nazwa": "Elewacja wentylowana (deska / włóknocement na ruszcie)",
+"j": "m2",
+"mat": 320,
+"rob": 180,
+"uw": ""
+},
+{
+"kat": "08 Ocieplenie i elewacja",
+"nazwa": "Rusztowanie elewacyjne (montaż + demontaż + najem 1 mc)",
+"j": "m2",
+"mat": 12,
+"rob": 14,
+"uw": "m2 rzutu pionowego rusztowania"
+},
+{
+"kat": "09 Tynki i sufity",
+"nazwa": "Tynk gipsowy maszynowy",
+"j": "m2",
+"mat": 18,
+"rob": 30,
+"uw": ""
+},
+{
+"kat": "09 Tynki i sufity",
+"nazwa": "Tynk cementowo-wapienny maszynowy",
+"j": "m2",
+"mat": 20,
+"rob": 35,
+"uw": ""
+},
+{
+"kat": "09 Tynki i sufity",
+"nazwa": "Gładź gipsowa 2-krotna ze szlifowaniem",
+"j": "m2",
+"mat": 8,
+"rob": 35,
+"uw": ""
+},
+{
+"kat": "09 Tynki i sufity",
+"nazwa": "Sufit podwieszany g-k na ruszcie",
+"j": "m2",
+"mat": 55,
+"rob": 75,
+"uw": ""
+},
+{
+"kat": "09 Tynki i sufity",
+"nazwa": "Zabudowa g-k poddasza (stelaż + płyty + paroizolacja)",
+"j": "m2",
+"mat": 55,
+"rob": 70,
+"uw": "Bez wełny – wełna w pozycji Dach"
+},
+{
+"kat": "09 Tynki i sufity",
+"nazwa": "Obudowa pionów / stelaży g-k",
+"j": "mb",
+"mat": 45,
+"rob": 90,
+"uw": ""
+},
+{
+"kat": "09 Tynki i sufity",
+"nazwa": "Uzupełnienie tynków po bruzdach instalacyjnych",
+"j": "mb",
+"mat": 5,
+"rob": 18,
+"uw": ""
+},
+{
+"kat": "10 Posadzki i podłogi",
+"nazwa": "Wylewka anhydrytowa gr. 5 cm",
+"j": "m2",
+"mat": 45,
+"rob": 25,
+"uw": ""
+},
+{
+"kat": "10 Posadzki i podłogi",
+"nazwa": "Wylewka cementowa (miksokret) gr. 5–6 cm",
+"j": "m2",
+"mat": 35,
+"rob": 25,
+"uw": ""
+},
+{
+"kat": "10 Posadzki i podłogi",
+"nazwa": "Wylewka samopoziomująca do 5 mm",
+"j": "m2",
+"mat": 22,
+"rob": 25,
+"uw": ""
+},
+{
+"kat": "10 Posadzki i podłogi",
+"nazwa": "Panele podłogowe laminowane z podkładem",
+"j": "m2",
+"mat": 70,
+"rob": 35,
+"uw": ""
+},
+{
+"kat": "10 Posadzki i podłogi",
+"nazwa": "Deska / parkiet warstwowy klejony",
+"j": "m2",
+"mat": 250,
+"rob": 110,
+"uw": ""
+},
+{
+"kat": "10 Posadzki i podłogi",
+"nazwa": "Płytki podłogowe gres 60x60",
+"j": "m2",
+"mat": 110,
+"rob": 130,
+"uw": ""
+},
+{
+"kat": "10 Posadzki i podłogi",
+"nazwa": "Płytki podłogowe wielkoformatowe 120x60+",
+"j": "m2",
+"mat": 190,
+"rob": 170,
+"uw": ""
+},
+{
+"kat": "10 Posadzki i podłogi",
+"nazwa": "Hydroizolacja podpłytkowa (łazienki, tarasy)",
+"j": "m2",
+"mat": 25,
+"rob": 25,
+"uw": ""
+},
+{
+"kat": "10 Posadzki i podłogi",
+"nazwa": "Listwy przypodłogowe MDF",
+"j": "mb",
+"mat": 25,
+"rob": 20,
+"uw": ""
+},
+{
+"kat": "10 Posadzki i podłogi",
+"nazwa": "Posadzka żywiczna / mikrocement",
+"j": "m2",
+"mat": 150,
+"rob": 180,
+"uw": ""
+},
+{
+"kat": "11 Okładziny i wyposażenie łazienek",
+"nazwa": "Płytki ścienne ceramiczne standard",
+"j": "m2",
+"mat": 90,
+"rob": 140,
+"uw": ""
+},
+{
+"kat": "11 Okładziny i wyposażenie łazienek",
+"nazwa": "Płytki ścienne wielkoformatowe",
+"j": "m2",
+"mat": 180,
+"rob": 180,
+"uw": ""
+},
+{
+"kat": "11 Okładziny i wyposażenie łazienek",
+"nazwa": "WC podwieszane ze stelażem i miską",
+"j": "szt",
+"mat": 1600,
+"rob": 550,
+"uw": ""
+},
+{
+"kat": "11 Okładziny i wyposażenie łazienek",
+"nazwa": "Umywalka z baterią i syfonem",
+"j": "szt",
+"mat": 900,
+"rob": 300,
+"uw": ""
+},
+{
+"kat": "11 Okładziny i wyposażenie łazienek",
+"nazwa": "Prysznic walk-in z odpływem liniowym",
+"j": "szt",
+"mat": 1800,
+"rob": 900,
+"uw": ""
+},
+{
+"kat": "11 Okładziny i wyposażenie łazienek",
+"nazwa": "Wanna z obudową i baterią",
+"j": "szt",
+"mat": 2500,
+"rob": 800,
+"uw": ""
+},
+{
+"kat": "11 Okładziny i wyposażenie łazienek",
+"nazwa": "Okładzina schodów drewniana na żelbecie",
+"j": "stopień",
+"mat": 450,
+"rob": 250,
+"uw": ""
+},
+{
+"kat": "12 Malowanie",
+"nazwa": "Gruntowanie podłoża",
+"j": "m2",
+"mat": 2,
+"rob": 5,
+"uw": ""
+},
+{
+"kat": "12 Malowanie",
+"nazwa": "Malowanie 2x farbą lateksową ścian i sufitów",
+"j": "m2",
+"mat": 7,
+"rob": 20,
+"uw": ""
+},
+{
+"kat": "12 Malowanie",
+"nazwa": "Malowanie elewacji farbą silikonową",
+"j": "m2",
+"mat": 12,
+"rob": 20,
+"uw": ""
+},
+{
+"kat": "12 Malowanie",
+"nazwa": "Malowanie konstrukcji stalowych / balustrad",
+"j": "m2",
+"mat": 20,
+"rob": 45,
+"uw": ""
+},
+{
+"kat": "13 Instalacja elektryczna",
+"nazwa": "Punkt elektryczny gniazdo / łącznik",
+"j": "szt",
+"mat": 80,
+"rob": 120,
+"uw": "Przewód + puszka + osprzęt"
+},
+{
+"kat": "13 Instalacja elektryczna",
+"nazwa": "Punkt oświetleniowy",
+"j": "szt",
+"mat": 60,
+"rob": 110,
+"uw": ""
+},
+{
+"kat": "13 Instalacja elektryczna",
+"nazwa": "Obwód siłowy 400 V",
+"j": "szt",
+"mat": 250,
+"rob": 250,
+"uw": ""
+},
+{
+"kat": "13 Instalacja elektryczna",
+"nazwa": "Rozdzielnica mieszkaniowa z zabezpieczeniami",
+"j": "kpl",
+"mat": 2800,
+"rob": 1200,
+"uw": "do 36 modułów"
+},
+{
+"kat": "13 Instalacja elektryczna",
+"nazwa": "Wymiana instalacji elektrycznej – kompleksowo",
+"j": "m2 PU",
+"mat": 90,
+"rob": 110,
+"uw": "Szacunek wskaźnikowy"
+},
+{
+"kat": "13 Instalacja elektryczna",
+"nazwa": "Instalacja odgromowa",
+"j": "mb",
+"mat": 25,
+"rob": 35,
+"uw": ""
+},
+{
+"kat": "13 Instalacja elektryczna",
+"nazwa": "Przyłącze energetyczne – WLZ i złącze (część inwestora)",
+"j": "kpl",
+"mat": 2500,
+"rob": 2000,
+"uw": "Wg warunków przyłączenia"
+},
+{
+"kat": "13 Instalacja elektryczna",
+"nazwa": "Pomiary elektryczne z protokołem",
+"j": "kpl",
+"mat": 0,
+"rob": 800,
+"uw": ""
+},
+{
+"kat": "14 Instalacja wod-kan",
+"nazwa": "Punkt wodny (z.w./c.w.u.)",
+"j": "szt",
+"mat": 180,
+"rob": 300,
+"uw": ""
+},
+{
+"kat": "14 Instalacja wod-kan",
+"nazwa": "Punkt kanalizacyjny PVC",
+"j": "szt",
+"mat": 120,
+"rob": 250,
+"uw": ""
+},
+{
+"kat": "14 Instalacja wod-kan",
+"nazwa": "Instalacja wod-kan – kompleksowo",
+"j": "m2 PU",
+"mat": 80,
+"rob": 90,
+"uw": "Szacunek wskaźnikowy"
+},
+{
+"kat": "14 Instalacja wod-kan",
+"nazwa": "Przyłącze wodociągowe PE 40",
+"j": "mb",
+"mat": 60,
+"rob": 140,
+"uw": "Plan sytuacyjny + warunki przyłączenia"
+},
+{
+"kat": "14 Instalacja wod-kan",
+"nazwa": "Przyłącze kanalizacyjne PVC 160",
+"j": "mb",
+"mat": 90,
+"rob": 160,
+"uw": "Plan sytuacyjny + warunki przyłączenia"
+},
+{
+"kat": "14 Instalacja wod-kan",
+"nazwa": "Przydomowa oczyszczalnia ścieków biologiczna",
+"j": "kpl",
+"mat": 12000,
+"rob": 4000,
+"uw": "do 7,5 m3/d"
+},
+{
+"kat": "14 Instalacja wod-kan",
+"nazwa": "Szambo betonowe 10 m3",
+"j": "kpl",
+"mat": 5500,
+"rob": 2500,
+"uw": "do 10 m3 – zgłoszenie"
+},
+{
+"kat": "14 Instalacja wod-kan",
+"nazwa": "Zbiornik na deszczówkę 5 m3",
+"j": "kpl",
+"mat": 5000,
+"rob": 2500,
+"uw": ""
+},
+{
+"kat": "14 Instalacja wod-kan",
+"nazwa": "Zasobnik c.w.u. 200 l",
+"j": "szt",
+"mat": 4500,
+"rob": 800,
+"uw": ""
+},
+{
+"kat": "15 Instalacja CO i źródło ciepła",
+"nazwa": "Pompa ciepła powietrze-woda 8–10 kW",
+"j": "kpl",
+"mat": 32000,
+"rob": 6000,
+"uw": "Z montażem i uruchomieniem"
+},
+{
+"kat": "15 Instalacja CO i źródło ciepła",
+"nazwa": "Pompa ciepła gruntowa z odwiertami",
+"j": "kpl",
+"mat": 55000,
+"rob": 15000,
+"uw": "Odwierty – wymogi Prawa geologicznego"
+},
+{
+"kat": "15 Instalacja CO i źródło ciepła",
+"nazwa": "Kocioł gazowy kondensacyjny",
+"j": "kpl",
+"mat": 9000,
+"rob": 3500,
+"uw": ""
+},
+{
+"kat": "15 Instalacja CO i źródło ciepła",
+"nazwa": "Kocioł na pellet (ecodesign)",
+"j": "kpl",
+"mat": 18000,
+"rob": 3500,
+"uw": ""
+},
+{
+"kat": "15 Instalacja CO i źródło ciepła",
+"nazwa": "Instalacja gazowa wewnętrzna + przyłącze",
+"j": "kpl",
+"mat": 3500,
+"rob": 4500,
+"uw": ""
+},
+{
+"kat": "15 Instalacja CO i źródło ciepła",
+"nazwa": "Grzejnik z podłączeniem (instalacja CO)",
+"j": "szt",
+"mat": 900,
+"rob": 450,
+"uw": ""
+},
+{
+"kat": "15 Instalacja CO i źródło ciepła",
+"nazwa": "Ogrzewanie podłogowe (rury, izolacja brzegowa)",
+"j": "m2",
+"mat": 110,
+"rob": 90,
+"uw": ""
+},
+{
+"kat": "15 Instalacja CO i źródło ciepła",
+"nazwa": "Rozdzielacz ogrzewania podłogowego z szafką",
+"j": "szt",
+"mat": 1500,
+"rob": 500,
+"uw": ""
+},
+{
+"kat": "15 Instalacja CO i źródło ciepła",
+"nazwa": "Wkład kominowy stalowy",
+"j": "mb",
+"mat": 280,
+"rob": 120,
+"uw": ""
+},
+{
+"kat": "15 Instalacja CO i źródło ciepła",
+"nazwa": "Sterowanie / termostaty strefowe",
+"j": "kpl",
+"mat": 1500,
+"rob": 400,
+"uw": ""
+},
+{
+"kat": "16 Wentylacja",
+"nazwa": "Wentylacja mechaniczna z rekuperacją – dom do 150 m2",
+"j": "kpl",
+"mat": 22000,
+"rob": 8000,
+"uw": ""
+},
+{
+"kat": "16 Wentylacja",
+"nazwa": "Nawiewnik okienny higrosterowany",
+"j": "szt",
+"mat": 250,
+"rob": 80,
+"uw": ""
+},
+{
+"kat": "16 Wentylacja",
+"nazwa": "Wentylator łazienkowy",
+"j": "szt",
+"mat": 250,
+"rob": 150,
+"uw": ""
+},
+{
+"kat": "17 OZE",
+"nazwa": "Instalacja fotowoltaiczna",
+"j": "kWp",
+"mat": 3000,
+"rob": 800,
+"uw": "Pow. 6,5 kW – uzgodnienie ppoż."
+},
+{
+"kat": "17 OZE",
+"nazwa": "Magazyn energii 10 kWh",
+"j": "kpl",
+"mat": 18000,
+"rob": 2000,
+"uw": ""
+},
+{
+"kat": "17 OZE",
+"nazwa": "Kolektory słoneczne z zasobnikiem",
+"j": "kpl",
+"mat": 11000,
+"rob": 3500,
+"uw": ""
+},
+{
+"kat": "18 Zagospodarowanie terenu",
+"nazwa": "Kostka brukowa 6 cm na podbudowie",
+"j": "m2",
+"mat": 95,
+"rob": 85,
+"uw": ""
+},
+{
+"kat": "18 Zagospodarowanie terenu",
+"nazwa": "Obrzeża betonowe na ławie",
+"j": "mb",
+"mat": 30,
+"rob": 35,
+"uw": ""
+},
+{
+"kat": "18 Zagospodarowanie terenu",
+"nazwa": "Ogrodzenie panelowe z podmurówką H 1,5 m",
+"j": "mb",
+"mat": 220,
+"rob": 120,
+"uw": "Do 2,2 m wys.; od drogi publicznej – sprawdź"
+},
+{
+"kat": "18 Zagospodarowanie terenu",
+"nazwa": "Brama przesuwna z napędem",
+"j": "kpl",
+"mat": 8000,
+"rob": 2000,
+"uw": ""
+},
+{
+"kat": "18 Zagospodarowanie terenu",
+"nazwa": "Taras – deska kompozytowa na legarach",
+"j": "m2",
+"mat": 280,
+"rob": 150,
+"uw": "Taras przy gruncie do 35 m2"
+},
+{
+"kat": "18 Zagospodarowanie terenu",
+"nazwa": "Taras – płyty gresowe na wspornikach",
+"j": "m2",
+"mat": 260,
+"rob": 120,
+"uw": ""
+},
+{
+"kat": "18 Zagospodarowanie terenu",
+"nazwa": "Humusowanie + trawnik z siewu",
+"j": "m2",
+"mat": 12,
+"rob": 10,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Demontaż instalacji elektrycznej – kompleksowo",
+"j": "m2 PU",
+"mat": 0,
+"rob": 25,
+"uw": "Wskaźnikowo; bez skuwania tynków"
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Demontaż osprzętu elektrycznego (gniazda, łączniki, oprawy)",
+"j": "szt",
+"mat": 0,
+"rob": 15,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Demontaż przewodów natynkowych / w rurkach",
+"j": "mb",
+"mat": 0,
+"rob": 5,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Demontaż tablicy / rozdzielnicy elektrycznej",
+"j": "szt",
+"mat": 0,
+"rob": 250,
+"uw": "Po odłączeniu zasilania przez elektryka"
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Demontaż instalacji wodnej (rury stalowe / miedziane)",
+"j": "mb",
+"mat": 0,
+"rob": 25,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Demontaż instalacji kanalizacyjnej poziomej",
+"j": "mb",
+"mat": 0,
+"rob": 30,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Demontaż pionu kanalizacyjnego żeliwnego",
+"j": "mb",
+"mat": 0,
+"rob": 60,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Demontaż urządzeń sanitarnych (WC, umywalka, wanna, brodzik)",
+"j": "szt",
+"mat": 0,
+"rob": 120,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Demontaż podgrzewacza / bojlera / piecyka gazowego",
+"j": "szt",
+"mat": 0,
+"rob": 200,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Demontaż grzejnika",
+"j": "szt",
+"mat": 0,
+"rob": 80,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Demontaż rur instalacji CO",
+"j": "mb",
+"mat": 0,
+"rob": 20,
+"uw": ""
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Odłączenie i demontaż instalacji gazowej",
+"j": "kpl",
+"mat": 0,
+"rob": 600,
+"uw": "Wyłącznie osoba z uprawnieniami gazowymi"
+},
+{
+"kat": "01 Roboty przygotowawcze i rozbiórkowe",
+"nazwa": "Demontaż kanałów / urządzeń wentylacyjnych",
+"j": "mb",
+"mat": 0,
+"rob": 25,
+"uw": ""
+},
+{
+"kat": "13 Instalacja elektryczna",
+"nazwa": "Kucie / frezowanie bruzd pod instalacje",
+"j": "mb",
+"mat": 0,
+"rob": 25,
+"uw": "Dotyczy też wod-kan i CO"
+},
+{
+"kat": "00 Prace formalne i projektowe",
+"nazwa": "Nadzór autorski",
+"j": "kpl",
+"mat": 0,
+"rob": 4000,
+"uw": ""
+},
+{
+"kat": "00 Prace formalne i projektowe",
+"nazwa": "Analiza urbanistyczna / wniosek o warunki zabudowy",
+"j": "kpl",
+"mat": 0,
+"rob": 2500,
+"uw": "Gdy brak MPZP"
+},
+{
+"kat": "00 Prace formalne i projektowe",
+"nazwa": "Warunki przyłączenia mediów – wnioski i uzgodnienia",
+"j": "kpl",
+"mat": 0,
+"rob": 1000,
+"uw": ""
+},
+{
+"kat": "02 Roboty ziemne",
+"nazwa": "Niwelacja terenu mechaniczna",
+"j": "m2",
+"mat": 0,
+"rob": 6,
+"uw": ""
+},
+{
+"kat": "02 Roboty ziemne",
+"nazwa": "Wymiana gruntu – pospółka zagęszczana warstwami",
+"j": "m3",
+"mat": 85,
+"rob": 55,
+"uw": "Przy słabym podłożu"
+},
+{
+"kat": "02 Roboty ziemne",
+"nazwa": "Zagęszczenie podłoża pod płytę z badaniem płytą VSS",
+"j": "m2",
+"mat": 0,
+"rob": 12,
+"uw": ""
+},
+{
+"kat": "02 Roboty ziemne",
+"nazwa": "Odwodnienie wykopu (pompowanie / igłofiltry)",
+"j": "kpl",
+"mat": 2000,
+"rob": 4000,
+"uw": "Przy wysokim poziomie wód gruntowych"
+},
+{
+"kat": "03 Fundamenty i izolacje",
+"nazwa": "Stal zbrojeniowa B500SP z przygotowaniem i montażem",
+"j": "t",
+"mat": 4200,
+"rob": 2500,
+"uw": ""
+},
+{
+"kat": "03 Fundamenty i izolacje",
+"nazwa": "Beton C25/30 z pompą – układanie i pielęgnacja",
+"j": "m3",
+"mat": 480,
+"rob": 120,
+"uw": ""
+},
+{
+"kat": "03 Fundamenty i izolacje",
+"nazwa": "Deskowanie tradycyjne fundamentów / ścian",
+"j": "m2",
+"mat": 25,
+"rob": 55,
+"uw": ""
+},
+{
+"kat": "03 Fundamenty i izolacje",
+"nazwa": "Izolacja przeciwwodna – membrana bitumiczna samoprzylepna",
+"j": "m2",
+"mat": 55,
+"rob": 30,
+"uw": "Piwnice / wysoki poziom wód"
+},
+{
+"kat": "04 Ściany i konstrukcja",
+"nazwa": "Konstrukcja szkieletowa ścian (KVH C24 + OSB)",
+"j": "m2",
+"mat": 170,
+"rob": 110,
+"uw": "Dom szkieletowy, bez izolacji i okładzin"
+},
+{
+"kat": "04 Ściany i konstrukcja",
+"nazwa": "Ścianki kolankowe murowane z wieńcem",
+"j": "mb",
+"mat": 180,
+"rob": 160,
+"uw": ""
+},
+{
+"kat": "04 Ściany i konstrukcja",
+"nazwa": "Konstrukcje stalowe (belki, słupy) z montażem",
+"j": "t",
+"mat": 7500,
+"rob": 4500,
+"uw": ""
+},
+{
+"kat": "04 Ściany i konstrukcja",
+"nazwa": "Pustaki wentylacyjne systemowe",
+"j": "mb",
+"mat": 250,
+"rob": 120,
+"uw": ""
+},
+{
+"kat": "05 Stropy i schody",
+"nazwa": "Strop typu Filigran (płyty prefabrykowane + nadbeton)",
+"j": "m2",
+"mat": 260,
+"rob": 90,
+"uw": ""
+},
+{
+"kat": "05 Stropy i schody",
+"nazwa": "Płyta balkonowa żelbetowa z łącznikiem termicznym",
+"j": "m2",
+"mat": 700,
+"rob": 450,
+"uw": ""
+},
+{
+"kat": "05 Stropy i schody",
+"nazwa": "Schody drewniane samonośne",
+"j": "kpl",
+"mat": 12000,
+"rob": 3000,
+"uw": ""
+},
+{
+"kat": "06 Dach",
+"nazwa": "Deskowanie pełne połaci dachowej",
+"j": "m2",
+"mat": 45,
+"rob": 30,
+"uw": ""
+},
+{
+"kat": "06 Dach",
+"nazwa": "Wyłaz dachowy",
+"j": "szt",
+"mat": 900,
+"rob": 300,
+"uw": ""
+},
+{
+"kat": "06 Dach",
+"nazwa": "Ława kominiarska + śniegołapy",
+"j": "mb",
+"mat": 120,
+"rob": 60,
+"uw": ""
+},
+{
+"kat": "06 Dach",
+"nazwa": "Świetlik dachowy – dach płaski",
+"j": "szt",
+"mat": 4000,
+"rob": 800,
+"uw": ""
+},
+{
+"kat": "07 Stolarka okienna i drzwiowa",
+"nazwa": "Drzwi techniczne / do kotłowni EI30",
+"j": "szt",
+"mat": 1800,
+"rob": 350,
+"uw": ""
+},
+{
+"kat": "10 Posadzki i podłogi",
+"nazwa": "Posadzka betonowa na gruncie C20/25 gr. 10 cm z siatką",
+"j": "m2",
+"mat": 60,
+"rob": 35,
+"uw": ""
+},
+{
+"kat": "13 Instalacja elektryczna",
+"nazwa": "Rozdzielnica budowlana – tymczasowe zasilanie budowy",
+"j": "kpl",
+"mat": 2500,
+"rob": 1000,
+"uw": ""
+},
+{
+"kat": "13 Instalacja elektryczna",
+"nazwa": "Uziom fundamentowy (bednarka)",
+"j": "mb",
+"mat": 18,
+"rob": 20,
+"uw": ""
+},
+{
+"kat": "13 Instalacja elektryczna",
+"nazwa": "Instalacja elektryczna nowego domu – kompleksowo",
+"j": "m2 PU",
+"mat": 110,
+"rob": 110,
+"uw": "Wskaźnikowo, z rozdzielnicą"
+},
+{
+"kat": "13 Instalacja elektryczna",
+"nazwa": "Punkt LAN / TV",
+"j": "szt",
+"mat": 120,
+"rob": 120,
+"uw": ""
+},
+{
+"kat": "13 Instalacja elektryczna",
+"nazwa": "Wideodomofon z montażem",
+"j": "kpl",
+"mat": 1500,
+"rob": 500,
+"uw": ""
+},
+{
+"kat": "14 Instalacja wod-kan",
+"nazwa": "Tymczasowe przyłącze wody na budowę",
+"j": "kpl",
+"mat": 800,
+"rob": 700,
+"uw": ""
+},
+{
+"kat": "14 Instalacja wod-kan",
+"nazwa": "Kanalizacja podposadzkowa PVC 110/160",
+"j": "mb",
+"mat": 60,
+"rob": 80,
+"uw": ""
+},
+{
+"kat": "14 Instalacja wod-kan",
+"nazwa": "Studzienka rewizyjna PP ø425",
+"j": "szt",
+"mat": 900,
+"rob": 400,
+"uw": ""
+},
+{
+"kat": "14 Instalacja wod-kan",
+"nazwa": "Studnia głębinowa wiercona",
+"j": "mb",
+"mat": 150,
+"rob": 250,
+"uw": "Formalności wg Prawa wodnego/geologicznego – sprawdź"
+},
+{
+"kat": "14 Instalacja wod-kan",
+"nazwa": "Zestaw hydroforowy z uzdatnianiem",
+"j": "kpl",
+"mat": 3500,
+"rob": 1200,
+"uw": ""
+},
+{
+"kat": "14 Instalacja wod-kan",
+"nazwa": "Rozsączanie wód opadowych – skrzynki rozsączające",
+"j": "m3",
+"mat": 450,
+"rob": 250,
+"uw": ""
+},
+{
+"kat": "15 Instalacja CO i źródło ciepła",
+"nazwa": "Instalacja CO nowego domu – kompleksowo (podłogówka)",
+"j": "m2 PU",
+"mat": 150,
+"rob": 110,
+"uw": "Bez źródła ciepła"
+},
+{
+"kat": "15 Instalacja CO i źródło ciepła",
+"nazwa": "Kominek z wkładem i obudową",
+"j": "kpl",
+"mat": 12000,
+"rob": 5000,
+"uw": ""
+},
+{
+"kat": "18 Zagospodarowanie terenu",
+"nazwa": "Zjazd z drogi z przepustem",
+"j": "kpl",
+"mat": 5000,
+"rob": 4000,
+"uw": "Zgoda zarządcy drogi"
+},
+{
+"kat": "18 Zagospodarowanie terenu",
+"nazwa": "Oświetlenie terenu – punkt z kablem",
+"j": "szt",
+"mat": 600,
+"rob": 300,
+"uw": ""
+},
+{
+"kat": "18 Zagospodarowanie terenu",
+"nazwa": "Opaska żwirowa wokół budynku",
+"j": "mb",
+"mat": 35,
+"rob": 30,
+"uw": ""
+}
+]

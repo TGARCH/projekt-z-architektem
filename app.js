@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { panel as panelPowiazania, zapisane as powZapisane, obrysModelu } from './powiazanie.js';
 import { panelWarianty, oblicz, najtaniej } from './warianty.js';
+import { przedmiar } from './przedmiar.js';
 
 // ---------- ustawienia ----------
 const KAT = {
@@ -92,7 +93,8 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const BR = { architektura: 'Architektura', konstrukcja: 'Konstrukcja', sanitarne: 'Instalacje sanitarne', elektryczne: 'Instalacje elektryczne' };
 const ETAPY = { pab: 'Projekt PAB', pt: 'Projekt PT' };
 const ETAP_PELNY = { pab: 'projekt architektoniczno-budowlany', pt: 'projekt techniczny' };
-const ZAKLADKI = [['start', 'Start'], ['warianty', 'Warianty i koszty'], ...Object.entries(ETAPY)];
+const ZAKLADKI = [['start', 'Start'], ['warianty', 'Warianty i koszty'], ...Object.entries(ETAPY), ['kosztorys', 'Przedmiar i kosztorys']];
+const ZAMKNIETE = ['pab', 'pt', 'kosztorys'];
 let petlaStart = false;
 const sekcje = ['start', 'zamkn', 'opisWidok', 'wPrzyg', 'widokSek'];
 function pokaz(id) { sekcje.forEach(s => document.getElementById(s).hidden = s !== id); }
@@ -100,7 +102,7 @@ function projekt() {
   return lista.find(p => p.numer === aktNr) || lista.find(p => p.dostep === 'klient') || lista.find(p => p.dostep === 'demo') || lista[0];
 }
 function rysujZakladki(akt) {
-  document.getElementById('parts').innerHTML = ZAKLADKI.map(([id, t], i) => `<a href="#/${id}" aria-current="${id === akt ? 'page' : 'false'}"><span class="k">${i + 1}</span>${t}${ETAPY[id] && !jestAdmin ? ' <span class="zamek" title="Zakładka dla administratora">🔒</span>' : ''}</a>`).join('');
+  document.getElementById('parts').innerHTML = ZAKLADKI.map(([id, t], i) => `<a href="#/${id}" aria-current="${id === akt ? 'page' : 'false'}"><span class="k">${i + 1}</span>${t}${ZAMKNIETE.includes(id) && !jestAdmin ? ' <span class="zamek" title="Zakładka dla administratora">🔒</span>' : ''}</a>`).join('');
   const p = projekt(), el = document.getElementById('projWybor');
   if (akt !== 'warianty') { el.innerHTML = ''; return; }
   const opcje = lista;
@@ -153,6 +155,63 @@ async function rysujStart() {
       document.getElementById('admKop').onclick = () => navigator.clipboard?.writeText(u).then(() => { document.getElementById('admKop').textContent = 'Skopiowano'; }); }
     catch (e) { info.textContent = 'Nie utworzono linku: ' + e.message; } });
 }
+// ---------- przedmiar i kosztorys: liczone dopiero po kliknięciu ----------
+function rysujKosztorys(proj) {
+  if (!proj.length) { zamknieta('<h2>Przedmiar i kosztorys</h2><p class="mut">Brak projektu z przygotowanym modelem i wariantami.</p>'); return; }
+  const p0 = proj.find(p => p.numer === aktNr) || proj[0];
+  zamknieta(`<h2>Przedmiar i kosztorys szacunkowy</h2>
+    <p class="lead">Przedmiar robót z modelu BIM i kosztorys wg cennika robót dla wybranego wariantu. Liczony na żądanie.</p>
+    <div class="card"><div class="row" style="align-items:flex-end;gap:12px">
+      <label class="ks-pole">Projekt<select id="ksProj">${proj.map(p => `<option value="${esc(p.numer)}"${p === p0 ? ' selected' : ''}>${esc(p.numer)} · ${esc(p.nazwa)}</option>`).join('')}</select></label>
+      <label class="ks-pole">Wariant<select id="ksWar"></select></label>
+      <button class="btn" id="ksLicz">Policz przedmiar i kosztorys</button></div></div>
+    <div id="ksWynik"></div>`);
+  const sp = document.getElementById('ksProj'), sw = document.getElementById('ksWar');
+  let D = null;
+  const warianty = async () => {
+    const p = proj.find(x => x.numer === sp.value); ustawAkt(p.numer);
+    D = await dane(p.warianty);
+    let st = null; try { st = JSON.parse(localStorage.getItem('pza-war-' + p.numer) || 'null'); } catch { }
+    const par = { gaz_dostepny: 1, ...D.parametry, ...(st?.par || {}) };
+    const op = [['Projekt', D.projekt]];
+    if (st?.sel) op.push(['Bieżący w kalkulatorze', { ...D.projekt, ...st.sel }]);
+    const nb = najtaniej(D, par, 0, 'INW'), nk = najtaniej(D, par, 0, 'kN');
+    if (nb) op.push(['Najtańszy w budowie', nb.sel]); if (nk) op.push([`Najtańszy po ${par.lata} latach`, nk.sel]);
+    for (const z of st?.zapisane || []) op.push([z.nazwa, z.sel]);
+    for (const [n, s] of Object.entries(D.presety)) if (!op.some(o => o[0] === n)) op.push([n, s]);
+    sw.innerHTML = op.map(([n], i) => `<option value="${i}">${esc(n)}</option>`).join('');
+    sw._op = op; sw._par = par; document.getElementById('ksWynik').innerHTML = '';
+  };
+  sp.onchange = warianty; sw.onchange = () => { document.getElementById('ksWynik').innerHTML = ''; };
+  warianty();
+  document.getElementById('ksLicz').onclick = async () => {
+    const out = document.getElementById('ksWynik'); out.innerHTML = '<p class="mut">Liczę…</p>';
+    try {
+      const p = proj.find(x => x.numer === sp.value), [nazwaW, sel] = sw._op[+sw.value];
+      const [M, C] = await Promise.all([dane(p.branze.architektura.model), dane('data/cennik.json')]);
+      const K = przedmiar(D, M, sel, sw._par, C);
+      const zl2 = v => (+v).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
+      const il = v => (+v).toLocaleString('pl-PL', { maximumFractionDigits: 2 });
+      let lp = 0;
+      out.innerHTML = `<div class="ks-sum">
+          <div><span>Wartość netto</span><b>${zl2(K.netto)}</b></div><div><span>VAT 8%</span><b>${zl2(K.vat)}</b></div>
+          <div><span>Wartość brutto</span><b>${zl2(K.brutto)}</b></div><div><span>Netto na m² pow. użytkowej</span><b>${zl2(K.netto / K.Af)}</b><em>${il(K.Af)} m²</em></div></div>
+        <p class="sm mut">${esc(p.nazwa)} · wariant: ${esc(nazwaW)} · ${K.poz.length} pozycji · ceny netto wg cennika robót 2026 (materiał + robocizna). VAT 8% – budownictwo mieszkaniowe do 300 m² pow. użytkowej. Bez przyłączy do sieci, formalności i projektu. Pozycje oznaczone „założenie” do potwierdzenia ofertą.</p>
+        <div class="row" style="margin:6px 0 10px"><button class="btn ghost sm" id="ksCsv">Pobierz CSV</button><button class="btn ghost sm" onclick="print()">Drukuj</button></div>
+        <div class="ks-tab-w"><table class="ks-tab"><thead><tr><th>Lp.</th><th>Opis robót</th><th>Obmiar</th><th>j.m.</th><th>Ilość</th><th>Cena jedn.</th><th>Wartość</th></tr></thead><tbody>
+        ${K.dzialy.map(d => { const pz = K.poz.filter(x => x.dzial === d), suma = pz.reduce((s, x) => s + x.wartosc, 0);
+          return `<tr class="ks-dz"><td colspan="6">${esc(d)}</td><td>${zl2(suma)}</td></tr>` + pz.map(x => `<tr><td>${++lp}</td><td>${esc(x.nazwa)}${x.zal ? ' <span class="zal">założenie</span>' : ''}${x.uw ? `<div class="ks-uw">${esc(x.uw)}</div>` : ''}</td><td class="ks-ob">${esc(x.obmiar)}</td><td>${esc(x.j)}</td><td>${il(x.ilosc)}</td><td>${zl2(x.cena)}</td><td>${zl2(x.wartosc)}</td></tr>`).join(''); }).join('')}
+        <tr class="ks-raz"><td colspan="6">Razem netto</td><td>${zl2(K.netto)}</td></tr></tbody></table></div>`;
+      document.getElementById('ksCsv').onclick = () => {
+        const w = [['Lp', 'Dział', 'Opis robót', 'Obmiar', 'j.m.', 'Ilość', 'Materiał', 'Robocizna', 'Cena jedn.', 'Wartość netto']];
+        K.poz.forEach((x, i) => w.push([i + 1, x.dzial, x.nazwa + (x.zal ? ' (założenie)' : ''), x.obmiar, x.j, String(x.ilosc).replace('.', ','), x.mat, x.rob, x.cena, String(x.wartosc.toFixed(2)).replace('.', ',')]));
+        w.push(['', '', 'Razem netto', '', '', '', '', '', '', K.netto.toFixed(2).replace('.', ',')]);
+        const csv = '﻿' + w.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = `przedmiar_${p.numer}_${nazwaW.replace(/[^\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ-]+/g, '_')}.csv`; a.click(); };
+    } catch (e) { out.innerHTML = `<p class="note">Nie udało się policzyć: ${esc(e.message)}</p>`; }
+  };
+}
 function zamknieta(html) { pokaz('zamkn'); document.getElementById('zamkn').innerHTML = html; }
 
 async function trasa() {
@@ -186,9 +245,10 @@ async function trasa() {
     await pokazWarianty(p, `<div class="wk-naglowek"><b>${esc(p.nazwa)}</b><span class="mut sm">${esc(p.temat || '')}</span></div>`);
     return;
   }
-  // Projekt PAB / Projekt PT – tylko administrator
-  if (!jestAdmin) { zamknieta(`<h2>${ETAPY[zak]}</h2><p class="mut">Zakładka dla administratora – zaloguj się na stronie Start (?admin).</p>`); return; }
+  // Projekt PAB / Projekt PT / kosztorys – tylko administrator
+  if (!jestAdmin) { zamknieta(`<h2>${ETAPY[zak] || 'Przedmiar i kosztorys'}</h2><p class="mut">Zakładka dla administratora – zaloguj się na stronie Start (?admin).</p>`); return; }
   const wlasne = lista.filter(p => p.dostep === 'admin');
+  if (zak === 'kosztorys') { rysujKosztorys(wlasne.filter(p => p.warianty)); return; }
   if (!nr) {
     zamknieta(`<h2>${ETAPY[zak]} – ${ETAP_PELNY[zak]}</h2><div class="karty">${wlasne.map(p => `<a class="karta" href="#/${zak}/${encodeURIComponent(p.numer)}">
       <div class="nz">${esc(p.numer)} ${esc(p.nazwa)}</div><div class="op">${esc(p.temat || '')}</div><div class="st">${esc([p.miejsce, p.data].filter(Boolean).join(' · '))}</div></a>`).join('') || '<p class="mut">Brak projektów.</p>'}</div>`);
