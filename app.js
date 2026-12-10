@@ -110,12 +110,21 @@ async function pokazOpis(p, br, b) {
   if (!b.opis) { t.textContent = 'Brak szablonu opisu.'; return; }
   const d = await (await fetch(b.opis)).json();
   document.getElementById('oLead').textContent = `Układ wg: ${d.wzor || 'szablon'}. Sekcje uzupełniają się z modelu i rozwiązań 3D, z przepisów oraz ręcznie.`;
+  const pola = Object.fromEntries((d.pola || []).map(f => [f.id, f]));
+  const formatuj = tx => esc(tx)
+    .replace(/\{\{gdy:([\w]+)\}\}/g, (_, w) => `<span class="war">jeśli ${w}</span>`)
+    .replace(/\{\{([\w]+)\}\}/g, (_, id) => `<span class="pole ${esc(pola[id]?.zrodlo || '')}" title="${esc(pola[id]?.skad || '')}">${esc(pola[id]?.nazwa || id)}</span>`)
+    .replace(/⟨tekst stały – ([^⟩]*)⟩/g, '<span class="stały">tekst stały: $1</span>');
   t.innerHTML = d.etapy.map(e => `<h2>${esc(e.etap)}</h2>` + e.sekcje.map(x => {
     const pusty = !x.tekst || x.tekst.includes('⟨do uzupełnienia⟩');
-    return `<div class="sek"><div class="nr">${esc(x.nr)}</div><div class="t">${esc(x.tytul)}</div>
-      <div class="tx${pusty ? ' pusty' : ''}">${esc(pusty ? 'do uzupełnienia' : x.tekst)}</div>
+    return `<div class="sek"><div class="nr">${esc(x.nr)}</div><div class="t">${esc(x.tytul)}${x.warunek ? ` <span class="war">jeśli ${esc(x.warunek)}</span>` : ''}</div>
+      <div class="tx${pusty ? ' pusty' : ''}">${pusty ? 'do uzupełnienia' : formatuj(x.tekst)}</div>
       <div class="meta">${(x.zrodlo || []).map(z => `<span class="zr ${esc(z)}">${esc(z)}</span>`).join('')}${(x.podstawa || []).length ? ' · ' + esc(x.podstawa.join('; ')) : ''}</div></div>`;
-  }).join('')).join('');
+  }).join('')).join('') + (d.pola ? `<h2>Dane do naniesienia</h2>
+    <p class="lead">Pola w opisie wypełniają się z tych danych. <b>IFC</b> – nanosisz w modelu Revit (Komentarze <code>INST: …</code> i parametry <code>INST_…</code>), <b>obliczenia</b> – liczone, <b>projekt</b> – z karty projektu i warunków przyłączenia.</p>
+    <div class="scroll"><table class="pola"><thead><tr><th>Pole</th><th>Źródło</th><th>Skąd w modelu / dokumentach</th><th>Przykład</th></tr></thead><tbody>
+    ${['IFC', 'obliczenia', 'projekt'].flatMap(z => d.pola.filter(f => f.zrodlo === z)).map(f => `<tr><td>${esc(f.nazwa)}</td><td><span class="pole ${esc(f.zrodlo)}">${esc(f.zrodlo)}</span></td><td>${esc(f.skad)}</td><td>${esc(f.przyklad)}</td></tr>`).join('')}
+    </tbody></table></div>` : '');
 }
 addEventListener('hashchange', trasa);
 await trasa();

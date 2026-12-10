@@ -84,3 +84,13 @@ code{background:#ece8e0;padding:1px 5px;border-radius:4px;font-size:.92em}
 .sek .tx{grid-column:2;line-height:1.55;white-space:pre-wrap}
 .sek .tx.pusty{color:var(--muted);font-style:italic}
 .sek .meta{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.pole{display:inline-block;padding:0 6px;border-radius:5px;font-size:.9em;font-weight:600;border:1px dashed;white-space:nowrap}
+.pole.IFC{color:#1d4ed8;border-color:#93c5fd;background:#eff6ff}
+.pole.obliczenia{color:#7c2d12;border-color:#fdba74;background:#fff7ed}
+.pole.projekt{color:#3f3f46;border-color:#d4d4d8;background:#fafafa}
+.stały{color:var(--muted);font-style:italic}
+.war{font-size:11.5px;font-weight:600;color:#6d28d9;border:1px solid #c4b5fd;background:#f5f3ff;border-radius:10px;padding:0 6px}
+.scroll{overflow-x:auto}
+table.pola{border-collapse:collapse;width:100%;font-size:13.5px;min-width:640px}
+table.pola th{text-align:left;border-bottom:1px solid var(--ink);padding:6px 8px}
+table.pola td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:top}
