@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konstrukcja z Architektem</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><b>Konstrukcja</b> z Architektem</div>
+  <div id="projekt" class="projekt"></div>
+  <select id="wybor" title="Projekt"></select>
+</header>
+<main>
+  <section id="scena">
+    <div id="tip" class="tip" hidden></div>
+    <div class="pomoc">Lewy przycisk – obrót · prawy – przesuń · kółko – zoom · klik – opis elementu</div>
+  </section>
+  <aside>
+    <details open>
+      <summary>Warstwy</summary>
+      <div id="warstwy" class="warstwy"></div>
+    </details>
+    <details open>
+      <summary>Element</summary>
+      <div id="element" class="element pusty">Kliknij element w modelu.</div>
+    </details>
+    <details open>
+      <summary>Propozycja – belka kalenicowa</summary>
+      <div id="propozycja"></div>
+    </details>
+    <details open>
+      <summary>Uwagi</summary>
+      <div id="uwagi"></div>
+    </details>
+    <p class="stopka">Wstępna koncepcja do rozmowy z konstruktorem. Nie zastępuje obliczeń statycznych.</p>
+  </aside>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

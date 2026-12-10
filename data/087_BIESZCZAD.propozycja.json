@@ -1,0 +1,30 @@
+{
+  "projekt": "087 BIESZCZAD – nadbudowa nad garażem, Bielsko-Biała",
+  "model": "087_BIESZCZAD.json",
+  "data": "2026-12-10",
+  "status": "Wstępna koncepcja konstrukcji – do weryfikacji przez konstruktora",
+  "opis": "Dach kopertowy 30° nad nadbudową garażu. Krokwie 8×18 co ok. 80 cm opierają się na murłatach na wieńcu i na belce kalenicowej. Belka kalenicowa biegnie prostopadle do ściany domu: wieniec ściany zewnętrznej garażu → słupek 30×30 na ścianie domu → słupek 25×60 na stropie domu nad istniejącym słupem 25×25.",
+  "kalenica": {
+    "os_y": 11.11,
+    "gora_z": 8.53,
+    "podpory": [
+      { "x": 11.98, "nazwa": "P1 – słupek 25×60 na stropie domu (nad słupem 25×25)" },
+      { "x": 14.27, "nazwa": "P2 – słupek 30×30 na ścianie zewnętrznej domu" },
+      { "x": 20.47, "nazwa": "P3 – wieniec na ścianie zewnętrznej garażu" }
+    ]
+  },
+  "obciazenia": {
+    "sk": 1.2,
+    "mi": 0.8,
+    "ciezar_dachu": 0.55,
+    "szer_zbierania": 2.95
+  },
+  "uwagi": [
+    { "kat": "slup", "tytul": "Najsłabsze miejsce: P1", "tekst": "Istniejący słup 25×25 na piętrze i strop domu przejmują siłę z belki kalenicowej (i kosza projektowanego). Konstruktor musi sprawdzić słup, jego fundament i strop pod słupkiem 25×60." },
+    { "kat": "kalenica", "tytul": "Belka ciągła czy swobodnie podparta", "tekst": "Jeśli belka będzie ciągła przez P2, moment w przęśle głównym spada, ale P1 może być odrywana (siła w górę) – wtedy kotwienie. Swobodnie podparta jest prostsza, ale większa." },
+    { "kat": "wieniec", "tytul": "Oparcie na wieńcu", "tekst": "Wieniec 25 cm na murze nadbudowy – pod belką kalenicową przyda się poduszka betonowa lub blacha rozdzielcza." },
+    { "kat": "krokiew", "tytul": "Krokwie 8×18 co 80 cm", "tekst": "Przy długości ok. 3,9 m i blachodachówce wyglądają rozsądnie; przy śniegu strefy 3 konstruktor może zalecić 8×20." },
+    { "kat": "spa", "tytul": "Spa pod dachem", "tekst": "Para wodna: stal tylko ocynkowana ogniowo + malowana, przewietrzanie przestrzeni pod dachem. Spa nie trafiło do eksportu IFC – dach przechodzi ścianą na ścianę, więc nie obciąża go." },
+    { "kat": "sciana", "tytul": "Ściany oznaczone jako nienośne", "tekst": "W eksporcie Revit wszystkie ściany mają funkcję „Nienośny”. Dla mnie bez znaczenia, ale konstruktor dostający IFC może to zauważyć." }
+  ]
+}

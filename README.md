@@ -1,0 +1,21 @@
+# Konstrukcja z Architektem
+
+Przeglądarka 3D wstępnych koncepcji konstrukcji – z modelu Revit (IFC) do propozycji przekrojów do rozmowy z konstruktorem.
+
+## Jak to działa
+
+1. **Revit** – w polu *Komentarze* elementów potrzebnych do analizy wpisz `KONSTR: <opis>` (np. `KONSTR: krokiew`, `KONSTR: podparcie kalenicy`, `KONSTR: ściana zewnętrzna garażu_nadbudowa`).
+2. **Eksport IFC** (IFC2x3 CV 2.0) z zaznaczonym *Eksportuj zestawy właściwości Revit*. Może być cały widok – filtr wybiera tylko elementy z `KONSTR`.
+3. **Konwersja**: `python3 tools/ifc_to_json.py plik.ifc data/NAZWA.json --kat <obrót osi>` (wymaga `pip install ifcopenshell numpy`).
+4. **Propozycja**: `data/NAZWA.propozycja.json` – podpory, obciążenia, uwagi.
+5. Dopisz projekt do `data/projekty.json`.
+
+Kategorie rozpoznawane z komentarza: dach, krokiew, kosz, murłata, kalenica, słup/podparcie, wieniec, strop, ściana, spa.
+
+## Obliczenia (wstępne)
+
+Belka kalenicowa jako swobodnie podparta: q = 1,5·s<sub>k</sub>·μ·b + 1,35·g·b (+ ciężar własny), dobór profilu z warunku W ≥ M/f<sub>y</sub> (S235) i ugięcia ≤ L/250. Alternatywa żelbetowa h ≈ L/12.
+
+**To narzędzie koncepcyjne – nie zastępuje obliczeń statycznych konstruktora.**
+
+Statyczna strona (HTML + three.js z CDN), bez budowania – Vercel serwuje katalog główny.

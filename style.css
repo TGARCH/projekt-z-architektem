@@ -1,0 +1,47 @@
+:root{
+  --bg:#f4f2ee; --panel:#fff; --ink:#1d1d1b; --muted:#77736b; --line:#e2ded6;
+  --accent:#c2410c; --ok:#15803d; --warn:#b45309;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
+header{height:52px;display:flex;align-items:center;gap:16px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{font-size:17px;letter-spacing:.2px}
+.brand b{color:var(--accent)}
+.projekt{color:var(--muted);font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+select{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+main{display:flex;height:calc(100% - 52px)}
+#scena{flex:1;position:relative;min-width:0}
+#scena canvas{display:block}
+aside{width:380px;overflow:auto;border-left:1px solid var(--line);background:var(--panel);padding:8px 14px 20px}
+details{border-bottom:1px solid var(--line);padding:8px 0}
+summary{cursor:pointer;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:4px 0}
+.warstwy{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:13px;padding-top:6px}
+.warstwy label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.warstwy i{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid #0002}
+.element{font-size:13px;line-height:1.45;padding-top:6px}
+.element.pusty{color:var(--muted)}
+.element h4{margin:0 0 4px;font-size:14px}
+.element table,.wyniki table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.element td,.wyniki td{padding:3px 0;border-bottom:1px dashed var(--line);vertical-align:top}
+.element td:last-child,.wyniki td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.pola{display:grid;grid-template-columns:1fr 90px;gap:6px 10px;font-size:13px;align-items:center;padding-top:6px}
+.pola input,.pola select{width:100%;font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:5px;text-align:right}
+.wyniki{margin-top:10px}
+.werdykt{margin-top:10px;padding:8px 10px;border-radius:8px;background:#fff7ed;border:1px solid #fed7aa;font-size:13px;line-height:1.45}
+.werdykt b{color:var(--accent)}
+.uwaga{font-size:13px;line-height:1.45;padding:8px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.uwaga:last-child{border-bottom:0}
+.uwaga b{display:block}
+.uwaga:hover b{color:var(--accent)}
+.stopka{font-size:12px;color:var(--muted);margin-top:14px}
+.tip{position:absolute;pointer-events:none;background:#1d1d1bee;color:#fff;font-size:12px;padding:5px 8px;border-radius:6px;max-width:320px;z-index:3}
+.pomoc{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--muted);background:#ffffffcc;padding:4px 8px;border-radius:6px}
+.etykieta{font-size:11.5px;background:#fff;border:1px solid var(--accent);color:var(--accent);padding:2px 6px;border-radius:5px;white-space:nowrap;font-weight:600}
+.etykieta.wym{border-color:#1d1d1b55;color:#1d1d1b}
+@media (max-width:800px){
+  main{flex-direction:column}
+  #scena{height:55vh;flex:none}
+  aside{width:100%;border-left:0;border-top:1px solid var(--line)}
+  .projekt{display:none}
+}
