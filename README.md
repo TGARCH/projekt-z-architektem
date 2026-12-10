@@ -1,4 +1,4 @@
-# Branże z Architektem
+# Projekt z Architektem
 
 Przeglądarka 3D wstępnych koncepcji branżowych (architektura, konstrukcja, instalacje sanitarne i elektryczne) – z modelu Revit (IFC) do propozycji przekrojów do rozmowy z konstruktorem.
 
@@ -22,4 +22,4 @@ Belka kalenicowa jako swobodnie podparta: q = 1,5·s<sub>k</sub>·μ·b + 1,35·
 
 Statyczna strona (HTML + three.js z CDN), bez budowania – Vercel serwuje katalog główny.
 
-Strona: https://branze-z-architektem.vercel.app
+Strona: https://projekt-z-architektem.vercel.app
