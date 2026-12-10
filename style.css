@@ -106,7 +106,7 @@ input[type=checkbox]{accent-color:#111}
 /* kalkulator wariantów – jeden ekran: model 3D | najważniejsze wyniki i wybory; reszta rozwijana */
 body:not(.tryb-war) #wkDetails{display:none}
 body.tryb-war aside>details:not(#wkDetails),body.tryb-war aside>.stopka{display:none}
-body.tryb-war aside{width:min(480px,44vw);padding:12px 16px 24px;overflow-x:hidden}
+body.tryb-war aside{width:min(900px,62vw);padding:12px 16px 24px;overflow-x:hidden}
 body.tryb-war #wkDetails{border:0;padding:0}
 body.tryb-war #wkDetails>summary{display:none}
 .wk{display:grid;gap:14px;min-width:0}
@@ -154,17 +154,16 @@ body.tryb-war #wkDetails>summary{display:none}
 .wk-por-g button:hover{border-color:var(--ink)}
 .wk-por-g button[data-zap]{background:#111;color:#fff;border-color:#111}
 .wk-por-t{table-layout:fixed}
-.wk-por-t th:first-child{width:46%}
-.wk-por-t th{font-size:11.5px}
-.wk-por-t td{vertical-align:top;font-size:12.5px}
-.wk-por-t td:first-child{white-space:normal}
-.wk-por-t td a{color:var(--muted);text-decoration:none;font-weight:700;margin-left:2px}
-.wk-por-t td a:hover{color:var(--ink)}
-.wk-por-t .rozn{font-size:11px;color:var(--muted);line-height:1.35;margin-top:2px}
-.wk-por-t tr.opt b{color:var(--ok)}
-.wk-por-t tr.biez td{background:#f4f4f2}
+.wk-por-t th:first-child{width:130px}
+.wk-por-t th{font-size:11.5px;white-space:normal;vertical-align:bottom;overflow-wrap:anywhere}
+.wk-por-t th.opt{color:var(--ok)}.wk-por-t th.biez{color:var(--ink)}
+.wk-por-t th a{color:var(--muted);text-decoration:none;font-weight:700}
+.wk-por-t td{white-space:normal;overflow-wrap:anywhere}
 .wk-por-t td.naj{color:var(--ok);font-weight:700}
 .wk-por-t span.ok{color:var(--ok);font-weight:600}.wk-por-t span.zle{color:var(--zle);font-weight:600}
+.wk-por-t tr.sep td{color:var(--muted);font-size:11.5px;padding-top:10px;border-bottom:0}
+.wk-por-t tr.wyb td{font-size:11.5px;color:var(--muted)}
+.wk-por-t tr.wyb td:first-child{color:var(--ink)}
 .wk-przyp{font-size:11px;color:var(--muted);margin:0}
 @media (max-width:800px){body.tryb-war aside{width:100%}}
 @media (max-width:420px){.wk-sel{grid-template-columns:1fr}.wk-kafle b{font-size:20px}}
