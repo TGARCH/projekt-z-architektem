@@ -58,7 +58,7 @@ const lista = await (await fetch('data/projekty.json')).json();
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 document.getElementById('karty').innerHTML = lista.map(p => `<a class="karta" href="#${esc(p.numer)}">
   <div class="nr">${esc(p.numer)}</div><div class="nz">${esc(p.nazwa)}</div>
-  <div class="op">${esc(p.temat)}</div><div class="st">${esc(p.miejsce)} · ${esc(p.data)} · ${esc(p.status)}</div></a>`).join('');
+  <div class="op"><b>${esc(p.branza || '')}</b> · ${esc(p.temat)}</div><div class="st">${esc(p.miejsce)} · ${esc(p.data)} · ${esc(p.status)}</div></a>`).join('');
 let petlaStart = false;
 async function trasa() {
   const nr = location.hash.slice(1), p = lista.find(x => x.numer === nr);

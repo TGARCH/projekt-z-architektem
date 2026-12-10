@@ -1,6 +1,6 @@
-# Konstrukcja z Architektem
+# Branże z Architektem
 
-Przeglądarka 3D wstępnych koncepcji konstrukcji – z modelu Revit (IFC) do propozycji przekrojów do rozmowy z konstruktorem.
+Przeglądarka 3D wstępnych koncepcji branżowych (konstrukcja; dalej instalacje sanitarne i elektryczne) – z modelu Revit (IFC) do propozycji przekrojów do rozmowy z konstruktorem.
 
 ## Jak to działa
 
