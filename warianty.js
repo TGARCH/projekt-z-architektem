@@ -73,7 +73,8 @@ export function oblicz(D, sel, par, phi = 0) {
     return INW + N * (kEn + serwis) + (konsCo ? Math.floor((N - 0.01) / konsCo) * kons : 0)
       + wym(o.dach.trwalosc, Q.A_dach_m2 * (o.dach.koszt + 28)) + wym(o.okna.trwalosc, inw.okna) + wym(z.trwalosc, z.urzadzenie) + wym(w.trwalosc, w.koszt * 0.6);
   };
-  return { o, Af, V, Asc, Aok, Aw, U, Htr, Hve, QH, QW, QKH, QKW, Epom, pvProd, pvUzyte, EP, EK, EU, inw, INW, mur, kEn, serwis, kons, konsCo, rocznie,
+  const tyg = (D.czas_baza_tyg || 0) + Object.values(o).reduce((s, x) => s + (x.tyg || 0), 0);
+  return { tyg, o, Af, V, Asc, Aok, Aw, U, Htr, Hve, QH, QW, QKH, QKW, Epom, pvProd, pvUzyte, EP, EK, EU, inw, INW, mur, kEn, serwis, kons, konsCo, rocznie,
     k10: poLatach(10), kN: poLatach(par.lata), Phi: H * (20 - TE_PROJ) / 1000, Vreq };
 }
 
@@ -96,17 +97,20 @@ export function najtaniej(D, par, phi, kryterium) {
   return { sel: best, W: bestW };
 }
 
-export function panelWarianty(el, D, { nr, phi, onZmiana }) {
-  const KLUCZ = 'pza-war-' + nr;
+export function panelWarianty(el, D, { nr, phi, onZmiana, demo = false }) {
+  const OTWARTE_DEMO = ['sciany_zew', 'ogrzewanie', 'wentylacja'];
+  const KLUCZ = 'pza-war-' + (demo ? 'demo-' : '') + nr;
   let st; try { st = JSON.parse(localStorage.getItem(KLUCZ) || 'null'); } catch { }
   let sel = { ...D.projekt, ...(st?.sel || {}) }, par = { gaz_dostepny: 1, ...D.parametry, ...(st?.par || {}) }, zapisane = st?.zapisane || [];
   const zapisz = () => { try { localStorage.setItem(KLUCZ, JSON.stringify({ sel, par, zapisane })); } catch { } };
   const cacheOpt = {};
   const K = D.kategorie;
   const GLOWNE = ['sciany_zew', 'ogrzewanie', 'wentylacja', 'okna', 'dach', 'pv'];
-  const wybor = k => `<label class="wk-kat"><span>${esc(K[k].nazwa)}</span>
-    <select data-k="${k}">${K[k].opcje.map(x => `<option value="${esc(x.id)}">${esc(x.nazwa)}</option>`).join('')}</select></label>`;
+  const zamk = k => demo && !OTWARTE_DEMO.includes(k);
+  const wybor = k => `<label class="wk-kat${zamk(k) ? ' zamk' : ''}"><span>${esc(K[k].nazwa)}${zamk(k) ? ' <i title="W analizie Twojego domu">🔒</i>' : ''}</span>
+    <select data-k="${k}"${zamk(k) ? ' disabled' : ''}>${K[k].opcje.map(x => `<option value="${esc(x.id)}">${esc(x.nazwa)}</option>`).join('')}</select></label>`;
   el.innerHTML = `<div class="wk">
+    ${demo ? `<div class="wk-demo"><b>Dom przykładowy.</b> Zmieniaj ściany, ogrzewanie i wentylację – liczby przeliczają się od razu. Wszystkie opcje i skład najtańszych wariantów pokazuję w analizie Twojego domu. <a href="#/dom">Twój dom →</a></div>` : ''}
     <div id="wkGlowne"></div>
     <div class="wk-sel">${GLOWNE.map(wybor).join('')}</div>
     <details class="wk-roz"><summary>Więcej opcji – elewacja, działowe, strop, podłoga</summary>
@@ -114,7 +118,7 @@ export function panelWarianty(el, D, { nr, phi, onZmiana }) {
     <details class="wk-roz"><summary>Gotowe zestawy</summary>
       <div class="wk-presety">${Object.keys(D.presety).map(n => `<button data-preset="${esc(n)}">${esc(n)}</button>`).join('')}</div></details>
     <div id="wkSzczegoly"></div>
-    <details class="wk-roz"><summary>Ceny energii i założenia</summary><div class="pola">
+    <details class="wk-roz"${demo ? ' hidden' : ''}><summary>Ceny energii i założenia</summary><div class="pola">
       ${[['cena_prad', 'Prąd, zł/kWh'], ['cena_gaz', 'Gaz, zł/kWh'], ['gaz_stale_rok', 'Gaz – opłaty stałe, zł/rok'], ['cena_pellet_t', 'Pellet, zł/t'],
          ['cena_sprzedaz_pv', 'Sprzedaż nadwyżki PV, zł/kWh'], ['autokonsumpcja_pv', 'Autokonsumpcja PV (0–1)'], ['lata', 'Horyzont, lata'], ['q_int', 'Zyski wewn., W/m²'], ['gaz_dostepny', 'Sieć gazowa dostępna (1/0)']]
         .map(([id, n]) => `<span>${n}</span><input data-p="${id}" type="number" step="any" value="${par[id]}">`).join('')}
@@ -137,7 +141,7 @@ export function panelWarianty(el, D, { nr, phi, onZmiana }) {
     const uw = [];
     for (const [k, n] of [['sciany', 'ściany'], ['strop', 'strop'], ['podloga', 'podłoga'], ['okna', 'okna']]) if (W.U[k] > UMAX[k] + 1e-9) uw.push(`${n} U ${lic(W.U[k], 2)}`);
     document.getElementById('wkGlowne').innerHTML = `<div class="wk-kafle">
-        <div><span>Budowa</span><b>${zl(W.INW)}</b>${roz(P.INW, W.INW)}</div>
+        <div><span>Budowa</span><b>${zl(W.INW)}</b>${roz(P.INW, W.INW)}<em>ok. ${lic(W.tyg)} tyg. budowy${Math.abs(W.tyg - P.tyg) >= 0.5 ? ` (${W.tyg > P.tyg ? '+' : '−'}${lic(Math.abs(W.tyg - P.tyg))} vs projekt)` : ''}</em></div>
         <div><span>Użytkowanie / rok</span><b>${zl(W.rocznie)}</b>${roz(P.rocznie, W.rocznie)}</div>
         <div><span>Razem po ${N} latach</span><b>${zl(W.kN)}</b>${roz(P.kN, W.kN)}</div>
         <div class="${epOk && !uw.length ? 'ok' : 'zle'}"><span>Energia pierwotna EP</span><b>${lic(W.EP)} <small>/ ${EP_MAX}</small></b>
@@ -149,7 +153,7 @@ export function panelWarianty(el, D, { nr, phi, onZmiana }) {
     const info = Object.entries(K).map(([k, c]) => { const x = W.o[k];
       const bity = [x.U != null ? `U ${lic(x.U, 3)}` : k === 'podloga' ? `U ${lic(W.U.podloga, 3)}` : '', x.Rw ? `Rw ${x.Rw}` : '',
         x.koszt != null ? `${lic(x.koszt)} zł/${c.j.split(' ')[0]}` : x.urzadzenie ? `${zl(x.urzadzenie + x.inne)} + emisja` : '',
-        x.trwalosc ? `trwałość ${x.trwalosc} lat` : '', x.konserwacja ? `${x.konserwacja.opis} co ${x.konserwacja.co_lat} lat` : '',
+        x.trwalosc ? `trwałość ${x.trwalosc} lat` : '', x.tyg ? `+${lic(x.tyg, 1)} tyg. budowy` : '', x.konserwacja ? `${x.konserwacja.opis} co ${x.konserwacja.co_lat} lat` : '',
         x.zr === 'założenie' ? '<b class="zal">założenie</b>' : ''].filter(Boolean);
       return `<tr><td><b>${esc(c.nazwa)}</b><br>${esc(x.nazwa)}</td><td>${bity.join('<br>')}${x.uwagi ? `<div class="uw">${esc(x.uwagi)}</div>` : ''}</td></tr>`; }).join('');
     const sek = (id, tytul, html) => `<details class="wk-roz" data-id="${id}"${otwarte.has(id) ? ' open' : ''}><summary>${tytul}</summary>${html}</details>`;
@@ -157,7 +161,7 @@ export function panelWarianty(el, D, { nr, phi, onZmiana }) {
       sek('por', 'Projekt a wariant – energia i koszty', `<table class="wk-tab"><thead><tr><th></th><th>Projekt</th><th>Wariant</th></tr></thead><tbody>
         ${[['Pow. ogrzewana', P.Af, W.Af, v => lic(v, 1) + ' m²'], ['Zapotrzebowanie na ciepło EU', P.EU, W.EU, v => lic(v) + ' kWh/m²'], ['Energia końcowa EK', P.EK, W.EK, v => lic(v) + ' kWh/m²'],
            ['Energia pierwotna EP', P.EP, W.EP, v => lic(v) + ' kWh/m²'], ['Obciążenie cieplne', P.Phi, W.Phi, v => lic(v, 1) + ' kW'],
-           ['Energia / rok', P.kEn, W.kEn, zl], ['Serwis i konserwacja / rok', P.rocznie - P.kEn, W.rocznie - W.kEn, zl], ['Po 10 latach', P.k10, W.k10, zl], ['Budowa', P.INW, W.INW, zl]]
+           ['Energia / rok', P.kEn, W.kEn, zl], ['Serwis i konserwacja / rok', P.rocznie - P.kEn, W.rocznie - W.kEn, zl], ['Po 10 latach', P.k10, W.k10, zl], ['Budowa', P.INW, W.INW, zl], ['Czas budowy', P.tyg, W.tyg, v => `ok. ${lic(v)} tyg.`]]
           .map(([n, a, b, f]) => `<tr><td>${n}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`).join('')}</tbody></table>`)
       + sek('zr', 'Każde źródło ciepła i każda wentylacja – EP i koszty', `<table class="wk-tab"><thead><tr><th>Źródło ciepła</th><th>EP</th><th>Rok</th><th>${N} lat</th></tr></thead><tbody>${tabOgrz}</tbody></table>
         <table class="wk-tab"><thead><tr><th>Wentylacja</th><th>EP</th><th>Rok</th><th>${N} lat</th></tr></thead><tbody>${tabWent}</tbody></table>`)
@@ -180,18 +184,20 @@ export function panelWarianty(el, D, { nr, phi, onZmiana }) {
     const takSame = k => kol.every(c => c.s[k] === kol[0].s[k]);
     document.getElementById('wkPorownanie').innerHTML = `<div class="wk-por">
       <div class="wk-por-g"><b>Porównanie wariantów</b><span>
-        <button data-zap>+ Zapisz bieżący</button>${opt.INW ? '<button data-opt="INW">Najtańszy w budowie</button>' : ''}${opt.kN ? `<button data-opt="kN">Najtańszy po ${N} latach</button>` : ''}</span></div>
-      <table class="wk-tab wk-por-t"><thead><tr><th></th>${kol.map((c, j) => `<th class="${c.typ}">${esc(c.n)}${c.typ === 'zap' ? ` <a href="#" data-wcz="${j}" title="Wczytaj">↺</a> <a href="#" data-usun="${c.i}" title="Usuń">×</a>` : c.typ !== 'biez' ? ` <a href="#" data-wcz="${j}" title="Wczytaj">↺</a>` : ''}</th>`).join('')}</tr></thead><tbody>
+        ${demo ? '<button disabled title="W analizie Twojego domu">🔒 Zapisz bieżący</button>' : `<button data-zap>+ Zapisz bieżący</button>${opt.INW ? '<button data-opt="INW">Najtańszy w budowie</button>' : ''}${opt.kN ? `<button data-opt="kN">Najtańszy po ${N} latach</button>` : ''}`}</span></div>
+      <table class="wk-tab wk-por-t"><thead><tr><th></th>${kol.map((c, j) => `<th class="${c.typ}">${esc(c.n)}${c.typ === 'zap' ? ` <a href="#" data-wcz="${j}" title="Wczytaj">↺</a> <a href="#" data-usun="${c.i}" title="Usuń">×</a>` : c.typ !== 'biez' && !(demo && c.typ === 'opt') ? ` <a href="#" data-wcz="${j}" title="Wczytaj">↺</a>` : ''}</th>`).join('')}</tr></thead><tbody>
         ${wierszP('Budowa', w => w.INW, zl, true)}
+        ${wierszP('Czas budowy', w => w.tyg, v => `ok. ${lic(v)} tyg.`, true)}
         ${wierszP('Użytkowanie / rok', w => w.rocznie, zl, true)}
         ${wierszP(`Razem po ${N} latach`, w => w.kN, zl, true)}
         ${wierszP('EP', w => w.EP, (v, w) => `<span class="${spelniaWT(w) ? 'ok' : 'zle'}">${lic(v)}</span>`, false)}
         <tr class="sep"><td colspan="${kol.length + 1}">Różnice w wyborach</td></tr>
-        ${Object.keys(K).filter(k => !takSame(k)).map(k => `<tr class="wyb"><td>${esc(K[k].nazwa)}</td>${kol.map(c => `<td>${esc(krotko(k, c.s[k]))}</td>`).join('')}</tr>`).join('') || `<tr class="wyb"><td colspan="${kol.length + 1}">wszystkie warianty mają te same wybory</td></tr>`}
+        ${Object.keys(K).filter(k => !takSame(k)).map(k => `<tr class="wyb"><td>${esc(K[k].nazwa)}</td>${kol.map(c => demo && c.typ === 'opt' ? '<td class="zakryte">■■■■■ ■■■</td>' : `<td>${esc(krotko(k, c.s[k]))}</td>`).join('')}</tr>`).join('') || `<tr class="wyb"><td colspan="${kol.length + 1}">wszystkie warianty mają te same wybory</td></tr>`}
       </tbody></table>
+      ${demo ? '<p class="wk-demo-p">🔒 Skład najtańszych wariantów, wszystkie opcje i zapisywanie porównań – w analizie Twojego domu. <a href="#/dom">Zobacz, co dostajesz →</a></p>' : ''}
       ${!opt.INW ? '<p class="wk-zwrot">Żadna kombinacja nie spełnia WT 2021 przy obecnych założeniach.</p>' : ''}</div>`;
     const P_ = document.getElementById('wkPorownanie');
-    P_.querySelector('[data-zap]').onclick = () => { zapisane.push({ nazwa: 'Wariant ' + String.fromCharCode(65 + zapisane.length % 26), sel: { ...sel } }); zapisz(); rysuj(); };
+    P_.querySelector('[data-zap]')?.addEventListener('click', () => { zapisane.push({ nazwa: 'Wariant ' + String.fromCharCode(65 + zapisane.length % 26), sel: { ...sel } }); zapisz(); rysuj(); });
     P_.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { sel = { ...opt[b.dataset.opt].sel }; zapisz(); rysuj(); });
     P_.querySelectorAll('[data-wcz]').forEach(a => a.onclick = e => { e.preventDefault(); sel = { ...kol[+a.dataset.wcz].s }; zapisz(); rysuj(); });
     P_.querySelectorAll('[data-usun]').forEach(a => a.onclick = e => { e.preventDefault(); zapisane.splice(+a.dataset.usun, 1); zapisz(); rysuj(); });

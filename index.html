@@ -16,14 +16,66 @@
 </head>
 <body>
 <header>
-  <a href="#" class="brand">Projekt <b>z Architektem</b></a>
+  <a href="#/" class="brand">Projekt <b>z Architektem</b></a>
+  <nav id="zakladki" class="zakladki"><a href="#/" data-z="start">Start</a><a href="#/dom" data-z="dom">Twój dom</a><a href="#/projekty" data-z="projekty">Projekty</a></nav>
   <nav id="okruchy" class="okruchy"></nav>
   <div id="projekt" class="projekt"></div>
 </header>
+
+<section id="start" class="lista start" hidden>
+  <div class="st-hero">
+    <div>
+      <h1>Twój dom policzony, zanim powstanie projekt</h1>
+      <p class="lead">Na modelu Twojego domu porównuję technologie ścian, materiały, ogrzewanie i wentylację. Widzisz koszt i czas budowy, rachunki na lata i charakterystykę energetyczną – i wybierasz na liczbach, a nie na oko.</p>
+      <div class="podlinki"><a href="#/dom">Twój dom</a><a data-demo href="#/">Sprawdź na domu przykładowym</a></div>
+    </div>
+    <div id="stLiczby" class="st-liczby"></div>
+  </div>
+  <h2>Co porównuję</h2>
+  <div class="karty st-karty">
+    <div class="karta blok"><div class="nz">Konstrukcja i ściany</div><div class="op">Prefabrykacja drewniana, ceramika, beton komórkowy. Koszt, czas budowy, grubość ścian i powierzchnia użytkowa, akustyka.</div></div>
+    <div class="karta blok"><div class="nz">Ogrzewanie</div><div class="op">Pompa ciepła powietrzna i gruntowa, gaz, pellet, prąd. Koszt instalacji, rachunki, serwis i komin, jeśli jest potrzebny.</div></div>
+    <div class="karta blok"><div class="nz">Wentylacja</div><div class="op">Grawitacyjna z kominem, mechaniczna wywiewna, rekuperacja. Wpływ na rachunki, komfort i wymagania energetyczne.</div></div>
+    <div class="karta blok"><div class="nz">Wykończenie i dodatki</div><div class="op">Elewacja, dach, okna, izolacja stropu i podłogi, fotowoltaika. Trwałość, malowanie i wymiany w ciągu 30 lat.</div></div>
+  </div>
+  <h2>Jak to działa</h2>
+  <ol class="st-kroki">
+    <li><b>Model domu.</b> Z projektu w Revit (IFC) biorę powierzchnie ścian, okien, dachu i pomieszczeń – liczby z rysunku, nie z szacunku.</li>
+    <li><b>Ceny i parametry.</b> Cennik robót, baza przegród (izolacyjność, akustyka, odporność ogniowa), aktualne ceny energii i metodologia charakterystyki energetycznej.</li>
+    <li><b>Porównanie.</b> Tysiące kombinacji: najtańsza w budowie i najtańsza po 30 latach, obie spełniające warunki techniczne WT 2021. Zapisujesz swoje warianty i porównujesz je obok siebie.</li>
+  </ol>
+  <div class="st-cta">
+    <div><h2>Chcesz to samo dla swojego domu?</h2>
+      <p>Przygotuję analizę wariantów na modelu Twojego domu – zanim zapadną decyzje, które trudno potem zmienić. Dostaniesz własną stronę projektu z kalkulatorem.</p></div>
+    <div class="st-kontakt"><a href="tel:+48513310557">513 310 557</a><a href="mailto:tgarchitekt@gmail.com?subject=Analiza%20wariant%C3%B3w%20domu">tgarchitekt@gmail.com</a>
+      <span>Masz już działkę? Zacznij od <a href="https://dzialka.zarchitektem.pl/">analizy działki</a>.</span></div>
+  </div>
+  <p class="st-przyp">Wyniki są orientacyjne: służą do porównania wariantów i nie zastępują kosztorysu ani świadectwa charakterystyki energetycznej. TGARCHITEKT Tomasz Grzyb, architekt.</p>
+</section>
+
+<section id="dom" class="lista" hidden><div id="domTresc"></div></section>
+<template id="domZamkniety">
+  <h1>Twój dom</h1>
+  <p class="lead">Tu zobaczysz swój projekt: model 3D, porównanie technologii, ogrzewania i wentylacji, koszty budowy i użytkowania oraz charakterystykę energetyczną. Dostęp dostają klienci pracowni – każdy widzi tylko swój dom.</p>
+  <div class="dom-zamk">
+    <div class="dom-podglad" aria-hidden="true">
+      <div><span>Budowa</span><b>2■■ ■■■ zł</b></div><div><span>Użytkowanie / rok</span><b>■ ■■■ zł</b></div>
+      <div><span>Razem po 30 latach</span><b>■■■ ■■■ zł</b></div><div><span>Energia pierwotna EP</span><b>■■ / 70</b></div>
+      <p>Najtańszy wariant po 30 latach: ■■■■■■■ · ■■■■■■■■ · ■■■■■■</p>
+    </div>
+    <div class="dom-klodka"><b>Dostępne w Twoim projekcie</b>
+      <ul><li>wszystkie opcje ścian, wykończenia, ogrzewania i wentylacji</li><li>skład najtańszych wariantów</li><li>Twoje zapisane porównania</li><li>w kolejnych etapach: konstrukcja i instalacje</li></ul>
+      <a class="pdf" href="mailto:tgarchitekt@gmail.com?subject=Analiza%20wariant%C3%B3w%20domu">Zamów analizę swojego domu</a></div>
+  </div>
+  <form class="logowanie"><label>Masz link od architekta? Wklej go tutaj (albo numer projektu i kod)<input type="text" placeholder="https://…?p=…&k=…"></label><button>Otwórz mój projekt</button><span class="blad"></span></form>
+  <p class="st">Chcesz najpierw zobaczyć, jak to działa? <a data-demo href="#/">Dom przykładowy</a>.</p>
+</template>
+
 <section id="lista" class="lista" hidden>
   <h1>Projekty</h1>
-  <p class="lead">Projekty z modeli Revit (IFC) – dane, opisy i koncepcje branżowe: architektura, konstrukcja, instalacje sanitarne i elektryczne. Kliknij numer projektu, żeby zobaczyć rozwiązanie w 3D.</p>
+  <p class="lead">Projekty pracowni z modeli Revit (IFC) – warianty i koszty, opisy oraz branże: architektura, konstrukcja, instalacje sanitarne i elektryczne.</p>
   <div id="karty" class="karty"></div>
+  <div id="admin" class="admin"></div>
 </section>
 <section id="projektWidok" class="lista" hidden>
   <h1 id="pTytul"></h1>

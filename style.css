@@ -167,3 +167,64 @@ body.tryb-war #wkDetails>summary{display:none}
 .wk-przyp{font-size:11px;color:var(--muted);margin:0}
 @media (max-width:800px){body.tryb-war aside{width:100%}}
 @media (max-width:420px){.wk-sel{grid-template-columns:1fr}.wk-kafle b{font-size:20px}}
+
+/* zakładki jak w Działce z Architektem */
+.zakladki{display:flex;gap:2px;flex:none}
+.zakladki a{font:500 14px Inter,sans-serif;color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:16px;white-space:nowrap}
+.zakladki a:hover{color:var(--ink)}
+.zakladki a.on{background:#111;color:#fff}
+header .okruchy{flex:1;min-width:0}
+header .projekt{flex:0 1 auto;max-width:30%}
+
+/* start */
+.start{max-width:none}
+.start h2{font:600 22px/1.2 "Inter Tight",Inter,sans-serif;text-transform:uppercase;letter-spacing:-.01em;margin:40px 0 14px}
+.st-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;max-width:1240px}
+.st-hero h1{font:400 clamp(32px,4.6vw,58px)/1.02 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;text-transform:uppercase;margin:0 0 14px}
+.st-hero .lead{font-size:17px;line-height:1.5;max-width:56ch}
+.st-liczby{display:grid;gap:10px}
+.st-liczby>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:grid;gap:4px}
+.st-liczby b{font:700 clamp(26px,3vw,38px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.st-liczby span{font-size:13.5px;color:var(--muted);line-height:1.4}
+.st-liczby>div:first-child{background:#111;color:#fff;border-color:#111}
+.st-liczby>div:first-child span{color:#cfcfcf}
+.st-karty .karta .nz{font-size:16px}
+.st-kroki{max-width:1240px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0;margin:0;list-style:none;counter-reset:k}
+.st-kroki li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;line-height:1.5;counter-increment:k}
+.st-kroki li::before{content:counter(k);display:block;font:700 34px/1 "Inter Tight",Inter,sans-serif;margin-bottom:8px}
+.st-cta{max-width:1240px;margin-top:40px;background:#111;color:#fff;border-radius:18px;padding:24px 28px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.st-cta h2{margin:0 0 8px;color:#fff}
+.st-cta p{margin:0;color:#d4d4d4;line-height:1.5}
+.st-kontakt{display:grid;gap:8px}
+.st-kontakt a{color:#fff;font:600 20px "Inter Tight",Inter,sans-serif;text-decoration:none}
+.st-kontakt span{color:#bdbdbd;font-size:13.5px}.st-kontakt span a{font:inherit;color:#fff;text-decoration:underline}
+.st-przyp{font-size:12px;color:var(--muted);margin:18px 0 0;max-width:1240px}
+@media (max-width:900px){.st-hero,.st-cta{grid-template-columns:minmax(0,1fr)}.st-kroki{grid-template-columns:minmax(0,1fr)}
+  .zakladki a{padding:6px 8px;font-size:13px} header .okruchy,header .projekt{display:none}}
+
+/* Twój dom – zamknięty */
+.dom-zamk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;max-width:1000px;margin-bottom:22px}
+.dom-podglad{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px;filter:blur(3px);opacity:.75;user-select:none}
+.dom-podglad>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:2px}
+.dom-podglad span{font-size:12px;color:var(--muted)}.dom-podglad b{font:700 22px "Inter Tight",Inter,sans-serif}
+.dom-podglad p{grid-column:1/-1;margin:0;font-size:13px}
+.dom-klodka{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.dom-klodka ul{padding-left:18px;line-height:1.6;margin:8px 0 12px}
+.logowanie{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;max-width:760px;margin:10px 0}
+.logowanie label{display:grid;gap:6px;font-size:13.5px;flex:1 1 320px}
+.logowanie input{font:inherit;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff}
+.logowanie button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 16px;border:0;border-radius:10px;background:#111;color:#fff;cursor:pointer}
+.logowanie .blad{color:var(--zle);font-size:13px;flex-basis:100%}
+.admin{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+.link-wynik input{width:100%;font:12px Inter,sans-serif;border:1px solid var(--line);border-radius:6px;padding:4px 6px;margin-top:6px}
+.karta a.nr{text-decoration:none;color:var(--ink);display:block}
+@media (max-width:700px){.dom-zamk{grid-template-columns:minmax(0,1fr)}}
+
+/* kalkulator w trybie demo */
+.wk-demo{background:#111;color:#fff;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.45}
+.wk-demo a{color:#fff;font-weight:600;white-space:nowrap}
+.wk-kat.zamk select{background:#f2f2f2;color:var(--muted);cursor:not-allowed}
+.wk-kat.zamk i{font-style:normal;font-size:11px}
+.wk-por-t td.zakryte{filter:blur(3px);user-select:none;color:var(--muted)}
+.wk-por-g button[disabled]{opacity:.6;cursor:not-allowed;background:var(--panel);color:var(--muted);border-color:var(--line)}
+.wk-demo-p{margin:8px 0 0;font-size:12.5px}
