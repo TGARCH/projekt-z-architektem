@@ -53,17 +53,31 @@ function resize() {
 }
 addEventListener('resize', resize);
 
-// ---------- wczytanie ----------
+// ---------- lista projektów i routing #numer ----------
 const lista = await (await fetch('data/projekty.json')).json();
-const sel = document.getElementById('wybor');
-lista.forEach((p, i) => sel.add(new Option(p.nazwa, i)));
-sel.onchange = () => wczytaj(lista[sel.value]);
-await wczytaj(lista[0]);
-resize(); petla();
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+document.getElementById('karty').innerHTML = lista.map(p => `<a class="karta" href="#${esc(p.numer)}">
+  <div class="nr">${esc(p.numer)}</div><div class="nz">${esc(p.nazwa)}</div>
+  <div class="op">${esc(p.temat)}</div><div class="st">${esc(p.miejsce)} · ${esc(p.data)} · ${esc(p.status)}</div></a>`).join('');
+let petlaStart = false;
+async function trasa() {
+  const nr = location.hash.slice(1), p = lista.find(x => x.numer === nr);
+  document.getElementById('lista').hidden = !!p;
+  document.getElementById('widok').hidden = !p;
+  document.getElementById('wstecz').hidden = !p;
+  if (!p) { document.getElementById('projekt').textContent = ''; return; }
+  await wczytaj(p); resize();
+  if (!petlaStart) { petlaStart = true; petla(); }
+}
+addEventListener('hashchange', trasa);
+await trasa();
 
 async function wczytaj(p) {
+  if (model && wczytaj.nr === p.numer) return; wczytaj.nr = p.numer;
   [model, prop] = await Promise.all([fetch('data/' + p.model).then(r => r.json()), fetch('data/' + p.propozycja).then(r => r.json())]);
-  document.getElementById('projekt').textContent = `${prop.projekt} · ${prop.status}`;
+  document.getElementById('projekt').textContent = `${p.numer} ${p.nazwa} · ${prop.status}`;
+  document.getElementById('rozw').innerHTML = `<ul class="rozw" style="padding-left:18px;margin:4px 0">${(prop.rozwiazanie || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul>`
+    + (p.pdf ? `<a class="pdf" href="${esc(p.pdf)}" target="_blank" rel="noopener">Podsumowanie PDF</a>` : '');
   for (const g of Object.values(grupy)) scene.remove(g);
   siatki = [];
   for (const k of Object.keys(KAT)) { grupy[k] = new THREE.Group(); grupy[k].visible = KAT[k].wid; scene.add(grupy[k]); }
@@ -174,7 +188,7 @@ function rysujPropozycje() {
     <label>Ciężar dachu [kN/m² połaci]</label><input id="g" type="number" step="0.05" value="${o.ciezar_dachu}">
     <label>Szer. zbierania [m]</label><input id="b" type="number" step="0.05" value="${o.szer_zbierania}">
     <label>Beton / stal</label><select id="mat"><option value="25">C25/30, B500</option><option value="30">C30/37, B500</option></select>
-    <label>Pokaż alternatywę stalową</label><select id="alt"><option value="0">Nie</option><option value="1">Tak</option></select>
+    <label>Pokaż belkę stalową (rozwiązanie)</label><select id="alt"><option value="1">Tak</option><option value="0">Nie</option></select>
   </div>
   <div class="wyniki" id="wyniki"></div>`;
   box.querySelectorAll('input,select').forEach(i => i.oninput = licz);
@@ -232,7 +246,7 @@ function rysujAlternatywe(pokaz, qd, qk, L) {
   const x0 = p[0].x - 0.12, x1 = p.at(-1).x + 0.1, dl = x1 - x0, tf = w.h * .06, y = k.os_y + 0.45;
   for (const [sy, sz, z] of [[w.bf, tf, z0 + tf / 2], [w.bf, tf, z0 + w.h - tf / 2], [w.h * .04, w.h, z0 + w.h / 2]]) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(dl, sy, sz), mat); m.position.set((x0 + x1) / 2, y, z); g.add(m); }
-  etyk(`Alternatywa stalowa: ${w.n}`, (p[1].x + p[2].x) / 2, y, z0 + w.h + 0.3, 'wym');
+  etyk(`Rozwiązanie: ${w.n}, P3 przesuwna`, (p[1].x + p[2].x) / 2, y, z0 + w.h + 0.3, 'wym');
 }
 
 function petla() { requestAnimationFrame(petla); controls.update(); renderer.render(scene, camera); labels.render(scene, camera); }

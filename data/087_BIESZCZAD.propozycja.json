@@ -2,7 +2,7 @@
   "projekt": "087 BIESZCZAD – nadbudowa nad garażem, Bielsko-Biała",
   "model": "087_BIESZCZAD.json",
   "data": "2026-12-10",
-  "status": "Wstępna koncepcja konstrukcji – do weryfikacji przez konstruktora",
+  "status": "Koncepcja – wariant 1: P3 przesuwna, do weryfikacji przez konstruktora",
   "opis": "Dach kopertowy 30° nad nadbudową garażu. Krokwie 8×18 co ok. 80 cm opierają się na murłatach na wieńcu i na belce kalenicowej. Belka kalenicowa żelbetowa 25×30 (w modelu jako ściana „podparcie kalenicy”) biegnie prostopadle do ściany domu: słupek 25×60 na stropie domu nad istniejącym słupem 25×25 → słupek 30×30 na ścianie domu → poziomo do końca kalenicy → załamanie w dół po połaci → wieniec ściany zewnętrznej garażu.",
   "kalenica": {
     "os_y": 11.11,
@@ -63,5 +63,13 @@
       "tytul": "Ściany oznaczone jako nienośne",
       "tekst": "W eksporcie Revit wszystkie ściany mają funkcję „Nienośny”. Dla mnie bez znaczenia, ale konstruktor dostający IFC może to zauważyć."
     }
+  ],
+  "rozwiazanie": [
+    "Belka kalenicowa stalowa IPE 220 (S235), ocynk ogniowy + malowanie – zamiast żelbetowej 25×30 z modelu.",
+    "P2 (ściana domu) – oparcie stałe, przegubowe. P3 (wieniec nadbudowy) – podpora przesuwna: tylko pion, brak rozporu na ścianę nad garażem.",
+    "Odcinek P1–P2 jako osobny lekki element – P1 ani dociskane główną belką, ani wyrywane (ok. 8 kN).",
+    "Załamanie przy końcu kalenicy – naroże spawane w wytwórni; styki montażowe skręcane.",
+    "P3: blacha podstawy ~250×200×15 na 2 kotwach M16, przekładka ślizgowa, otwory fasolkowe ±15 mm; wieniec ≥ 25×25, 4Ø12.",
+    "Warunek: krokwie wiszą na belce kalenicowej, na murłatach tylko się opierają."
   ]
 }

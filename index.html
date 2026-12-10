@@ -14,16 +14,25 @@
 </head>
 <body>
 <header>
-  <div class="brand"><b>Konstrukcja</b> z Architektem</div>
+  <a href="#" class="brand"><b>Konstrukcja</b> z Architektem</a>
+  <a href="#" class="wstecz" id="wstecz" hidden>← Projekty</a>
   <div id="projekt" class="projekt"></div>
-  <select id="wybor" title="Projekt"></select>
 </header>
-<main>
+<section id="lista" class="lista" hidden>
+  <h1>Projekty</h1>
+  <p class="lead">Wstępne koncepcje konstrukcji z modeli Revit (IFC). Kliknij numer projektu, żeby zobaczyć rozwiązanie w 3D.</p>
+  <div id="karty" class="karty"></div>
+</section>
+<main id="widok" hidden>
   <section id="scena">
     <div id="tip" class="tip" hidden></div>
     <div class="pomoc">Lewy przycisk – obrót · prawy – przesuń · kółko – zoom · klik – opis elementu</div>
   </section>
   <aside>
+    <details open>
+      <summary>Rozwiązanie</summary>
+      <div id="rozw" class="element"></div>
+    </details>
     <details open>
       <summary>Warstwy</summary>
       <div id="warstwy" class="warstwy"></div>

@@ -1,3 +1,13 @@
 [
-  { "nazwa": "087 BIESZCZAD – nadbudowa garażu", "model": "087_BIESZCZAD.json", "propozycja": "087_BIESZCZAD.propozycja.json" }
+  {
+    "numer": "087",
+    "nazwa": "BIESZCZAD",
+    "temat": "Nadbudowa garażu – dach kopertowy, belka kalenicowa",
+    "miejsce": "Bielsko-Biała",
+    "data": "10.12.2026",
+    "status": "Koncepcja – wariant 1: P3 przesuwna",
+    "model": "087_BIESZCZAD.json",
+    "propozycja": "087_BIESZCZAD.propozycja.json",
+    "pdf": "pdf/087_BIESZCZAD_belka_kalenicowa_koncepcja.pdf"
+  }
 ]
