@@ -2,7 +2,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
-.wrap{max-width:1360px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,16px)}
 header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
 .brand{font:400 22px "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}.brand b{font-weight:700}
 .topr{display:flex;gap:10px;align-items:center;margin-left:auto;font-size:14px;color:var(--mut)}
@@ -178,7 +178,7 @@ input[type=checkbox]{accent-color:#111}
 
 /* start */
 .lpHero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:center;margin:6px 0 10px}
-.lpHero h2{font-size:clamp(24px,3.2vw,34px);line-height:1.12;margin:0 0 10px;text-transform:none;letter-spacing:-.02em}
+.lpHero h2{font:400 clamp(26px,4vw,40px)/1.1 "Inter Tight",Inter,sans-serif;margin:0 0 10px;letter-spacing:-.02em;text-transform:uppercase}
 .lpHero .lead{font-size:16px;line-height:1.55}
 .lpLiczby{display:grid;gap:10px}
 .lpLiczby>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:grid;gap:2px}
