@@ -130,6 +130,7 @@ async function rysujStart() {
       <div><b>${Math.round(P.tyg)} / ${Math.round(M.tyg)} tygodni</b><span>czas budowy do stanu deweloperskiego: prefabrykacja drewniana / technologia murowana</span></div>
       <small>Dom przykładowy: parterowy, ${Math.round(P.Af)} m² powierzchni ogrzewanej. Wartości z kalkulatora.</small>`;
     el.dataset.gotowe = demo.numer;
+    animacja(D, par, B.sel);
   } catch { el.innerHTML = ''; }
   const adm = document.getElementById('stAdm');
   if (!adminWidoczny()) { adm.innerHTML = ''; return; }
@@ -210,6 +211,45 @@ function rysujKosztorys(proj) {
         a.download = `przedmiar_${p.numer}_${nazwaW.replace(/[^\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ-]+/g, '_')}.csv`; a.click(); };
     } catch (e) { out.innerHTML = `<p class="note">Nie udało się policzyć: ${esc(e.message)}</p>`; }
   };
+}
+// „film” na Starcie: kalkulator domu przykładowego przełącza kolejne decyzje, kwoty i EP przeliczają się na żywo
+let animTimer = null;
+function animacja(D, par, najlepszy) {
+  const ek = document.getElementById('stEkran'), cap = document.getElementById('stFilmT');
+  if (!ek) return;
+  const K = D.kategorie, P = D.projekt;
+  const kroki = [
+    [P, 'Pierwsza wersja: prefabrykacja drewniana, pompa ciepła, rekuperacja'],
+    [{ ...P, pv: 'PV3' }, 'Dodana fotowoltaika 3 kWp – rachunki i EP w dół, dopłata zwraca się w kilka lat'],
+    [{ ...P, sciany_zew: 'SZ_MAX188_EPS_T', pv: 'PV3' }, 'Ściany murowane zamiast prefabrykacji – podobny koszt, budowa o kilka tygodni dłuższa'],
+    [{ ...P, sciany_zew: 'SZ_MAX188_EPS_T', ogrzewanie: 'GAZ', wentylacja: 'GRAW' }, 'Kocioł gazowy i wentylacja grawitacyjna z kominem – taniej w budowie, EP ponad limit'],
+    [najlepszy, 'Najtańszy wariant po 30 latach spełniający WT 2021'],
+  ];
+  const WIERSZE = [['sciany_zew', 'Ściany'], ['ogrzewanie', 'Ogrzewanie'], ['wentylacja', 'Wentylacja'], ['pv', 'Fotowoltaika']];
+  const nazwa = (k, id) => (K[k].opcje.find(x => x.id === id)?.nazwa || '').replace(/ \(projekt.*\)/, '');
+  ek.innerHTML = `<div class="film-wyb">${WIERSZE.map(([k, n]) => `<div data-k="${k}"><span>${n}</span><b></b></div>`).join('')}</div>
+    <div class="film-kafle"><div><span>Budowa</span><b data-v="INW"></b></div><div><span>Użytkowanie / rok</span><b data-v="rocznie"></b></div>
+    <div><span>Razem po ${par.lata} latach</span><b data-v="kN"></b></div><div data-ep><span>Energia pierwotna EP</span><b data-v="EP"></b></div></div>
+    <div class="film-krok"></div>`;
+  const fmt = { INW: v => Math.round(v).toLocaleString('pl-PL') + ' zł', rocznie: v => Math.round(v).toLocaleString('pl-PL') + ' zł', kN: v => Math.round(v).toLocaleString('pl-PL') + ' zł', EP: v => Math.round(v) + ' / 70' };
+  let stare = null, i = 0;
+  const pokazKrok = () => {
+    if (!document.body.contains(ek)) { clearInterval(animTimer); return; }
+    const [sel, opis] = kroki[i], W = oblicz(D, sel, par, 0);
+    for (const [k] of WIERSZE) { const r = ek.querySelector(`[data-k="${k}"]`), b = r.querySelector('b'), t = nazwa(k, sel[k]);
+      if (b.textContent !== t) { b.textContent = t; if (stare) { r.classList.remove('zm'); void r.offsetWidth; r.classList.add('zm'); } } }
+    for (const k of Object.keys(fmt)) {
+      const b = ek.querySelector(`[data-v="${k}"]`), od = stare ? stare[k] : W[k], do_ = W[k], t0 = performance.now();
+      const krok = t => { const f = Math.min(1, (t - t0) / 900), v = od + (do_ - od) * (1 - (1 - f) ** 3); b.textContent = fmt[k](v); if (f < 1) requestAnimationFrame(krok); };
+      requestAnimationFrame(krok);
+    }
+    ek.querySelector('[data-ep]').className = W.EP <= 70 ? 'ok' : 'zle';
+    ek.querySelector('.film-krok').innerHTML = kroki.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('');
+    cap.textContent = opis; stare = W; i = (i + 1) % kroki.length;
+  };
+  clearInterval(animTimer); pokazKrok();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) animTimer = setInterval(pokazKrok, 3800);
+  else ek.onclick = pokazKrok;
 }
 function zamknieta(html) { pokaz('zamkn'); document.getElementById('zamkn').innerHTML = html; }
 

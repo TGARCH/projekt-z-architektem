@@ -232,3 +232,20 @@ input[type=checkbox]{accent-color:#111}
 .ks-tab tr.ks-raz td{font-weight:700;border-top:2px solid var(--ink)}.ks-tab tr.ks-raz td:last-child{text-align:right}
 @media (max-width:800px){.ks-sum{grid-template-columns:1fr 1fr}}
 @media print{.parts,header.top,.lead,footer,#ksLicz,.card,.row,h1{display:none!important}.ks-tab-w{overflow:visible;border:0}}
+/* „film” na Starcie */
+.film{margin:0 0 14px;max-width:980px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.film-ekran{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;padding:18px;position:relative}
+.film figcaption{padding:10px 18px;background:#111;color:#fff;font-size:14px;min-height:42px}
+.film-wyb{display:grid;gap:8px;align-content:start}
+.film-wyb>div{display:grid;gap:2px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--soft)}
+.film-wyb span{font-size:12px;color:var(--mut)}.film-wyb b{font-size:14.5px;font-weight:600}
+.film-wyb>div.zm{animation:zmiana 1.6s ease}
+@keyframes zmiana{0%{background:#111;color:#fff;border-color:#111}100%{background:var(--soft)}}
+.film-wyb>div.zm span{animation:zmianaS 1.6s ease}@keyframes zmianaS{0%{color:#cfcfcf}100%{color:var(--mut)}}
+.film-kafle{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.film-kafle>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+.film-kafle span{font-size:12px;color:var(--mut)}.film-kafle b{font:700 clamp(18px,2.2vw,24px)/1.1 "Inter Tight",Inter,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.film-kafle .ok{border-color:#86d3a5;background:#effaf3}.film-kafle .zle{border-color:#f1a59f;background:#fdf1f0}
+.film-krok{grid-column:1/-1;display:flex;gap:6px;justify-content:center}.film-krok i{width:8px;height:8px;border-radius:50%;background:var(--line)}.film-krok i.on{background:var(--ink)}
+@media (max-width:700px){.film-ekran{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.film-wyb>div.zm,.film-wyb>div.zm span{animation:none}}
