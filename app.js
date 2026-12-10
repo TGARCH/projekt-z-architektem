@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { panel as panelPowiazania, zapisane as powZapisane, obrysModelu } from './powiazanie.js';
 
 // ---------- ustawienia ----------
 const KAT = {
@@ -94,6 +95,9 @@ async function trasa() {
       return `<div class="karta blok${gotowe ? '' : ' off'}"><div class="nz">${BR[k]}</div>
         <div class="op">${BR_OPIS[k]}</div><div class="st">${esc(b.status || 'W przygotowaniu')}</div>
         <div class="podlinki"><a href="#${esc(p.numer)}/${k}">${gotowe ? 'Model 3D i rozwiązanie' : 'Model – w przygotowaniu'}</a><a href="#${esc(p.numer)}/${k}/opis">Opis</a></div></div>`; }).join('');
+    const pp = document.getElementById('powiazanie'), arch = p.branze?.architektura?.model;
+    pp.innerHTML = '';
+    if (arch) panelPowiazania(pp, p, () => fetch(arch).then(r => r.json()));
     return;
   }
   okruchy(p, br, pod);
@@ -166,7 +170,7 @@ async function wczytaj(p) {
     m.add(kr); grupy[k].add(m); siatki.push(m);
   }
   rysujWarstwy();
-  if (prop) { rysujUwagi(); rysujPropozycje(); } else grupy.prop.clear();
+  if (prop) { rysujUwagi(); rysujPropozycje(); } else { grupy.prop.clear(); etykietyStron(p.numer); }
 
   const bb = new THREE.Box3(); siatki.filter(m => m.userData.kat !== 'teren').forEach(m => bb.expandByObject(m));
   const c = bb.getCenter(new THREE.Vector3()), r = bb.getSize(new THREE.Vector3()).length();
@@ -175,6 +179,16 @@ async function wczytaj(p) {
     controls.target.copy(cel); camera.position.set(cel.x + 13, cel.y - 15, cel.z + 10);
   } else { controls.target.copy(c); camera.position.set(c.x + r * .8, c.y - r * .9, c.z + r * .6); }
   controls.update();
+}
+
+function etykietyStron(nr) {
+  const w = powZapisane(nr); if (!w || !w.elewacje) return;
+  const o = obrysModelu(model), z = Math.max(...model.elementy.filter(e => e.kat === 'sciana' || e.kat === 'panel').map(e => e.bbox[1][2])) + 0.6;
+  const pkt = { '+x': [o.mx[0] + 1.2, o.c[1]], '-x': [o.mn[0] - 1.2, o.c[1]], '+y': [o.c[0], o.mx[1] + 1.2], '-y': [o.c[0], o.mn[1] - 1.2] };
+  for (const [s, [x, y]] of Object.entries(pkt)) { const d = document.createElement('div'); d.className = 'etykieta'; d.textContent = 'Elewacja ' + w.elewacje[s].nazwa; const ob = new CSS2DObject(d); ob.position.set(x, y, z * 0.5); grupy.prop.add(ob); }
+  const a = (w.phi || 0) * Math.PI / 180, nx = -Math.sin(a), ny = Math.cos(a); // północ w układzie modelu: obrót wektora (0,1) o −φ
+  const d = document.createElement('div'); d.className = 'etykieta wym'; d.textContent = '▲ N'; const ob = new CSS2DObject(d);
+  ob.position.set(o.c[0] + (Math.sin(-a) * 0 + nx) * (Math.max(o.Lx, o.Ly) / 2 + 3), o.c[1] + ny * (Math.max(o.Lx, o.Ly) / 2 + 3), 0); grupy.prop.add(ob);
 }
 
 function zestawienie(m, p) {
