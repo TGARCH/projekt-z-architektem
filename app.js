@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { panel as panelPowiazania, zapisane as powZapisane, obrysModelu } from './powiazanie.js';
+import { panelWarianty } from './warianty.js';
 
 // ---------- ustawienia ----------
 const KAT = {
@@ -78,7 +79,7 @@ function pokaz(id) { sekcje.forEach(s => document.getElementById(s).hidden = s !
 function okruchy(p, br, pod) {
   const o = ['<a href="#">Projekty</a>'];
   if (p) o.push(br ? `<a href="#${esc(p.numer)}">${esc(p.numer)} ${esc(p.nazwa)}</a>` : `${esc(p.numer)} ${esc(p.nazwa)}`);
-  if (br) o.push(pod ? `<a href="#${esc(p.numer)}/${br}">${esc(BR[br])}</a>` : esc(BR[br]));
+  if (br) o.push(pod ? `<a href="#${esc(p.numer)}/${br}">${esc(BR[br] || br)}</a>` : esc(BR[br] || (br === 'warianty' ? 'Warianty i koszty' : br)));
   if (pod) o.push('Opis');
   document.getElementById('okruchy').innerHTML = o.join('<span>›</span>');
 }
@@ -86,7 +87,17 @@ async function trasa() {
   const [nr, br, pod] = location.hash.slice(1).split('/');
   const p = lista.find(x => x.numer === nr);
   document.getElementById('projekt').textContent = '';
+  document.body.classList.toggle('tryb-war', br === 'warianty');
   if (!p) { okruchy(); pokaz('lista'); return; }
+  if (br === 'warianty' && p.warianty && p.branze?.architektura?.model) {
+    okruchy(p, br); pokaz('widok');
+    await wczytaj({ ...p.branze.architektura, numer: p.numer, nazwa: p.nazwa, technologia: p.technologia, klucz: p.numer + '/architektura' }); resize();
+    if (!petlaStart) { petlaStart = true; petla(); }
+    const D = await (await fetch(p.warianty)).json();
+    panelWarianty(document.getElementById('wkPanel'), D, { nr: p.numer, phi: powZapisane(p.numer)?.phi ?? 0, onZmiana: (W, sel) => zabarw(W, sel) });
+    return;
+  }
+  zabarw(null);
   if (!br || !BR[br]) {
     okruchy(p); pokaz('projektWidok');
     document.getElementById('pTytul').textContent = `${p.numer} ${p.nazwa}`;
@@ -95,6 +106,9 @@ async function trasa() {
       return `<div class="karta blok${gotowe ? '' : ' off'}"><div class="nz">${BR[k]}</div>
         <div class="op">${BR_OPIS[k]}</div><div class="st">${esc(b.status || 'W przygotowaniu')}</div>
         <div class="podlinki"><a href="#${esc(p.numer)}/${k}">${gotowe ? 'Model 3D i rozwiązanie' : 'Model – w przygotowaniu'}</a><a href="#${esc(p.numer)}/${k}/opis">Opis</a></div></div>`; }).join('');
+    if (p.warianty) document.getElementById('branze').insertAdjacentHTML('afterbegin', `<div class="karta blok"><div class="nz">Warianty i koszty</div>
+      <div class="op">Przegrody, okna, dach, ogrzewanie, wentylacja i fotowoltaika – koszt budowy, koszty użytkowania, zwrot i charakterystyka energetyczna dla każdej kombinacji.</div>
+      <div class="st">Ilości z modelu IFC · przegrody z bazy STA · ceny z cennika KNR</div><div class="podlinki"><a href="#${esc(p.numer)}/warianty">Otwórz kalkulator</a></div></div>`);
     const pp = document.getElementById('powiazanie'), arch = p.branze?.architektura?.model;
     pp.innerHTML = '';
     if (arch) panelPowiazania(pp, p, () => fetch(arch).then(r => r.json()));
@@ -189,6 +203,23 @@ function etykietyStron(nr) {
   const a = (w.phi || 0) * Math.PI / 180, nx = -Math.sin(a), ny = Math.cos(a); // północ w układzie modelu: obrót wektora (0,1) o −φ
   const d = document.createElement('div'); d.className = 'etykieta wym'; d.textContent = '▲ N'; const ob = new CSS2DObject(d);
   ob.position.set(o.c[0] + (Math.sin(-a) * 0 + nx) * (Math.max(o.Lx, o.Ly) / 2 + 3), o.c[1] + ny * (Math.max(o.Lx, o.Ly) / 2 + 3), 0); grupy.prop.add(ob);
+}
+
+// kolory wariantów w 3D: ściany zewnętrzne, elewacja, działowe, dach
+function zabarw(W) {
+  for (const m of siatki) {
+    const e = m.userData, t = e.typ || '';
+    const rola = t.includes('SZ2') || e.kat === 'panel' ? 'zew' : t.includes('SW2') ? 'dz' : t.includes('D1_poszycie') ? 'dach' : null;
+    if (!rola) continue;
+    m.userData._kol ??= m.material.color.getHex();
+    let k = m.userData._kol;
+    if (W) {
+      const el = W.o.elewacja.id;
+      k = rola === 'dach' ? W.o.dach.kolor : rola === 'dz' ? W.o.dzialowe.kolor
+        : el === 'KLINKIER' ? 0xa4553b : el === 'DESKA' ? 0x8a6a48 : W.o.sciany_zew.kolor;
+    }
+    m.material.color.setHex(k);
+  }
 }
 
 function zestawienie(m, p) {

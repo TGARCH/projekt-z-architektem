@@ -1,0 +1,621 @@
+{
+ "ilosci": {
+  "zew_dl_m": 10.046,
+  "zew_szer_m": 6.926,
+  "h_obudowy_m": 2.895,
+  "grubosc_sciany_projekt_m": 0.41,
+  "A_f_projekt_m2": 53.49,
+  "V_projekt_m3": 130.44,
+  "wys_pom_m": 2.44,
+  "okna": [
+   {
+    "typ": "WCH_O5.w_275x225",
+    "szer_m": 2.75,
+    "wys_m": 2.25,
+    "strona": "-y"
+   },
+   {
+    "typ": "WCH_O2.n_100x140",
+    "szer_m": 1.0,
+    "wys_m": 1.4,
+    "strona": "+y"
+   },
+   {
+    "typ": "WCH_O1.n_50x140",
+    "szer_m": 0.5,
+    "wys_m": 1.4,
+    "strona": "+y"
+   },
+   {
+    "typ": "WCH_O2.w_100x225",
+    "szer_m": 1.0,
+    "wys_m": 2.25,
+    "strona": "-x"
+   },
+   {
+    "typ": "WCH_O2.w_100x225",
+    "szer_m": 1.0,
+    "wys_m": 2.25,
+    "strona": "-y"
+   },
+   {
+    "typ": "WCH_O2.w_100x225",
+    "szer_m": 1.0,
+    "wys_m": 2.25,
+    "strona": "+x"
+   },
+   {
+    "typ": "WCH_O2.w_100x225",
+    "szer_m": 1.0,
+    "wys_m": 2.25,
+    "strona": "+x"
+   }
+  ],
+  "drzwi_zew": [
+   {
+    "typ": "DZ1_Drzwi wejściowe",
+    "szer_m": 0.9,
+    "wys_m": 2.2,
+    "strona": "+y"
+   }
+  ],
+  "A_dzialowe_m2": 52.37,
+  "A_dach_m2": 104.93,
+  "wentylacja_wywiew": [
+   {
+    "pom": "M1.01 Kuchnia",
+    "profil": "KUCHNIA_E_1_3",
+    "m3h": 30
+   },
+   {
+    "pom": "M1.02 Spiżarka",
+    "profil": "GARDEROBA",
+    "m3h": 15
+   },
+   {
+    "pom": "M1.04 Łazienka",
+    "profil": "LAZIENKA",
+    "m3h": 50
+   }
+  ],
+  "zrodlo": "1511fa78-2026_12_10_Meta_house_M1_2_2020.ifc – ściany SZ2, płyta PG, strop ST_02, okna, pomieszczenia parteru"
+ },
+ "kategorie": {
+  "sciany_zew": {
+   "nazwa": "Ściany zewnętrzne",
+   "j": "m² ściany netto",
+   "opcje": [
+    {
+     "id": "WOODCORE",
+     "nazwa": "Wood-core (projekt)",
+     "U": 0.15,
+     "grubosc_m": 0.41,
+     "koszt": 550,
+     "cm": 70,
+     "Rw": "wg producenta",
+     "murowana": false,
+     "kolor": 14267266,
+     "zr": "założenie",
+     "uwagi": "U i cena systemu Wood-core przyjęte roboczo – podmień z karty i oferty producenta."
+    },
+    {
+     "id": "SZ_MAX188_EPS_T",
+     "nazwa": "Ceramika MAX 18,8 + EPS 20",
+     "U": 0.149,
+     "grubosc_m": 0.41,
+     "koszt": 383,
+     "cm": 120,
+     "Rw": "54–56 dB",
+     "murowana": true,
+     "kolor": 13140586,
+     "zr": "baza STA + KNR",
+     "uwagi": "Pustak 18,8 cm wyceniony jak 25 cm minus 15 zł/m² (założenie); ETICS bez wyprawy; tynk gipsowy wewn."
+    },
+    {
+     "id": "SZ_MAX188_WM_T",
+     "nazwa": "Ceramika MAX 18,8 + wełna 20",
+     "U": 0.157,
+     "grubosc_m": 0.41,
+     "koszt": 453,
+     "cm": 120,
+     "Rw": "55–57 dB",
+     "murowana": true,
+     "kolor": 13140586,
+     "zr": "baza STA + KNR",
+     "uwagi": "ETICS z wełny – klasa A1, lepsza akustyka, drożej."
+    },
+    {
+     "id": "SZ_MAX25_EPS_T",
+     "nazwa": "Ceramika MAX 25 + EPS 20",
+     "U": 0.155,
+     "grubosc_m": 0.472,
+     "koszt": 398,
+     "cm": 125,
+     "Rw": "52–55 dB",
+     "murowana": true,
+     "kolor": 13140586,
+     "zr": "baza STA + KNR",
+     "uwagi": "Grubsza ściana – przy stałym obrysie mniej powierzchni użytkowej."
+    },
+    {
+     "id": "SZ_BK24_EPS_T",
+     "nazwa": "Beton komórkowy 24 + EPS 20",
+     "U": 0.138,
+     "grubosc_m": 0.462,
+     "koszt": 383,
+     "cm": 110,
+     "Rw": "48–50 dB",
+     "murowana": true,
+     "kolor": 15262938,
+     "zr": "baza STA + KNR",
+     "uwagi": ""
+    },
+    {
+     "id": "SZ_BK24_WM_T",
+     "nazwa": "Beton komórkowy 24 + wełna 20",
+     "U": 0.135,
+     "grubosc_m": 0.462,
+     "koszt": 453,
+     "cm": 110,
+     "Rw": "49–51 dB",
+     "murowana": true,
+     "kolor": 15262938,
+     "zr": "baza STA + KNR",
+     "uwagi": ""
+    },
+    {
+     "id": "SZ_BK18_EPS_T",
+     "nazwa": "Beton komórkowy 18 + EPS 20",
+     "U": 0.145,
+     "grubosc_m": 0.402,
+     "koszt": 368,
+     "cm": 100,
+     "Rw": "46–48 dB",
+     "murowana": true,
+     "kolor": 15262938,
+     "zr": "baza STA + KNR",
+     "uwagi": "BK 18 wyceniony jak BK 24 minus 15 zł/m² (założenie). Sprawdzić nośność przy wiązarach."
+    }
+   ]
+  },
+  "elewacja": {
+   "nazwa": "Wykończenie elewacji",
+   "j": "m² ściany netto",
+   "opcje": [
+    {
+     "id": "TYNK",
+     "nazwa": "Tynk silikonowy",
+     "koszt": 80,
+     "konserwacja": {
+      "co_lat": 10,
+      "zl_m2": 58,
+      "opis": "malowanie elewacji + rusztowanie"
+     },
+     "kolor": null,
+     "zr": "KNR"
+    },
+    {
+     "id": "KLINKIER",
+     "nazwa": "Płytki klinkierowe",
+     "koszt": 310,
+     "konserwacja": null,
+     "zr": "KNR",
+     "uwagi": "Bez malowania; system ETICS dopuszczony do okładzin ciężkich."
+    },
+    {
+     "id": "DESKA",
+     "nazwa": "Elewacja wentylowana – deska",
+     "koszt": 500,
+     "konserwacja": {
+      "co_lat": 6,
+      "zl_m2": 58,
+      "opis": "olejowanie / malowanie deski + rusztowanie"
+     },
+     "zr": "KNR"
+    }
+   ]
+  },
+  "dzialowe": {
+   "nazwa": "Ściany działowe",
+   "j": "m² ścian działowych",
+   "opcje": [
+    {
+     "id": "SD_GK12",
+     "nazwa": "G-K na profilach (projekt SW2)",
+     "koszt": 135,
+     "grubosc_m": 0.125,
+     "Rw": "35–40 dB",
+     "cm_dod": 10,
+     "kolor": 15855593,
+     "zr": "baza STA + KNR"
+    },
+    {
+     "id": "SD_MAX115_T",
+     "nazwa": "Ceramika 11,5 + tynk obustronny",
+     "koszt": 211,
+     "grubosc_m": 0.145,
+     "Rw": "40–42 dB",
+     "cm_dod": 45,
+     "kolor": 14131338,
+     "zr": "baza STA + KNR"
+    },
+    {
+     "id": "SD_BK8",
+     "nazwa": "Beton komórkowy 8 cm odm. 500 + tynk",
+     "koszt": 196,
+     "grubosc_m": 0.11,
+     "Rw": "ok. 34–36 dB",
+     "cm_dod": 30,
+     "kolor": 15657698,
+     "zr": "założenie",
+     "uwagi": "Brak w bazie STA – Rw i cena przyjęte roboczo (KNR murowane 11,5–12 cm = 115 zł/m²)."
+    }
+   ]
+  },
+  "strop": {
+   "nazwa": "Strop pod nieogrzewanym poddaszem",
+   "j": "m² stropu",
+   "opcje": [
+    {
+     "id": "ST_DR_W25",
+     "nazwa": "Drewniany + wełna 25 cm (projekt ST_02)",
+     "U": 0.132,
+     "koszt": 357,
+     "zr": "KNR + obliczenie U",
+     "uwagi": "U bez udziału belek (wynik roboczy)."
+    },
+    {
+     "id": "ST_DR_W30",
+     "nazwa": "Drewniany + wełna 30 cm",
+     "U": 0.111,
+     "koszt": 370,
+     "zr": "KNR + obliczenie U"
+    },
+    {
+     "id": "ST_DR_W35",
+     "nazwa": "Drewniany + wełna 35 cm",
+     "U": 0.096,
+     "koszt": 383,
+     "zr": "KNR + obliczenie U"
+    },
+    {
+     "id": "ST_POD_PODD",
+     "nazwa": "Żelbetowy + wełna 25 cm",
+     "U": 0.135,
+     "koszt": 427,
+     "zr": "baza STA + KNR",
+     "uwagi": "Wymaga murowanych ścian nośnych i wieńca."
+    }
+   ]
+  },
+  "podloga": {
+   "nazwa": "Podłoga na gruncie",
+   "j": "m² podłogi",
+   "opcje": [
+    {
+     "id": "PG_EPS12",
+     "nazwa": "Płyta + EPS 12 cm (baza PG_PLYTA_EPS12)",
+     "R": 3.458,
+     "koszt": 307,
+     "zr": "baza STA + KNR"
+    },
+    {
+     "id": "PG_EPS15",
+     "nazwa": "Płyta + EPS 15 cm",
+     "R": 4.291333333333333,
+     "koszt": 318,
+     "zr": "baza STA + KNR"
+    },
+    {
+     "id": "PG_EPS20",
+     "nazwa": "Płyta + EPS 20 cm",
+     "R": 5.6802222222222225,
+     "koszt": 336,
+     "zr": "baza STA + KNR"
+    }
+   ]
+  },
+  "dach": {
+   "nazwa": "Pokrycie dachu",
+   "j": "m² połaci",
+   "opcje": [
+    {
+     "id": "D_BMOD",
+     "nazwa": "Blachodachówka (projekt D1)",
+     "koszt": 165,
+     "trwalosc": 35,
+     "kolor": 4144966,
+     "zr": "KNR"
+    },
+    {
+     "id": "D_RABEK",
+     "nazwa": "Blacha na rąbek stojący",
+     "koszt": 315,
+     "trwalosc": 50,
+     "kolor": 5395035,
+     "zr": "KNR",
+     "uwagi": "Z pełnym deskowaniem (75 zł/m²)."
+    },
+    {
+     "id": "D_DACHOWKA",
+     "nazwa": "Dachówka ceramiczna",
+     "koszt": 270,
+     "trwalosc": 80,
+     "kolor": 10765354,
+     "zr": "KNR",
+     "uwagi": "Cięższe pokrycie – sprawdzić wiązary."
+    }
+   ]
+  },
+  "okna": {
+   "nazwa": "Okna",
+   "j": "m² okien",
+   "opcje": [
+    {
+     "id": "OK_PCV",
+     "nazwa": "PCV 3-szybowe Uw 0,9",
+     "U": 0.9,
+     "g": 0.5,
+     "koszt": 1250,
+     "trwalosc": 30,
+     "zr": "KNR"
+    },
+    {
+     "id": "OK_ALU",
+     "nazwa": "Aluminiowe, ciepły profil Uw 0,9",
+     "U": 0.9,
+     "g": 0.5,
+     "koszt": 2750,
+     "trwalosc": 50,
+     "zr": "KNR",
+     "uwagi": "Uw 0,9 przyjęte – profil z przekładką termiczną, do potwierdzenia ofertą."
+    }
+   ]
+  },
+  "ogrzewanie": {
+   "nazwa": "Źródło ciepła i c.w.u.",
+   "j": "kpl",
+   "opcje": [
+    {
+     "id": "PC_PW",
+     "nazwa": "Pompa ciepła powietrze-woda (projekt: Fondital 4–6 kW)",
+     "nosnik": "prad",
+     "eta_H": 3.0,
+     "eta_W": 2.6,
+     "wodne": true,
+     "urzadzenie": 38000,
+     "inne": 5300,
+     "serwis": 400,
+     "trwalosc": 20,
+     "pom_kwh": 0,
+     "zr": "KNR",
+     "uwagi": "Cena KNR dla 8–10 kW; urządzenie 4–6 kW z projektu będzie tańsze. SCOP 3,0 wg metodologii (35/28 °C)."
+    },
+    {
+     "id": "PC_GR",
+     "nazwa": "Pompa ciepła gruntowa",
+     "nosnik": "prad",
+     "eta_H": 3.6,
+     "eta_W": 3.0,
+     "wodne": true,
+     "urzadzenie": 70000,
+     "inne": 5300,
+     "serwis": 300,
+     "trwalosc": 25,
+     "pom_kwh": 0,
+     "zr": "KNR"
+    },
+    {
+     "id": "GAZ",
+     "nazwa": "Kocioł gazowy kondensacyjny",
+     "nosnik": "gaz",
+     "eta_H": 0.98,
+     "eta_W": 0.9,
+     "wodne": true,
+     "urzadzenie": 12500,
+     "inne": 13300,
+     "serwis": 350,
+     "trwalosc": 18,
+     "pom_kwh": 60,
+     "zr": "KNR",
+     "uwagi": "Wymaga sieci gazowej; z przyłączem i instalacją gazową. Opłaty stałe za gaz liczone osobno."
+    },
+    {
+     "id": "PELLET",
+     "nazwa": "Kocioł na pellet",
+     "nosnik": "pellet",
+     "eta_H": 0.85,
+     "eta_W": 0.75,
+     "wodne": true,
+     "urzadzenie": 21500,
+     "inne": 8500,
+     "serwis": 600,
+     "trwalosc": 18,
+     "pom_kwh": 150,
+     "zr": "KNR",
+     "uwagi": "Z kominem (8 mb wkładu) – potrzebna kotłownia i miejsce na opał."
+    },
+    {
+     "id": "EL",
+     "nazwa": "Grzejniki elektryczne + bojler",
+     "nosnik": "prad",
+     "eta_H": 1.0,
+     "eta_W": 0.98,
+     "wodne": false,
+     "urzadzenie": 7200,
+     "inne": 3500,
+     "serwis": 0,
+     "trwalosc": 20,
+     "pom_kwh": 0,
+     "zr": "założenie",
+     "uwagi": "Najtańsze w budowie, najdroższe w użytkowaniu; zwykle nie spełnia EP."
+    }
+   ]
+  },
+  "wentylacja": {
+   "nazwa": "Wentylacja",
+   "j": "kpl",
+   "opcje": [
+    {
+     "id": "GRAW",
+     "nazwa": "Grawitacyjna + nawiewniki",
+     "eta_rec": 0,
+     "n50": 3.0,
+     "sfp": 0,
+     "koszt": 10860,
+     "serwis": 0,
+     "trwalosc": 50,
+     "zr": "KNR"
+    },
+    {
+     "id": "WYW",
+     "nazwa": "Mechaniczna wywiewna higro",
+     "eta_rec": 0,
+     "n50": 2.0,
+     "sfp": 0.25,
+     "koszt": 5680,
+     "serwis": 60,
+     "trwalosc": 15,
+     "zr": "KNR + założenie",
+     "uwagi": "Kanały wywiewne 2500 zł – założenie."
+    },
+    {
+     "id": "REKU",
+     "nazwa": "Rekuperacja (projekt: czerpnia i wyrzutnia)",
+     "eta_rec": 0.8,
+     "n50": 1.0,
+     "sfp": 0.45,
+     "koszt": 30000,
+     "serwis": 350,
+     "trwalosc": 20,
+     "zr": "KNR",
+     "uwagi": "KNR dla domu do 150 m²; dla 54 m² realnie taniej. Wymaga szczelności n50 ≤ 1,0 (test)."
+    }
+   ]
+  },
+  "pv": {
+   "nazwa": "Fotowoltaika",
+   "j": "kpl",
+   "opcje": [
+    {
+     "id": "PV0",
+     "nazwa": "Brak",
+     "kwp": 0,
+     "koszt": 0,
+     "zr": "—"
+    },
+    {
+     "id": "PV3",
+     "nazwa": "PV 3 kWp",
+     "kwp": 3,
+     "koszt": 11400,
+     "trwalosc": 25,
+     "zr": "KNR"
+    },
+    {
+     "id": "PV5",
+     "nazwa": "PV 5 kWp",
+     "kwp": 5,
+     "koszt": 19000,
+     "trwalosc": 25,
+     "zr": "KNR"
+    }
+   ]
+  }
+ },
+ "projekt": {
+  "sciany_zew": "WOODCORE",
+  "elewacja": "TYNK",
+  "dzialowe": "SD_GK12",
+  "strop": "ST_DR_W25",
+  "podloga": "PG_EPS12",
+  "dach": "D_BMOD",
+  "okna": "OK_PCV",
+  "ogrzewanie": "PC_PW",
+  "wentylacja": "REKU",
+  "pv": "PV0"
+ },
+ "presety": {
+  "Projekt (Wood-core)": {
+   "sciany_zew": "WOODCORE",
+   "elewacja": "TYNK",
+   "dzialowe": "SD_GK12",
+   "strop": "ST_DR_W25",
+   "podloga": "PG_EPS12",
+   "dach": "D_BMOD",
+   "okna": "OK_PCV",
+   "ogrzewanie": "PC_PW",
+   "wentylacja": "REKU",
+   "pv": "PV0"
+  },
+  "Tradycyjny murowany": {
+   "sciany_zew": "SZ_MAX188_EPS_T",
+   "elewacja": "TYNK",
+   "dzialowe": "SD_BK8",
+   "strop": "ST_POD_PODD",
+   "podloga": "PG_EPS12",
+   "dach": "D_BMOD",
+   "okna": "OK_PCV",
+   "ogrzewanie": "PC_PW",
+   "wentylacja": "REKU",
+   "pv": "PV0"
+  },
+  "Najtaniej w budowie": {
+   "sciany_zew": "SZ_BK18_EPS_T",
+   "elewacja": "TYNK",
+   "dzialowe": "SD_GK12",
+   "strop": "ST_DR_W25",
+   "podloga": "PG_EPS12",
+   "dach": "D_BMOD",
+   "okna": "OK_PCV",
+   "ogrzewanie": "EL",
+   "wentylacja": "GRAW",
+   "pv": "PV0"
+  },
+  "Gaz + grawitacja": {
+   "sciany_zew": "SZ_MAX188_EPS_T",
+   "elewacja": "TYNK",
+   "dzialowe": "SD_GK12",
+   "strop": "ST_DR_W25",
+   "podloga": "PG_EPS12",
+   "dach": "D_BMOD",
+   "okna": "OK_PCV",
+   "ogrzewanie": "GAZ",
+   "wentylacja": "GRAW",
+   "pv": "PV0"
+  },
+  "Premium trwałe": {
+   "sciany_zew": "WOODCORE",
+   "elewacja": "KLINKIER",
+   "dzialowe": "SD_GK12",
+   "strop": "ST_DR_W35",
+   "podloga": "PG_EPS20",
+   "dach": "D_DACHOWKA",
+   "okna": "OK_ALU",
+   "ogrzewanie": "PC_GR",
+   "wentylacja": "REKU",
+   "pv": "PV5"
+  }
+ },
+ "parametry": {
+  "cena_prad": 0.97,
+  "cena_gaz": 0.34,
+  "gaz_stale_rok": 1060,
+  "cena_pellet_t": 2100,
+  "pellet_kwh_kg": 4.8,
+  "cena_sprzedaz_pv": 0.3,
+  "autokonsumpcja_pv": 0.35,
+  "lata": 30,
+  "q_int": 6.8,
+  "dU_mostki": 0.05
+ },
+ "zrodla": [
+  "Przegrody, U, Rw: STA_baza danych (Google Sheets) – arkusze Przegrody, Warstwy_przegród, Katalog_profili",
+  "Ceny robót: Firma 3.0 → KNR → Cennik KNR (netto, szacunki rynkowe 2026 do weryfikacji)",
+  "Ceny energii (brutto, XII 2026): prąd G11 ok. 0,97 zł/kWh z dystrybucją (Interia); gaz W-3.6 ok. 3,71 zł/m³ ≈ 0,34 zł/kWh + opłaty stałe ok. 1060 zł/rok (kb.pl); pellet A1 ok. 2000–2200 zł/t (kb.pl)",
+  "Współczynniki wi: prąd z sieci 2,5 (od 2023), gaz 1,1, biomasa 0,2; EP max WT 2021 dla domu jednorodzinnego 70 kWh/(m²·rok)",
+  "Klimat: Katowice, średnie miesięczne temperatury i nasłonecznienie przybliżone – do podmiany na typowy rok meteorologiczny MRiT",
+  "Metodologia (Dz.U. 2015 poz. 376 z późn. zm.): q_int 6,8 W/m², c.w.u. 1,4 dm³/(m²·d), k_R 0,9, η_W,d 0,60, η_W,s 0,85, η_H,e 0,89, η_H,d 0,96, PC powietrze-woda 3,0",
+  "Metoda: miesięczny bilans PN-EN ISO 13790 (uproszczony), podłoga wg PN-EN ISO 13370 (uproszczona), mostki +0,05 W/(m²K)"
+ ]
+}

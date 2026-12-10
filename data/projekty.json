@@ -1,57 +1,58 @@
 [
-  {
-    "numer": "META-M1",
-    "nazwa": "Meta house M1",
-    "temat": "Dom parterowy z poddaszem nieużytkowym – projekt wielobranżowy",
-    "technologia": "Wood-core house",
-    "miejsce": "lokalizacja do uzupełnienia",
-    "data": "10.12.2026",
-    "branze": {
-      "architektura": {
-        "status": "Model z IFC (wersja 2, 10.12.2026) – 123 elementy, 9 pomieszczeń",
-        "model": "data/META-M1/architektura/model.json",
-        "opis": "data/META-M1/architektura/opis/opis.json"
-      },
-      "konstrukcja": {
-        "status": "Wood-core: panele + wiązary – w przygotowaniu",
-        "opis": "data/META-M1/konstrukcja/opis/opis.json"
-      },
-      "sanitarne": {
-        "status": "Pompa ciepła, przybory, wentylacja – częściowo z modelu",
-        "opis": "data/META-M1/sanitarne/opis/opis.json"
-      },
-      "elektryczne": {
-        "status": "Rodzina „Punkty elektryczne” w modelu – 1 włącznik + RG",
-        "opis": "data/META-M1/elektryczne/opis/opis.json"
-      }
-    }
+ {
+  "numer": "META-M1",
+  "nazwa": "Meta house M1",
+  "temat": "Dom parterowy z poddaszem nieużytkowym – projekt wielobranżowy",
+  "technologia": "Wood-core house",
+  "miejsce": "lokalizacja do uzupełnienia",
+  "data": "10.12.2026",
+  "branze": {
+   "architektura": {
+    "status": "Model z IFC (wersja 2, 10.12.2026) – 123 elementy, 9 pomieszczeń",
+    "model": "data/META-M1/architektura/model.json",
+    "opis": "data/META-M1/architektura/opis/opis.json"
+   },
+   "konstrukcja": {
+    "status": "Wood-core: panele + wiązary – w przygotowaniu",
+    "opis": "data/META-M1/konstrukcja/opis/opis.json"
+   },
+   "sanitarne": {
+    "status": "Pompa ciepła, przybory, wentylacja – częściowo z modelu",
+    "opis": "data/META-M1/sanitarne/opis/opis.json"
+   },
+   "elektryczne": {
+    "status": "Rodzina „Punkty elektryczne” w modelu – 1 włącznik + RG",
+    "opis": "data/META-M1/elektryczne/opis/opis.json"
+   }
   },
-  {
-    "numer": "087",
-    "nazwa": "BIESZCZAD",
-    "temat": "Nadbudowa garażu ze spa – dach kopertowy",
-    "miejsce": "Bielsko-Biała",
-    "data": "10.12.2026",
-    "branze": {
-      "architektura": {
-        "status": "W przygotowaniu",
-        "opis": "data/087/architektura/opis/opis.json"
-      },
-      "konstrukcja": {
-        "status": "Koncepcja – wariant 1: P3 przesuwna",
-        "model": "data/087/konstrukcja/model.json",
-        "propozycja": "data/087/konstrukcja/propozycja.json",
-        "pdf": "data/087/konstrukcja/087_BIESZCZAD_belka_kalenicowa_koncepcja.pdf",
-        "opis": "data/087/konstrukcja/opis/opis.json"
-      },
-      "sanitarne": {
-        "status": "W przygotowaniu",
-        "opis": "data/087/sanitarne/opis/opis.json"
-      },
-      "elektryczne": {
-        "status": "W przygotowaniu",
-        "opis": "data/087/elektryczne/opis/opis.json"
-      }
-    }
+  "warianty": "data/META-M1/warianty.json"
+ },
+ {
+  "numer": "087",
+  "nazwa": "BIESZCZAD",
+  "temat": "Nadbudowa garażu ze spa – dach kopertowy",
+  "miejsce": "Bielsko-Biała",
+  "data": "10.12.2026",
+  "branze": {
+   "architektura": {
+    "status": "W przygotowaniu",
+    "opis": "data/087/architektura/opis/opis.json"
+   },
+   "konstrukcja": {
+    "status": "Koncepcja – wariant 1: P3 przesuwna",
+    "model": "data/087/konstrukcja/model.json",
+    "propozycja": "data/087/konstrukcja/propozycja.json",
+    "pdf": "data/087/konstrukcja/087_BIESZCZAD_belka_kalenicowa_koncepcja.pdf",
+    "opis": "data/087/konstrukcja/opis/opis.json"
+   },
+   "sanitarne": {
+    "status": "W przygotowaniu",
+    "opis": "data/087/sanitarne/opis/opis.json"
+   },
+   "elektryczne": {
+    "status": "W przygotowaniu",
+    "opis": "data/087/elektryczne/opis/opis.json"
+   }
   }
+ }
 ]
