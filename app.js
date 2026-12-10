@@ -236,7 +236,7 @@ function zaznacz(o) {
   d.className = 'element';
   d.innerHTML = `<h4>${e.komentarz}</h4><div>${e.typ ?? ''}${e.material ? ' · ' + e.material : ''}</div>
     <table><tr><td>Klasa IFC</td><td>${e.ifc}</td></tr>
-    <tr><td>Rzędne (lokalnie)</td><td>${zl(mn[2], 2)} – ${zl(mx[2], 2)} m</td></tr>${wiersze}</table>`;
+    <tr><td>Rzędne (lokalnie)</td><td>${zl(mn[2], 2)} – ${zl(mx[2], 2)} m</td></tr>${e.pomieszczenie ? `<tr><td>Pomieszczenie</td><td>${esc(e.pomieszczenie)}</td></tr>` : ''}${e.kat === 'elektryka' ? `<tr><td>Wysokość montażu</td><td>${e.wys_montazu != null ? zl(e.wys_montazu, 2) + ' m' : '–'}</td></tr><tr><td>Obwód / Panel</td><td>${esc(e.obwod || '–')} / ${esc(e.panel || '–')}</td></tr>` : ''}${wiersze}</table>`;
 }
 
 // ---------- uwagi ----------

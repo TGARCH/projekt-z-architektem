@@ -8,7 +8,7 @@
     "data": "10.12.2026",
     "branze": {
       "architektura": {
-        "status": "Model z IFC 10.12.2026 – 122 elementów, 9 pomieszczeń",
+        "status": "Model z IFC (wersja 2, 10.12.2026) – 123 elementy, 9 pomieszczeń",
         "model": "data/META-M1/architektura/model.json",
         "opis": "data/META-M1/architektura/opis/opis.json"
       },
@@ -21,7 +21,7 @@
         "opis": "data/META-M1/sanitarne/opis/opis.json"
       },
       "elektryczne": {
-        "status": "Osprzęt nie trafił do IFC",
+        "status": "Rodzina „Punkty elektryczne” w modelu – 1 włącznik + RG",
         "opis": "data/META-M1/elektryczne/opis/opis.json"
       }
     }

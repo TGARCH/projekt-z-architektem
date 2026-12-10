@@ -31,8 +31,9 @@
             "model",
             "ręcznie"
           ],
-          "tekst": "⟨do uzupełnienia⟩",
-          "podstawa": []
+          "tekst": "Rozdzielnica RG w pomieszczeniu M1.02 Spiżarka, na ścianie wewnętrznej, wys. montażu ok. 1,28 m (skrzynka 30×45 cm). ⟨przyłącze, WLZ, moc przyłączeniowa – do uzupełnienia⟩",
+          "podstawa": [],
+          "status": "z modelu"
         },
         {
           "nr": "1.4",
@@ -50,8 +51,9 @@
           "zrodlo": [
             "model"
           ],
-          "tekst": "⟨do uzupełnienia⟩ Uwaga: rodzina „Gniazdka” (gniazda, internet, TV, włączniki) nie trafiła do eksportu IFC – sprawdzić widoczność w widoku eksportu; każdy typ = jeden rodzaj osprzętu, parametry OBWÓD i STERUJE.",
-          "podstawa": []
+          "tekst": "Osprzęt z modelu (rodzina „Punkty elektryczne”, kategoria Osprzęt elektryczny): włącznik pojedynczy – M1.08 Salon, wys. 0,90 m; rozdzielnica RG – M1.02. Typy w rodzinie: gniazdo pojedyncze, podwójne, hermetyczne, włącznik pojedynczy, podwójny, schodowy, skrzynka RG. Pozostały osprzęt – do rozmieszczenia. Obwody: parametry Revit „Numer obwodu” i „Panel” są w IFC, ale jeszcze puste.",
+          "podstawa": [],
+          "status": "z modelu"
         },
         {
           "nr": "1.6",

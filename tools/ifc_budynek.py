@@ -13,8 +13,9 @@ POMIN = {'IfcOpeningElement', 'IfcDistributionPort', 'IfcSite', 'IfcBuilding', '
 def typ(e, ps):
     return ps.get('Inne', {}).get('Rodzina i typ') or ps.get('Inne', {}).get('Typ') or e.Name or e.is_a()
 
-def kategoria(e, t):
+def kategoria(e, t, ps=None):
     c, tl = e.is_a(), t.lower()
+    if (ps or {}).get('Inne', {}).get('Kategoria') in ('Osprzęt elektryczny', 'Urządzenia elektryczne', 'Oprawy oświetleniowe'): return 'elektryka'
     if 'wood_core' in tl: return 'panel'
     if 'wiązar' in tl or 'wiazar' in tl: return 'wiazar'
     if c in ('IfcWall', 'IfcWallStandardCase'): return 'sciana'
@@ -24,7 +25,7 @@ def kategoria(e, t):
     if c == 'IfcDoor': return 'drzwi'
     if c in ('IfcFlowTerminal', 'IfcFlowSegment') or any(k in tl for k in ('hvac', 'heat pump', 'wywiewka', 'czerpnia')): return 'instalacje'
     if c == 'IfcFurnishingElement': return 'wyposazenie'
-    if any(k in tl for k in ('gniazd', 'włącznik', 'oprawa', 'rozdzielnica')): return 'elektryka'
+    if any(k in tl for k in ('punkty elektryczne', 'gniazd', 'włącznik', 'oprawa', 'rozdzielnica', 'skrzynka rg')): return 'elektryka'
     if c in ('IfcRailing', 'IfcRamp', 'IfcRampFlight'): return 'teren'
     return 'inne'
 
@@ -47,8 +48,8 @@ for e in f.by_type('IfcProduct'):
     if v is None or not len(v): continue
     ps = ue.get_psets(e); ty = typ(e, ps)
     st = ue.get_container(e)
-    items.append(dict(id=e.GlobalId, ifc=e.is_a(), typ=ty, kat=kategoria(e, ty), komentarz=kom(ps) or ty,
-                      kondygnacja=getattr(st, 'Name', None),
+    items.append(dict(id=e.GlobalId, ifc=e.is_a(), typ=ty, kat=kategoria(e, ty, ps), obwod=ps.get('Elektryczność- obciążenia', {}).get('Numer obwodu') or None, panel=ps.get('Elektryczność- obciążenia', {}).get('Panel') or None, wys_montazu=round((ps.get('Wiązania', {}).get('Rzędna względem poziomu') or 0) / 100, 2) if 'Wiązania' in ps else None, pomieszczenie=getattr(st, 'Name', None) if getattr(st, 'is_a', lambda: '')() == 'IfcSpace' else None, komentarz=kom(ps) or ty,
+                      kondygnacja=getattr((st.Decomposes[0].RelatingObject if st is not None and st.is_a() == 'IfcSpace' and st.Decomposes else st), 'Name', None),
                       material=ps.get('Materiały i wykończenia', {}).get('Materiał konstrukcyjny'),
                       wymiary={k: (round(x, 3) if isinstance(x, float) else x) for k, x in ps.get('Wymiary', {}).items() if k != 'id' and isinstance(x, (int, float))},
                       _v=v, _t=t))
