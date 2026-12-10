@@ -108,7 +108,6 @@ export function panelWarianty(el, D, { nr, phi, onZmiana }) {
     <select data-k="${k}">${K[k].opcje.map(x => `<option value="${esc(x.id)}">${esc(x.nazwa)}</option>`).join('')}</select></label>`;
   el.innerHTML = `<div class="wk">
     <div id="wkGlowne"></div>
-    <div id="wkPorownanie"></div>
     <div class="wk-sel">${GLOWNE.map(wybor).join('')}</div>
     <details class="wk-roz"><summary>Więcej opcji – elewacja, działowe, strop, podłoga</summary>
       <div class="wk-sel">${Object.keys(K).filter(k => !GLOWNE.includes(k)).map(wybor).join('')}</div></details>
@@ -120,6 +119,7 @@ export function panelWarianty(el, D, { nr, phi, onZmiana }) {
          ['cena_sprzedaz_pv', 'Sprzedaż nadwyżki PV, zł/kWh'], ['autokonsumpcja_pv', 'Autokonsumpcja PV (0–1)'], ['lata', 'Horyzont, lata'], ['q_int', 'Zyski wewn., W/m²'], ['gaz_dostepny', 'Sieć gazowa dostępna (1/0)']]
         .map(([id, n]) => `<span>${n}</span><input data-p="${id}" type="number" step="any" value="${par[id]}">`).join('')}
     </div><button data-reset class="wk-reset">Przywróć projekt i ceny domyślne</button></details>
+    <div id="wkPorownanie"></div>
   </div>`;
   const otwarte = new Set();                 // zapamiętuje rozwinięte sekcje wyników przy przeliczeniu
   const rysuj = () => {
