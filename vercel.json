@@ -2,6 +2,9 @@
   "functions": {
     "api/dane.js": { "includeFiles": "api/_dane/**" }
   },
+  "rewrites": [
+    { "source": "/", "has": [{ "type": "host", "value": "wspolpraca.zarchitektem.pl" }], "destination": "/wspolpraca/index.html" }
+  ],
   "headers": [
     { "source": "/api/(.*)", "headers": [{ "key": "Cache-Control", "value": "private, no-store" }] }
   ]
