@@ -78,7 +78,7 @@
     "m3h": 50
    }
   ],
-  "zrodlo": "1511fa78-2026_12_10_Meta_house_M1_2_2020.ifc – ściany SZ2, płyta PG, strop ST_02, okna, pomieszczenia parteru"
+  "zrodlo": "model BIM projektu"
  },
  "kategorie": {
   "sciany_zew": {
@@ -110,7 +110,7 @@
      "Rw": "54–56 dB",
      "murowana": true,
      "kolor": 13140586,
-     "zr": "baza STA + KNR",
+     "zr": "baza + cennik",
      "uwagi": "Pustak 18,8 cm wyceniony jak 25 cm minus 15 zł/m² (założenie); ETICS bez wyprawy; tynk gipsowy wewn."
     },
     {
@@ -124,7 +124,7 @@
      "Rw": "55–57 dB",
      "murowana": true,
      "kolor": 13140586,
-     "zr": "baza STA + KNR",
+     "zr": "baza + cennik",
      "uwagi": "ETICS z wełny – klasa A1, lepsza akustyka, drożej."
     },
     {
@@ -138,7 +138,7 @@
      "Rw": "52–55 dB",
      "murowana": true,
      "kolor": 13140586,
-     "zr": "baza STA + KNR",
+     "zr": "baza + cennik",
      "uwagi": "Grubsza ściana – przy stałym obrysie mniej powierzchni użytkowej."
     },
     {
@@ -152,7 +152,7 @@
      "Rw": "48–50 dB",
      "murowana": true,
      "kolor": 15262938,
-     "zr": "baza STA + KNR",
+     "zr": "baza + cennik",
      "uwagi": ""
     },
     {
@@ -166,7 +166,7 @@
      "Rw": "49–51 dB",
      "murowana": true,
      "kolor": 15262938,
-     "zr": "baza STA + KNR",
+     "zr": "baza + cennik",
      "uwagi": ""
     },
     {
@@ -180,7 +180,7 @@
      "Rw": "46–48 dB",
      "murowana": true,
      "kolor": 15262938,
-     "zr": "baza STA + KNR",
+     "zr": "baza + cennik",
      "uwagi": "BK 18 wyceniony jak BK 24 minus 15 zł/m² (założenie). Sprawdzić nośność przy wiązarach."
     }
    ]
@@ -200,7 +200,7 @@
       "opis": "malowanie elewacji + rusztowanie"
      },
      "kolor": null,
-     "zr": "KNR"
+     "zr": "cennik"
     },
     {
      "id": "KLINKIER",
@@ -208,7 +208,7 @@
      "nazwa": "Płytki klinkierowe",
      "koszt": 310,
      "konserwacja": null,
-     "zr": "KNR",
+     "zr": "cennik",
      "uwagi": "Bez malowania; system ETICS dopuszczony do okładzin ciężkich."
     },
     {
@@ -221,7 +221,7 @@
       "zl_m2": 58,
       "opis": "olejowanie / malowanie deski + rusztowanie"
      },
-     "zr": "KNR"
+     "zr": "cennik"
     }
    ]
   },
@@ -238,7 +238,7 @@
      "Rw": "35–40 dB",
      "cm_dod": 10,
      "kolor": 15855593,
-     "zr": "baza STA + KNR"
+     "zr": "baza + cennik"
     },
     {
      "id": "SD_MAX115_T",
@@ -249,7 +249,7 @@
      "Rw": "40–42 dB",
      "cm_dod": 45,
      "kolor": 14131338,
-     "zr": "baza STA + KNR"
+     "zr": "baza + cennik"
     },
     {
      "id": "SD_BK8",
@@ -261,7 +261,7 @@
      "cm_dod": 30,
      "kolor": 15657698,
      "zr": "założenie",
-     "uwagi": "Brak w bazie STA – Rw i cena przyjęte roboczo (KNR murowane 11,5–12 cm = 115 zł/m²)."
+     "uwagi": "Brak w bazie przegród – Rw i cena przyjęte roboczo (ściany murowane 11,5–12 cm: 115 zł/m²)."
     }
    ]
   },
@@ -275,7 +275,7 @@
      "nazwa": "Drewniany + wełna 25 cm (projekt ST_02)",
      "U": 0.132,
      "koszt": 357,
-     "zr": "KNR + obliczenie U",
+     "zr": "cennik + obliczenie U",
      "uwagi": "U bez udziału belek (wynik roboczy)."
     },
     {
@@ -284,7 +284,7 @@
      "nazwa": "Drewniany + wełna 30 cm",
      "U": 0.111,
      "koszt": 370,
-     "zr": "KNR + obliczenie U"
+     "zr": "cennik + obliczenie U"
     },
     {
      "id": "ST_DR_W35",
@@ -292,7 +292,7 @@
      "nazwa": "Drewniany + wełna 35 cm",
      "U": 0.096,
      "koszt": 383,
-     "zr": "KNR + obliczenie U"
+     "zr": "cennik + obliczenie U"
     },
     {
      "id": "ST_POD_PODD",
@@ -300,7 +300,7 @@
      "nazwa": "Żelbetowy + wełna 25 cm",
      "U": 0.135,
      "koszt": 427,
-     "zr": "baza STA + KNR",
+     "zr": "baza + cennik",
      "uwagi": "Wymaga murowanych ścian nośnych i wieńca."
     }
    ]
@@ -315,7 +315,7 @@
      "nazwa": "Płyta + EPS 12 cm (baza PG_PLYTA_EPS12)",
      "R": 3.458,
      "koszt": 307,
-     "zr": "baza STA + KNR"
+     "zr": "baza + cennik"
     },
     {
      "id": "PG_EPS15",
@@ -323,7 +323,7 @@
      "nazwa": "Płyta + EPS 15 cm",
      "R": 4.291333333333333,
      "koszt": 318,
-     "zr": "baza STA + KNR"
+     "zr": "baza + cennik"
     },
     {
      "id": "PG_EPS20",
@@ -331,7 +331,7 @@
      "nazwa": "Płyta + EPS 20 cm",
      "R": 5.6802222222222225,
      "koszt": 336,
-     "zr": "baza STA + KNR"
+     "zr": "baza + cennik"
     }
    ]
   },
@@ -346,7 +346,7 @@
      "koszt": 165,
      "trwalosc": 35,
      "kolor": 4144966,
-     "zr": "KNR"
+     "zr": "cennik"
     },
     {
      "id": "D_RABEK",
@@ -355,7 +355,7 @@
      "koszt": 315,
      "trwalosc": 50,
      "kolor": 5395035,
-     "zr": "KNR",
+     "zr": "cennik",
      "uwagi": "Z pełnym deskowaniem (75 zł/m²)."
     },
     {
@@ -365,7 +365,7 @@
      "koszt": 270,
      "trwalosc": 80,
      "kolor": 10765354,
-     "zr": "KNR",
+     "zr": "cennik",
      "uwagi": "Cięższe pokrycie – sprawdzić wiązary."
     }
    ]
@@ -382,7 +382,7 @@
      "g": 0.5,
      "koszt": 1250,
      "trwalosc": 30,
-     "zr": "KNR"
+     "zr": "cennik"
     },
     {
      "id": "OK_ALU",
@@ -392,7 +392,7 @@
      "g": 0.5,
      "koszt": 2750,
      "trwalosc": 50,
-     "zr": "KNR",
+     "zr": "cennik",
      "uwagi": "Uw 0,9 przyjęte – profil z przekładką termiczną, do potwierdzenia ofertą."
     }
    ]
@@ -414,8 +414,8 @@
      "serwis": 400,
      "trwalosc": 20,
      "pom_kwh": 0,
-     "zr": "KNR",
-     "uwagi": "Cena KNR dla 8–10 kW; urządzenie 4–6 kW z projektu będzie tańsze. SCOP 3,0 wg metodologii (35/28 °C)."
+     "zr": "cennik",
+     "uwagi": "Cena dla 8–10 kW; urządzenie 4–6 kW z projektu będzie tańsze. SCOP 3,0 wg metodologii (35/28 °C)."
     },
     {
      "id": "PC_GR",
@@ -430,7 +430,7 @@
      "serwis": 300,
      "trwalosc": 25,
      "pom_kwh": 0,
-     "zr": "KNR"
+     "zr": "cennik"
     },
     {
      "id": "GAZ",
@@ -445,7 +445,7 @@
      "serwis": 350,
      "trwalosc": 18,
      "pom_kwh": 60,
-     "zr": "KNR",
+     "zr": "cennik",
      "uwagi": "Wymaga sieci gazowej; z przyłączem i instalacją gazową. Opłaty stałe za gaz liczone osobno."
     },
     {
@@ -461,7 +461,7 @@
      "serwis": 750,
      "trwalosc": 18,
      "pom_kwh": 150,
-     "zr": "KNR",
+     "zr": "cennik",
      "uwagi": "Z kominem spalinowym (8 mb, czapa, fundament) – w projekcie go nie ma. Potrzebna kotłownia i miejsce na opał; serwis z kominiarzem."
     },
     {
@@ -496,8 +496,8 @@
      "koszt": 14160,
      "serwis": 150,
      "trwalosc": 50,
-     "zr": "KNR + założenie",
-     "uwagi": "W projekcie nie ma komina – wymaga zmiany projektu (rzut, dach). Komin 3-kanałowy 8 mb z pustaków wentylacyjnych (KNR) + część ponad dachem z czapą i obróbką 2500 zł + fundament 800 zł (założenie); przegląd kominiarski 150 zł/rok."
+     "zr": "cennik + założenie",
+     "uwagi": "W projekcie nie ma komina – wymaga zmiany projektu (rzut, dach). Komin 3-kanałowy 8 mb z pustaków wentylacyjnych + część ponad dachem z czapą i obróbką 2500 zł + fundament 800 zł (założenie); przegląd kominiarski 150 zł/rok."
     },
     {
      "id": "WYW",
@@ -509,7 +509,7 @@
      "koszt": 5680,
      "serwis": 60,
      "trwalosc": 15,
-     "zr": "KNR + założenie",
+     "zr": "cennik + założenie",
      "uwagi": "Kanały wywiewne 2500 zł – założenie."
     },
     {
@@ -522,8 +522,8 @@
      "koszt": 30000,
      "serwis": 350,
      "trwalosc": 20,
-     "zr": "KNR",
-     "uwagi": "KNR dla domu do 150 m²; dla 54 m² realnie taniej. Wymaga szczelności n50 ≤ 1,0 (test)."
+     "zr": "cennik",
+     "uwagi": "Cena dla domu do 150 m²; dla 54 m² realnie taniej. Wymaga szczelności n50 ≤ 1,0 (test)."
     }
    ]
   },
@@ -546,7 +546,7 @@
      "kwp": 3,
      "koszt": 11400,
      "trwalosc": 25,
-     "zr": "KNR"
+     "zr": "cennik"
     },
     {
      "id": "PV5",
@@ -555,7 +555,7 @@
      "kwp": 5,
      "koszt": 19000,
      "trwalosc": 25,
-     "zr": "KNR"
+     "zr": "cennik"
     }
    ]
   }
@@ -648,13 +648,12 @@
  },
  "czas_baza_tyg": 13,
  "zrodla": [
-  "Czas budowy: harmonogram sekwencyjny do stanu deweloperskiego, szacunek orientacyjny (założenie) – równoległe ekipy go skracają, schnięcie tynków i wylewek doliczone przy murze",
-  "Przegrody, U, Rw: STA_baza danych (Google Sheets) – arkusze Przegrody, Warstwy_przegród, Katalog_profili",
-  "Ceny robót: Firma 3.0 → KNR → Cennik KNR (netto, szacunki rynkowe 2026 do weryfikacji)",
-  "Ceny energii (brutto, XII 2026): prąd G11 ok. 0,97 zł/kWh z dystrybucją (Interia); gaz W-3.6 ok. 3,71 zł/m³ ≈ 0,34 zł/kWh + opłaty stałe ok. 1060 zł/rok (kb.pl); pellet A1 ok. 2000–2200 zł/t (kb.pl)",
-  "Współczynniki wi: prąd z sieci 2,5 (od 2023), gaz 1,1, biomasa 0,2; EP max WT 2021 dla domu jednorodzinnego 70 kWh/(m²·rok)",
-  "Klimat: Katowice, średnie miesięczne temperatury i nasłonecznienie przybliżone – do podmiany na typowy rok meteorologiczny MRiT",
-  "Metodologia (Dz.U. 2015 poz. 376 z późn. zm.): q_int 6,8 W/m², c.w.u. 1,4 dm³/(m²·d), k_R 0,9, η_W,d 0,60, η_W,s 0,85, η_H,e 0,89, η_H,d 0,96, PC powietrze-woda 3,0",
-  "Metoda: miesięczny bilans PN-EN ISO 13790 (uproszczony), podłoga wg PN-EN ISO 13370 (uproszczona), mostki +0,05 W/(m²K)"
+  "Ilości: model BIM projektu",
+  "Przegrody (U, Rw, reakcja na ogień): baza przegród pracowni, U wg PN-EN ISO 6946",
+  "Koszty robót: cennik robót budowlanych, ceny netto 2026; pozycje oznaczone „założenie” – szacunek do potwierdzenia ofertą",
+  "Ceny energii brutto, grudzień 2026: prąd ok. 0,97 zł/kWh, gaz ok. 0,34 zł/kWh + opłaty stałe, pellet ok. 2100 zł/t",
+  "Charakterystyka energetyczna: metodologia wg rozporządzenia (Dz.U. 2015 poz. 376 z późn. zm.), bilans miesięczny, klimat Katowice; wi: prąd 2,5, gaz 1,1, biomasa 0,2",
+  "Wymagania: WT 2021 – EP ≤ 70 kWh/(m²·rok) dla domu jednorodzinnego, Umax przegród",
+  "Czas budowy: szacunek do stanu deweloperskiego, etapy kolejno po sobie"
  ]
 }

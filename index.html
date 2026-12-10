@@ -27,7 +27,7 @@
       <section class="lpHero">
         <div>
           <h2>Ten sam dom, różne decyzje – różne koszty</h2>
-          <p class="lead">Ściany z prefabrykatów drewnianych albo murowane, pompa ciepła albo gaz, rekuperacja albo komin wentylacyjny. Każda decyzja zmienia koszt budowy, rachunki i charakterystykę energetyczną. Kalkulator zestawia je na modelu konkretnego budynku – z ilościami z projektu, a nie ze średnich.</p>
+          <p class="lead">Ściany z prefabrykatów drewnianych albo murowane, pompa ciepła albo gaz, rekuperacja albo komin wentylacyjny. Każda decyzja zmienia koszt budowy, rachunki i charakterystykę energetyczną. Kalkulator zestawia je na modelu BIM konkretnego budynku – z ilościami z projektu, a nie ze średnich.</p>
           <div class="row"><a class="btn" href="#/warianty">Zobacz na domu przykładowym →</a></div>
         </div>
         <div class="lpLiczby" id="stLiczby"></div>
@@ -43,31 +43,15 @@
           <li>energia pierwotna EP i izolacyjność przegród na tle WT 2021</li>
         </ul></section>
         <section><div class="lpTag">projekt z dostępem od architekta</div><ul>
-          <li>model 3D projektu i ilości z niego: ściany, okna, dach, stropy, pomieszczenia</li>
+          <li>model BIM projektu w 3D – ilości z projektu, nie ze średnich</li>
           <li>wszystkie kategorie: elewacja, ściany działowe, strop i podłoga, dach, okna, fotowoltaika</li>
           <li>najtańszy wariant w budowie i najtańszy po 30 latach – spełniające WT 2021, z pełnym składem</li>
           <li>zapisywanie własnych wariantów i porównanie ich obok siebie</li>
           <li>trwałość, konserwacja i wymiany w czasie: malowanie elewacji, wymiana pokrycia, okien i urządzeń</li>
-          <li>w kolejnych etapach projektu: konstrukcja i instalacje na tym samym modelu</li>
+          <li>w kolejnych etapach: konstrukcja i instalacje na tym samym modelu BIM</li>
         </ul></section>
       </div>
 
-      <h2>Jak to działa</h2>
-      <div class="lpKroki">
-        <div><b>Model budynku</b><p>Z projektu w Revit (IFC) pochodzą powierzchnie ścian, okien, dachu, stropów i pomieszczeń. Zmiana technologii nie wymaga nowego modelu.</p></div>
-        <div><b>Parametry i ceny</b><p>Przegrody z bazy (U, izolacyjność akustyczna, odporność ogniowa), cennik robót, ceny energii i metodologia charakterystyki energetycznej.</p></div>
-        <div><b>Porównanie</b><p>Każda kombinacja liczona od razu. Spośród tysięcy kombinacji wyszukiwane są najtańsze spełniające wymagania WT 2021.</p></div>
-      </div>
-
-      <h2>Źródła danych</h2>
-      <ul class="zrodla">
-        <li>ilości – model projektu (IFC z Revit)</li>
-        <li>przegrody – baza przegród: współczynnik U wg PN-EN ISO 6946, izolacyjność akustyczna Rw, reakcja na ogień</li>
-        <li>koszty robót – cennik robót budowlanych, ceny netto 2026</li>
-        <li>energia – ceny prądu, gazu i pelletu brutto, grudzień 2026</li>
-        <li>charakterystyka energetyczna – metodologia wg rozporządzenia (Dz.U. 2015 poz. 376 z późn. zm.), bilans miesięczny, klimat Katowice</li>
-        <li>wymagania – warunki techniczne WT 2021: EP ≤ 70 kWh/(m²·rok), Umax przegród</li>
-      </ul>
       <p class="sm mut">Wyniki są poglądowe: służą do porównania wariantów i nie zastępują kosztorysu ani świadectwa charakterystyki energetycznej.</p>
       <div id="stAdm"></div>
     </section>
@@ -78,18 +62,18 @@
       <div class="chipy" id="oChipy"></div>
       <h2 id="oTytul"></h2>
       <p class="lead" id="oLead"></p>
-      <div class="legenda"><span class="zr model">model</span> dane z modelu IFC / rozwiązań 3D <span class="zr przepisy">przepisy</span> z przepisów i norm <span class="zr ręcznie">ręcznie</span> wpisuje projektant</div>
+      <div class="legenda"><span class="zr model">model</span> dane z modelu BIM / rozwiązań 3D <span class="zr przepisy">przepisy</span> z przepisów i norm <span class="zr ręcznie">ręcznie</span> wpisuje projektant</div>
       <div id="oTresc" class="opis"></div>
     </section>
 
     <section id="wPrzyg" hidden>
       <div class="chipy" id="wChipy"></div>
       <h2 id="wTytul"></h2>
-      <p class="lead">Model tej branży jest w przygotowaniu. Dane z modelu:</p>
-      <ol class="kroki" id="wKroki">
+      <p class="lead">Model 3D tej branży jest w przygotowaniu. Opis jest dostępny w zakładce „Opis”.</p>
+      <ol class="kroki" id="wKroki" hidden>
         <li>W Revicie LT użyj rodzin „Model ogólny” z własnymi parametrami: liniowe dla rur i kanałów (średnica, medium, spadek), punktowe dla urządzeń (przepływ, moc, podejście).</li>
         <li>W polu Komentarze wpisz <code>INST: …</code>, np. <code>INST: kanalizacja pion</code>, <code>INST: wentylacja nawiew</code>, <code>INST: gniazdo 230V</code>.</li>
-        <li>Eksportuj IFC z zaznaczonym „Eksportuj zestawy właściwości Revit”.</li>
+        <li>Zaktualizuj model BIM z zestawami właściwości.</li>
       </ol>
     </section>
 
@@ -115,7 +99,7 @@
     </section>
   </main>
 
-  <footer>Projekt z Architektem · narzędzie poglądowe; wyniki nie zastępują kosztorysu, projektu branżowego ani świadectwa charakterystyki energetycznej. Dane: model projektu (IFC), baza przegród, cennik robót 2026, metodologia charakterystyki energetycznej (Dz.U. 2015 poz. 376 z późn. zm.), WT 2021.
+  <footer>Projekt z Architektem · narzędzie poglądowe; wyniki nie zastępują kosztorysu, projektu ani świadectwa charakterystyki energetycznej.
     <p>Stworzone przez <b>TGARCHITEKT</b> · <a href="mailto:tgarchitekt@gmail.com">tgarchitekt@gmail.com</a> · <a href="https://www.tgarchitekt.pl" target="_blank" rel="noopener">tgarchitekt.pl</a> · <a href="https://dzialka.zarchitektem.pl/">Działka z Architektem</a></p></footer>
 </div>
 <script type="module" src="app.js"></script>

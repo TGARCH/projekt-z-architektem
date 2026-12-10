@@ -1,5 +1,5 @@
 // Kalkulator wariantów: koszt budowy, koszty użytkowania, zwrot i charakterystyka energetyczna (EP) dla każdej kombinacji.
-// Ilości z modelu IFC (data/<nr>/warianty.json), przegrody z bazy STA, ceny z cennika KNR. Model 3D się nie zmienia – zmieniają się parametry.
+// Ilości z modelu BIM (data/<nr>/warianty.json), przegrody z bazy pracowni, ceny z cennika robót. Model 3D się nie zmienia – zmieniają się parametry.
 const DNI = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const TE = [-1.6, -0.6, 3.2, 8.7, 13.9, 17.0, 18.8, 18.2, 13.6, 8.6, 3.6, -0.4];          // Katowice, °C (przybliżone)
 const SOL = { N: [12, 18, 28, 38, 52, 58, 58, 45, 30, 22, 12, 9], E: [18, 30, 52, 72, 90, 92, 95, 85, 60, 38, 18, 12],
@@ -165,10 +165,10 @@ export function panelWarianty(el, D, { nr, phi, onZmiana, demo = false }) {
           .map(([n, a, b, f]) => `<tr><td>${n}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`).join('')}</tbody></table>`)
       + sek('zr', 'Każde źródło ciepła i każda wentylacja – EP i koszty', `<table class="wk-tab"><thead><tr><th>Źródło ciepła</th><th>EP</th><th>Rok</th><th>${N} lat</th></tr></thead><tbody>${tabOgrz}</tbody></table>
         <table class="wk-tab"><thead><tr><th>Wentylacja</th><th>EP</th><th>Rok</th><th>${N} lat</th></tr></thead><tbody>${tabWent}</tbody></table>`)
-      + sek('opc', 'Parametry wybranych opcji', `<table class="wk-tab wk-info"><tbody>${info}</tbody></table>`)
-      + sek('skad', 'Skąd te liczby', `<div class="wk-skad"><p>Ilości z modelu IFC: ściany zewn. netto ${lic(W.Asc, 1)} m², okna ${lic(W.Aok, 1)} m², strop i podłoga ${lic(W.Aw, 1)} m², działowe ${lic(D.ilosci.A_dzialowe_m2, 1)} m², dach ${lic(D.ilosci.A_dach_m2, 1)} m²; wywiew ${W.Vreq} m³/h (${D.ilosci.wentylacja_wywiew.map(x => esc(x.pom)).join(', ')}).
-        ${W.mur ? `Ściany murowane: doliczony wieniec i nadproża ${zl(W.mur)}. ` : ''}Budowa obejmuje tylko pozycje, które się zmieniają (bez fundamentów, instalacji wod-kan, elektrycznej i wykończenia wnętrz) – ceny netto KNR. Użytkowanie brutto. Szacunek roboczy do porównań, nie świadectwo charakterystyki energetycznej.</p>
-        <ul>${D.zrodla.map(z => `<li>${esc(z)}</li>`).join('')}</ul></div>`);
+      + (demo ? '' : sek('opc', 'Parametry wybranych opcji', `<table class="wk-tab wk-info"><tbody>${info}</tbody></table>`))
+      + (demo ? '<p class="wk-przyp">Wyniki poglądowe – do porównania wariantów; nie zastępują kosztorysu ani świadectwa charakterystyki energetycznej.</p>' : sek('skad', 'Skąd te liczby', `<div class="wk-skad"><p>Ilości z modelu BIM: ściany zewn. netto ${lic(W.Asc, 1)} m², okna ${lic(W.Aok, 1)} m², strop i podłoga ${lic(W.Aw, 1)} m², działowe ${lic(D.ilosci.A_dzialowe_m2, 1)} m², dach ${lic(D.ilosci.A_dach_m2, 1)} m²; wywiew ${W.Vreq} m³/h (${D.ilosci.wentylacja_wywiew.map(x => esc(x.pom)).join(', ')}).
+        ${W.mur ? `Ściany murowane: doliczony wieniec i nadproża ${zl(W.mur)}. ` : ''}Budowa obejmuje tylko pozycje, które się zmieniają (bez fundamentów, instalacji wod-kan, elektrycznej i wykończenia wnętrz) – ceny netto. Użytkowanie brutto. Szacunek roboczy do porównań, nie świadectwo charakterystyki energetycznej.</p>
+        <ul>${D.zrodla.map(z => `<li>${esc(z)}</li>`).join('')}</ul></div>`));
     // porównanie: projekt, najtańsze (liczone automatycznie), zapisane, bieżący
     const klucz = JSON.stringify(par) + phi;
     if (!cacheOpt[klucz]) cacheOpt[klucz] = { INW: najtaniej(D, par, phi, 'INW'), kN: najtaniej(D, par, phi, 'kN') };

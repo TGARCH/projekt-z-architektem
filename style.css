@@ -211,3 +211,5 @@ input[type=checkbox]{accent-color:#111}
 .karta .op{font-size:14px;line-height:1.45}
 .karta .st{font-size:13px;color:var(--mut);margin-top:10px}
 .karta.off{opacity:.6}
+.okr{font-size:14px;color:var(--mut);margin:0 0 10px}.okr a{color:var(--mut);text-decoration:none}.okr a:hover{color:var(--ink)}
+#zamkn .karty{margin-top:8px}

@@ -90,7 +90,9 @@ const adminWidoczny = () => { try { return jestAdmin || /[?&]admin\b/.test(locat
 // ---------- zakładki: #/start · #/warianty · #/architektura · #/konstrukcja · #/sanitarne · #/elektryczne (+ /opis) ----------
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const BR = { architektura: 'Architektura', konstrukcja: 'Konstrukcja', sanitarne: 'Instalacje sanitarne', elektryczne: 'Instalacje elektryczne' };
-const ZAKLADKI = [['start', 'Start'], ['warianty', 'Warianty i koszty'], ...Object.entries(BR)];
+const ETAPY = { pab: 'Projekt PAB', pt: 'Projekt PT' };
+const ETAP_PELNY = { pab: 'projekt architektoniczno-budowlany', pt: 'projekt techniczny' };
+const ZAKLADKI = [['start', 'Start'], ['warianty', 'Warianty i koszty'], ...Object.entries(ETAPY)];
 let petlaStart = false;
 const sekcje = ['start', 'zamkn', 'opisWidok', 'wPrzyg', 'widokSek'];
 function pokaz(id) { sekcje.forEach(s => document.getElementById(s).hidden = s !== id); }
@@ -98,15 +100,22 @@ function projekt() {
   return lista.find(p => p.numer === aktNr) || lista.find(p => p.dostep === 'klient') || lista.find(p => p.dostep === 'demo') || lista[0];
 }
 function rysujZakladki(akt) {
-  document.getElementById('parts').innerHTML = ZAKLADKI.map(([id, t], i) => `<a href="#/${id}" aria-current="${id === akt ? 'page' : 'false'}"><span class="k">${i + 1}</span>${t}${BR[id] && !jestAdmin ? ' <span class="zamek" title="Zakładka dla administratora">🔒</span>' : ''}</a>`).join('');
+  document.getElementById('parts').innerHTML = ZAKLADKI.map(([id, t], i) => `<a href="#/${id}" aria-current="${id === akt ? 'page' : 'false'}"><span class="k">${i + 1}</span>${t}${ETAPY[id] && !jestAdmin ? ' <span class="zamek" title="Zakładka dla administratora">🔒</span>' : ''}</a>`).join('');
   const p = projekt(), el = document.getElementById('projWybor');
+  if (akt !== 'warianty') { el.innerHTML = ''; return; }
   const opcje = lista;
   if (opcje.length > 1) {
     el.innerHTML = `<label class="sm">Projekt <select id="projSel">${opcje.map(x => `<option value="${esc(x.numer)}"${x.numer === p?.numer ? ' selected' : ''}>${esc(x.dostep === 'demo' ? x.nazwa : (jestAdmin ? x.numer + ' · ' : '') + x.nazwa)}</option>`).join('')}</select></label>`;
     document.getElementById('projSel').onchange = e => { ustawAkt(e.target.value); wczytaj.nr = null; trasa(); };
   } else el.textContent = p ? p.nazwa : '';
 }
-const chipy = (id, br, akt) => { document.getElementById(id).innerHTML = `<a class="chip${akt === 'model' ? ' on' : ''}" href="#/${br}">Model 3D</a><a class="chip${akt === 'opis' ? ' on' : ''}" href="#/${br}/opis">Opis</a>`; };
+// nawigacja wewnątrz etapu: projekt › branża (model 3D / opis) albo warianty i koszty
+function chipyProjektu(id, et, p, br, tryb) {
+  const baza = `#/${et}/${encodeURIComponent(p.numer)}`;
+  document.getElementById(id).innerHTML = `<div class="okr"><a href="#/${et}">${ETAPY[et]}</a> › <a href="${baza}">${esc(p.numer)} ${esc(p.nazwa)}</a>${br ? ' › ' + esc(BR[br] || 'Warianty i koszty') : ''}</div>
+    <div class="row">${Object.entries(BR).map(([k, n]) => `<a class="chip${k === br ? ' on' : ''}" href="${baza}/${k}">${n}</a>`).join('')}${p.warianty ? `<a class="chip${br === 'warianty' ? ' on' : ''}" href="${baza}/warianty">Warianty i koszty</a>` : ''}</div>
+    ${br && BR[br] ? `<div class="row" style="margin-top:8px"><a class="chip${tryb === 'model' ? ' on' : ''}" href="${baza}/${br}">Model 3D</a><a class="chip${tryb === 'opis' ? ' on' : ''}" href="${baza}/${br}/opis">Opis ${ETAPY[et].replace('Projekt ', '')}</a></div>` : ''}`;
+}
 const tysZl = v => Math.round(v / 1000).toLocaleString('pl-PL') + ' tys. zł';
 
 async function rysujStart() {
@@ -148,56 +157,75 @@ function zamknieta(html) { pokaz('zamkn'); document.getElementById('zamkn').inne
 
 async function trasa() {
   let h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
-  // dawne adresy: #numer, #numer/branza, #numer/branza/opis, #numer/warianty
-  if (h && !ZAKLADKI.some(([id]) => h === id || h.startsWith(id + '/'))) {
-    const [nr, br, pod] = h.split('/');
+  const czesci = h.split('/');
+  // dawne adresy: #numer[/branza[/opis]], #/branza[/opis] → #/pt/numer/branza
+  if (h && !ZAKLADKI.some(([id]) => czesci[0] === id)) {
+    if (BR[czesci[0]]) { location.replace(`#/pt/${encodeURIComponent(projekt()?.numer || '')}/${czesci[0]}${czesci[1] === 'opis' ? '/opis' : ''}`); return; }
+    const [nr, br, pod] = czesci;
     if (lista.some(p => p.numer === nr)) ustawAkt(nr);
-    location.replace('#/' + (br && (BR[br] || br === 'warianty') ? br : 'warianty') + (pod === 'opis' ? '/opis' : '')); return;
+    location.replace(br && BR[br] ? `#/pt/${encodeURIComponent(nr)}/${br}${pod === 'opis' ? '/opis' : ''}` : '#/warianty'); return;
   }
-  const [zak = 'start', pod] = (h || 'start').split('/');
+  const [zak = 'start', nr, br, pod] = h ? czesci : ['start'];
   rysujZakladki(zak); zabarw(null);
   if (zak === 'start') { pokaz('start'); rysujStart(); return; }
-  const p = projekt();
-  if (!p) { zamknieta('<h2>Brak projektu</h2><p class="mut">Nie ma projektu do wyświetlenia.</p>'); return; }
   const widok = document.getElementById('widok'), pp = document.getElementById('powiazanie');
   pp.innerHTML = '';
-  if (zak === 'warianty') {
-    if (!p.warianty || !p.branze?.architektura?.model) { zamknieta(`<h2>Warianty i koszty</h2><p class="mut">Dla projektu „${esc(p.nazwa)}” warianty nie są jeszcze przygotowane.</p>`); return; }
-    pokaz('widokSek'); widok.className = 'sym war'; document.getElementById('mChipy').innerHTML = '';
-    document.getElementById('wkNaglowek').innerHTML = `<div class="wk-naglowek"><b>${esc(p.nazwa)}</b><span class="mut sm">${esc(p.temat || '')}</span></div>`;
+  const pokazWarianty = async (p, naglowek) => {
+    pokaz('widokSek'); widok.className = 'sym war';
+    document.getElementById('wkNaglowek').innerHTML = naglowek;
     resize();
     await wczytaj({ ...p.branze.architektura, numer: p.numer, nazwa: p.nazwa, technologia: p.technologia, klucz: p.numer + '/architektura' }); resize();
     if (!petlaStart) { petlaStart = true; petla(); }
     const D = await dane(p.warianty);
     panelWarianty(document.getElementById('wkPanel'), D, { nr: p.numer, phi: powZapisane(p.numer)?.phi ?? 0, demo: p.dostep === 'demo', onZmiana: (W, sel) => zabarw(W, sel) });
+  };
+  if (zak === 'warianty') {
+    const p = projekt();
+    if (!p || !p.warianty || !p.branze?.architektura?.model) { zamknieta(`<h2>Warianty i koszty</h2><p class="mut">Dla tego projektu warianty nie są jeszcze przygotowane.</p>`); return; }
+    document.getElementById('mChipy').innerHTML = '';
+    await pokazWarianty(p, `<div class="wk-naglowek"><b>${esc(p.nazwa)}</b><span class="mut sm">${esc(p.temat || '')}</span></div>`);
     return;
   }
-  // zakładki branżowe – tylko administrator
-  if (!jestAdmin) { zamknieta(`<h2>${esc(BR[zak] || zak)}</h2><p class="mut">Zakładka dla administratora – zaloguj się na stronie Start (?admin).</p>`); return; }
-  const b = p.branze?.[zak] || {};
-  if (pod === 'opis') { chipy('oChipy', zak, 'opis'); await pokazOpis(p, zak, b); return; }
+  // Projekt PAB / Projekt PT – tylko administrator
+  if (!jestAdmin) { zamknieta(`<h2>${ETAPY[zak]}</h2><p class="mut">Zakładka dla administratora – zaloguj się na stronie Start (?admin).</p>`); return; }
+  const wlasne = lista.filter(p => p.dostep === 'admin');
+  if (!nr) {
+    zamknieta(`<h2>${ETAPY[zak]} – ${ETAP_PELNY[zak]}</h2><div class="karty">${wlasne.map(p => `<a class="karta" href="#/${zak}/${encodeURIComponent(p.numer)}">
+      <div class="nz">${esc(p.numer)} ${esc(p.nazwa)}</div><div class="op">${esc(p.temat || '')}</div><div class="st">${esc([p.miejsce, p.data].filter(Boolean).join(' · '))}</div></a>`).join('') || '<p class="mut">Brak projektów.</p>'}</div>`);
+    return;
+  }
+  const p = wlasne.find(x => x.numer === nr);
+  if (!p) { zamknieta(`<h2>${ETAPY[zak]}</h2><p class="mut">Nie ma projektu ${esc(nr)}.</p>`); return; }
+  ustawAkt(p.numer);
+  if (!br) {
+    zamknieta(`<div id="pChipy"></div><h2>${esc(p.numer)} ${esc(p.nazwa)}</h2><p class="lead">${esc([p.temat, p.miejsce, p.data].filter(Boolean).join(' · '))}</p>
+      <div class="karty">${Object.entries(BR).map(([k, n]) => { const b = p.branze?.[k] || {};
+        return `<a class="karta${b.model || b.opis ? '' : ' off'}" href="#/${zak}/${encodeURIComponent(p.numer)}/${k}${b.model ? '' : '/opis'}"><div class="nz">${n}</div><div class="op">${esc(b.status || 'W przygotowaniu')}</div><div class="st">${b.model ? 'model 3D · ' : ''}opis ${ETAPY[zak].replace('Projekt ', '')}</div></a>`; }).join('')}
+      ${p.warianty ? `<a class="karta" href="#/${zak}/${encodeURIComponent(p.numer)}/warianty"><div class="nz">Warianty i koszty</div><div class="op">Technologia, ogrzewanie, wentylacja, okna, dach, fotowoltaika – koszt i czas budowy, użytkowanie, EP.</div></a>` : ''}</div>`);
+    chipyProjektu('pChipy', zak, p, null);
+    return;
+  }
+  if (br === 'warianty') { chipyProjektu('mChipy', zak, p, 'warianty'); await pokazWarianty(p, ''); return; }
+  const b = p.branze?.[br] || {};
+  if (pod === 'opis') { chipyProjektu('oChipy', zak, p, br, 'opis'); await pokazOpis(p, br, b, zak); return; }
   if (!b.model) {
-    pokaz('wPrzyg'); chipy('wChipy', zak, 'model'); document.getElementById('wTytul').textContent = `${p.nazwa} – ${BR[zak]}`;
-    const k = document.getElementById('wKroki'); k.dataset.inst ??= k.innerHTML;
-    k.innerHTML = zak === 'architektura'
-      ? '<li>W Revicie umieść pomieszczenia (Room) z nazwą i numerem we wszystkich kondygnacjach.</li><li>Przy eksporcie IFC zaznacz „Eksportuj pomieszczenia” i „Eksportuj zestawy właściwości Revit”.</li>'
-      : zak === 'konstrukcja'
-      ? '<li>W polu Komentarze elementów wpisz <code>KONSTR: …</code>.</li><li>Eksportuj IFC z zestawami właściwości Revit.</li>'
-      : k.dataset.inst;
+    pokaz('wPrzyg'); chipyProjektu('wChipy', zak, p, br, 'model'); document.getElementById('wTytul').textContent = `${p.nazwa} – ${BR[br]}`;
     return;
   }
-  pokaz('widokSek'); widok.className = 'sym'; chipy('mChipy', zak, 'model'); document.getElementById('wkNaglowek').innerHTML = '';
+  pokaz('widokSek'); widok.className = 'sym'; chipyProjektu('mChipy', zak, p, br, 'model'); document.getElementById('wkNaglowek').innerHTML = '';
   resize();
-  await wczytaj({ ...b, numer: p.numer, nazwa: p.nazwa, technologia: p.technologia, klucz: p.numer + '/' + zak }); resize();
+  await wczytaj({ ...b, numer: p.numer, nazwa: p.nazwa, technologia: p.technologia, klucz: p.numer + '/' + br }); resize();
   if (!petlaStart) { petlaStart = true; petla(); }
-  if (zak === 'architektura') panelPowiazania(pp, p, () => dane(b.model));
+  if (br === 'architektura') panelPowiazania(pp, p, () => dane(b.model));
 }
-async function pokazOpis(p, br, b) {
+async function pokazOpis(p, br, b, et) {
   pokaz('opisWidok');
-  document.getElementById('oTytul').textContent = `${p.nazwa} – ${BR[br]}: opis`;
+  document.getElementById('oTytul').textContent = `${p.nazwa} – ${BR[br]}: opis ${et ? ETAPY[et].replace('Projekt ', '') : ''}`;
   const t = document.getElementById('oTresc');
   if (!b.opis) { t.textContent = 'Brak szablonu opisu.'; return; }
   const d = await dane(b.opis);
+  if (et) { const E = et.toUpperCase(); d.etapy = d.etapy.filter(e => e.etap.toUpperCase().startsWith(E + ' ')); }
+  if (!d.etapy.length) { document.getElementById('oLead').textContent = ''; t.innerHTML = `<p class="mut">W tej branży opis ${et ? ETAPY[et].replace('Projekt ', '') : ''} nie jest przewidziany – opis jest w drugim etapie.</p>`; return; }
   document.getElementById('oLead').textContent = `Układ wg: ${d.wzor || 'szablon'}. Sekcje uzupełniają się z modelu i rozwiązań 3D, z przepisów oraz ręcznie.`;
   const pola = Object.fromEntries((d.pola || []).map(f => [f.id, f]));
   const formatuj = tx => esc(tx)
@@ -210,9 +238,9 @@ async function pokazOpis(p, br, b) {
       <div class="tx${pusty ? ' pusty' : ''}">${pusty ? 'do uzupełnienia' : formatuj(x.tekst)}</div>
       <div class="meta">${(x.zrodlo || []).map(z => `<span class="zr ${esc(z)}">${esc(z)}</span>`).join('')}${(x.podstawa || []).length ? ' · ' + esc(x.podstawa.join('; ')) : ''}</div></div>`;
   }).join('')).join('') + (d.pola ? `<h2>Dane do naniesienia</h2>
-    <p class="lead">Pola w opisie wypełniają się z tych danych. <b>IFC</b> – nanosisz w modelu Revit (Komentarze <code>INST: …</code> i parametry <code>INST_…</code>), <b>obliczenia</b> – liczone, <b>projekt</b> – z karty projektu i warunków przyłączenia.</p>
+    <p class="lead">Pola w opisie wypełniają się z tych danych. <b>BIM</b> – nanosisz w modelu BIM (Komentarze <code>INST: …</code> i parametry <code>INST_…</code>), <b>obliczenia</b> – liczone, <b>projekt</b> – z karty projektu i warunków przyłączenia.</p>
     <div class="scroll"><table class="pola"><thead><tr><th>Pole</th><th>Źródło</th><th>Skąd w modelu / dokumentach</th><th>Wartość / przykład</th></tr></thead><tbody>
-    ${['IFC', 'obliczenia', 'projekt'].flatMap(z => d.pola.filter(f => f.zrodlo === z)).map(f => `<tr><td>${esc(f.nazwa)}</td><td><span class="pole ${esc(f.zrodlo)}">${esc(f.zrodlo)}</span></td><td>${esc(f.skad)}</td><td>${d.wartosci?.[f.id] != null ? `<span class="wart">${esc(d.wartosci[f.id])}</span>` : esc(f.przyklad)}</td></tr>`).join('')}
+    ${['IFC', 'obliczenia', 'projekt'].flatMap(z => d.pola.filter(f => f.zrodlo === z)).map(f => `<tr><td>${esc(f.nazwa)}</td><td><span class="pole ${esc(f.zrodlo)}">${f.zrodlo === 'IFC' ? 'BIM' : esc(f.zrodlo)}</span></td><td>${esc(f.skad)}</td><td>${d.wartosci?.[f.id] != null ? `<span class="wart">${esc(d.wartosci[f.id])}</span>` : esc(f.przyklad)}</td></tr>`).join('')}
     </tbody></table></div>` : '');
 }
 addEventListener('hashchange', trasa);
@@ -340,7 +368,7 @@ function zaznacz(o) {
     .map(([k, v]) => `<tr><td>${k}</td><td>${zl(v, 2)}</td></tr>`).join('');
   d.className = 'element';
   d.innerHTML = `<h4>${e.komentarz}</h4><div>${e.typ ?? ''}${e.material ? ' · ' + e.material : ''}</div>
-    <table><tr><td>Klasa IFC</td><td>${e.ifc}</td></tr>
+    <table><tr><td>Klasa</td><td>${esc(String(e.ifc || "").replace(/^Ifc/, ""))}</td></tr>
     <tr><td>Rzędne (lokalnie)</td><td>${zl(mn[2], 2)} – ${zl(mx[2], 2)} m</td></tr>${e.pomieszczenie ? `<tr><td>Pomieszczenie</td><td>${esc(e.pomieszczenie)}</td></tr>` : ''}${e.kat === 'elektryka' ? `<tr><td>Wysokość montażu</td><td>${e.wys_montazu != null ? zl(e.wys_montazu, 2) + ' m' : '–'}</td></tr><tr><td>Obwód / Panel</td><td>${esc(e.obwod || '–')} / ${esc(e.panel || '–')}</td></tr>` : ''}${wiersze}</table>`;
 }
 
