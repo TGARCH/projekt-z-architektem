@@ -65,13 +65,16 @@ function resize() {
 }
 addEventListener('resize', resize);
 
-// ---------- dostęp: kod administratora, kody klientów (link ?p=numer&k=kod), bez kodu – dom przykładowy ----------
-const DOST = 'pza-dostep';
+// ---------- dostęp: administrator (hasło z Działki z Architektem), klient (link ?p=numer&k=kod), bez kodu – dom przykładowy ----------
+const DOST = 'pza-dostep', AKT = 'pza-projekt';
 let dostep = {}; try { dostep = JSON.parse(localStorage.getItem(DOST) || '{}') || {}; } catch { }
+let aktNr = ''; try { aktNr = localStorage.getItem(AKT) || ''; } catch { }
 const zapiszDostep = () => { try { localStorage.setItem(DOST, JSON.stringify(dostep)); } catch { } };
+const ustawAkt = nr => { aktNr = nr; try { localStorage.setItem(AKT, nr); } catch { } };
 { const q = new URLSearchParams(location.search), pn = q.get('p'), k = q.get('k');
-  if (pn && k) { dostep[pn] = k; zapiszDostep(); q.delete('p'); q.delete('k');
-    history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + `#${encodeURIComponent(pn)}/warianty`); } }
+  if (q.has('admin')) { try { localStorage.setItem('pza-admin', '1'); } catch { } }
+  if (pn && k) { dostep[pn] = k; zapiszDostep(); ustawAkt(pn); q.delete('p'); q.delete('k');
+    history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + '#/warianty'); } }
 const xDostep = () => Object.entries(dostep).map(([i, k]) => encodeURIComponent(i) + ':' + k).join(',');
 const dane = async p => { const r = await fetch('/api/dane?p=' + encodeURIComponent(p), { headers: { 'x-dostep': xDostep() } });
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).blad || 'Brak dostępu'); return r.json(); };
@@ -82,145 +85,112 @@ async function wczytajListe() {
   catch { lista = []; jestAdmin = false; }
 }
 await wczytajListe();
+const adminWidoczny = () => { try { return jestAdmin || /[?&]admin\b/.test(location.search + location.hash) || localStorage.getItem('pza-admin') === '1'; } catch { return jestAdmin; } };
 
-// ---------- routing: #/ start · #/dom · #/projekty · #numer · #numer/branza · #numer/warianty ----------
+// ---------- zakładki: #/start · #/warianty · #/architektura · #/konstrukcja · #/sanitarne · #/elektryczne (+ /opis) ----------
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const BR = { architektura: 'Architektura', konstrukcja: 'Konstrukcja', sanitarne: 'Instalacje sanitarne', elektryczne: 'Instalacje elektryczne' };
-const BR_OPIS = { architektura: 'Rzuty, przekroje, pomieszczenia, zestawienia powierzchni – baza dla pozostałych branż.', konstrukcja: 'Belki, słupy, podpory, wieńce – wstępny dobór przekrojów.', sanitarne: 'Woda, kanalizacja, c.o., wentylacja – trasy i dobór urządzeń.', elektryczne: 'Gniazda, oświetlenie, obwody, moc przyłączeniowa.' };
-const KONTAKT = { tel: '513 310 557', mail: 'tgarchitekt@gmail.com' };
+const ZAKLADKI = [['start', 'Start'], ['warianty', 'Warianty i koszty'], ...Object.entries(BR)];
 let petlaStart = false;
-const sekcje = ['start', 'dom', 'lista', 'projektWidok', 'wPrzyg', 'opisWidok', 'widok'];
+const sekcje = ['start', 'zamkn', 'opisWidok', 'wPrzyg', 'widokSek'];
 function pokaz(id) { sekcje.forEach(s => document.getElementById(s).hidden = s !== id); }
-function zakladka(z) { document.querySelectorAll('#zakladki a').forEach(a => a.classList.toggle('on', a.dataset.z === z)); }
-const zakladkaProjektu = p => p.dostep === 'demo' ? 'start' : p.dostep === 'klient' ? 'dom' : 'projekty';
-function okruchy(p, br, pod) {
-  const el = document.getElementById('okruchy');
-  if (!p) { el.innerHTML = ''; return; }
-  const z = zakladkaProjektu(p), o = [z === 'start' ? '<a href="#/">Start</a>' : z === 'dom' ? '<a href="#/dom">Twój dom</a>' : '<a href="#/projekty">Projekty</a>'];
-  if (p.dostep !== 'demo') o.push(br ? `<a href="#${esc(p.numer)}">${esc(p.nazwa)}</a>` : esc(p.nazwa));
-  if (br) o.push(pod ? `<a href="#${esc(p.numer)}/${br}">${esc(BR[br] || br)}</a>` : esc(BR[br] || (br === 'warianty' ? (p.dostep === 'demo' ? 'Dom przykładowy – warianty i koszty' : 'Warianty i koszty') : br)));
-  if (pod) o.push('Opis');
-  el.innerHTML = o.join('<span>›</span>');
+function projekt() {
+  return lista.find(p => p.numer === aktNr) || lista.find(p => p.dostep === 'klient') || lista.find(p => p.dostep === 'demo') || lista[0];
 }
+function rysujZakladki(akt) {
+  document.getElementById('parts').innerHTML = ZAKLADKI.map(([id, t], i) => `<a href="#/${id}" aria-current="${id === akt ? 'page' : 'false'}"><span class="k">${i + 1}</span>${t}${BR[id] && !jestAdmin ? ' <span class="zamek" title="Zakładka dla administratora">🔒</span>' : ''}</a>`).join('');
+  const p = projekt(), el = document.getElementById('projWybor');
+  const opcje = lista;
+  if (opcje.length > 1) {
+    el.innerHTML = `<label class="sm">Projekt <select id="projSel">${opcje.map(x => `<option value="${esc(x.numer)}"${x.numer === p?.numer ? ' selected' : ''}>${esc(x.dostep === 'demo' ? x.nazwa : (jestAdmin ? x.numer + ' · ' : '') + x.nazwa)}</option>`).join('')}</select></label>`;
+    document.getElementById('projSel').onchange = e => { ustawAkt(e.target.value); wczytaj.nr = null; trasa(); };
+  } else el.textContent = p ? p.nazwa : '';
+}
+const chipy = (id, br, akt) => { document.getElementById(id).innerHTML = `<a class="chip${akt === 'model' ? ' on' : ''}" href="#/${br}">Model 3D</a><a class="chip${akt === 'opis' ? ' on' : ''}" href="#/${br}/opis">Opis</a>`; };
 const tysZl = v => Math.round(v / 1000).toLocaleString('pl-PL') + ' tys. zł';
 
 async function rysujStart() {
   const demo = lista.find(p => p.dostep === 'demo' && p.warianty) || lista.find(p => p.warianty);
   const el = document.getElementById('stLiczby');
-  if (!demo) { el.innerHTML = ''; return; }
-  document.querySelectorAll('[data-demo]').forEach(a => a.href = `#${encodeURIComponent(demo.numer)}/warianty`);
-  if (el.dataset.gotowe === demo.numer) return;
-  try {
+  if (demo && el.dataset.gotowe !== demo.numer) try {
     const D = await dane(demo.warianty), par = { gaz_dostepny: 1, ...D.parametry };
     const P = oblicz(D, D.projekt, par, 0), B = najtaniej(D, par, 0, 'kN'), M = oblicz(D, D.presety['Tradycyjny murowany'] || D.projekt, par, 0);
-    el.innerHTML = `<div><b>−${tysZl(P.kN - B.W.kN)}</b><span>tyle mniej kosztuje dom przykładowy przez ${par.lata} lat w najlepszym wariancie niż w pierwszej wersji projektu</span></div>
-      <div><b>EP ${Math.round(P.EP)} → ${Math.round(B.W.EP)}</b><span>pierwsza wersja nie spełniała wymagań energetycznych WT 2021 (max 70) – najlepszy wariant spełnia</span></div>
-      <div><b>${Math.round(P.tyg)} czy ${Math.round(M.tyg)} tyg.</b><span>tyle trwa budowa w prefabrykacji drewnianej i w technologii murowanej</span></div>`;
+    el.innerHTML = `<div><b>−${tysZl(P.kN - B.W.kN)}</b><span>różnica kosztu budowy i użytkowania przez ${par.lata} lat między pierwszą wersją domu przykładowego a najtańszym wariantem spełniającym WT 2021</span></div>
+      <div><b>EP ${Math.round(P.EP)} → ${Math.round(B.W.EP)}</b><span>energia pierwotna w kWh/(m²·rok): pierwsza wersja nie spełnia WT 2021 (max 70), wariant spełnia</span></div>
+      <div><b>${Math.round(P.tyg)} / ${Math.round(M.tyg)} tygodni</b><span>czas budowy do stanu deweloperskiego: prefabrykacja drewniana / technologia murowana</span></div>
+      <small>Dom przykładowy: parterowy, ${Math.round(P.Af)} m² powierzchni ogrzewanej. Wartości z kalkulatora.</small>`;
     el.dataset.gotowe = demo.numer;
   } catch { el.innerHTML = ''; }
+  const adm = document.getElementById('stAdm');
+  if (!adminWidoczny()) { adm.innerHTML = ''; return; }
+  const wlasne = lista.filter(p => p.dostep === 'admin');
+  adm.innerHTML = `<details class="card adm"${jestAdmin ? '' : ' open'}><summary><b>Dostęp</b> <span class="sm" style="font-weight:400">· widzi tylko administrator</span> <span class="sm mut">${jestAdmin ? 'zalogowany – pełny dostęp' : 'niezalogowany'}</span></summary>
+    ${jestAdmin ? `<div class="f"><label>Projekt<select id="admProj">${wlasne.map(p => `<option value="${esc(p.numer)}">${esc(p.numer)} · ${esc(p.nazwa)}</option>`).join('')}</select></label>
+      <button class="btn" id="admLink">Utwórz link dla klienta</button><button class="btn ghost" id="admWyl">Wyloguj</button></div>`
+    : `<div class="f"><label>Hasło administratora (to samo co w Działce z Architektem)<input type="password" id="admH" autocomplete="current-password"></label><button class="btn" id="admLog">Zaloguj</button></div>`}
+    <div class="wynik" id="admInfo"></div></details>`;
+  const info = document.getElementById('admInfo');
+  document.getElementById('admLog')?.addEventListener('click', async () => {
+    try { const r = await fetch('/api/dane', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ haslo: document.getElementById('admH').value }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.blad || 'Błąd logowania');
+      dostep.ADMIN = j.k; zapiszDostep(); try { localStorage.setItem('pza-admin', '1'); } catch { } await wczytajListe(); trasa(); }
+    catch (e) { info.textContent = e.message; } });
+  document.getElementById('admWyl')?.addEventListener('click', async () => { delete dostep.ADMIN; zapiszDostep(); await wczytajListe(); trasa(); });
+  document.getElementById('admLink')?.addEventListener('click', async () => {
+    const nr = document.getElementById('admProj').value;
+    try { const r = await fetch('/api/dane?link=' + encodeURIComponent(nr), { headers: { 'x-dostep': xDostep() } }); const j = await r.json(); if (!r.ok) throw new Error(j.blad);
+      const u = `${location.origin}/?p=${encodeURIComponent(j.numer)}&k=${encodeURIComponent(j.k)}`;
+      info.innerHTML = `Link dla klienta (tylko projekt ${esc(nr)}): <a href="${esc(u)}">${esc(u)}</a> <button type="button" class="btn ghost sm" id="admKop">Kopiuj</button>`;
+      document.getElementById('admKop').onclick = () => navigator.clipboard?.writeText(u).then(() => { document.getElementById('admKop').textContent = 'Skopiowano'; }); }
+    catch (e) { info.textContent = 'Nie utworzono linku: ' + e.message; } });
 }
-function rysujDom() {
-  const moje = lista.filter(p => p.dostep === 'klient' || (jestAdmin && p.warianty));
-  const el = document.getElementById('domTresc');
-  if (moje.length) {
-    el.innerHTML = `<h1>Twój dom</h1><p class="lead">${jestAdmin ? 'Widok administratora – projekty z kalkulatorem wariantów.' : 'Twój projekt: model 3D, kalkulator wariantów i porównania, które zapisujesz.'}</p>
-      <div class="karty">${moje.map(p => `<div class="karta blok"><div class="nz">${esc(p.nazwa)}</div><div class="op">${esc(p.temat || '')}</div>
-        <div class="podlinki">${p.warianty ? `<a href="#${esc(p.numer)}/warianty">Warianty i koszty</a>` : ''}<a href="#${esc(p.numer)}">Projekt i branże</a></div></div>`).join('')}</div>`;
-    return;
-  }
-  el.innerHTML = document.getElementById('domZamkniety').innerHTML;
-  const demo = lista.find(p => p.dostep === 'demo' && p.warianty);
-  el.querySelectorAll('[data-demo]').forEach(a => { if (demo) a.href = `#${encodeURIComponent(demo.numer)}/warianty`; else a.closest('p').hidden = true; });
-  const f = el.querySelector('form');
-  f.onsubmit = async e => { e.preventDefault();
-    const t = f.querySelector('input').value.trim(); let pn = '', k = '';
-    try { const u = new URL(t); pn = u.searchParams.get('p'); k = u.searchParams.get('k'); } catch { [pn, k] = t.split(/[\s:]+/); }
-    if (!pn || !k) { f.querySelector('.blad').textContent = 'Wklej link od architekta albo numer i kod.'; return; }
-    dostep[pn] = k; await wczytajListe();
-    if (!lista.some(p => p.numer === pn && p.dostep === 'klient')) { delete dostep[pn]; f.querySelector('.blad').textContent = 'Ten kod nie pasuje do projektu.'; return; }
-    zapiszDostep(); location.hash = `#${encodeURIComponent(pn)}/warianty`; };
-}
-function rysujListe() {
-  const wlasne = lista.filter(p => p.dostep !== 'demo');
-  document.getElementById('karty').innerHTML = wlasne.map(p => `<div class="karta blok"><a class="nr" href="#${esc(p.numer)}">${esc(p.numer)}</a><div class="nz">${esc(p.nazwa)}</div>
-    <div class="op">${esc(p.temat)}</div><div class="st">${esc(p.miejsce)}${p.data ? ' · ' + esc(p.data) : ''}</div>
-    <div class="podlinki"><a href="#${esc(p.numer)}">Otwórz</a>${jestAdmin ? `<a href="#" data-link="${esc(p.numer)}">Link dla klienta</a>` : ''}</div><div class="st link-wynik"></div></div>`).join('')
-    || '<p class="lead">Nie masz jeszcze dostępu do żadnego projektu.</p>';
-  document.querySelectorAll('[data-link]').forEach(a => a.onclick = async e => { e.preventDefault();
-    const out = a.closest('.karta').querySelector('.link-wynik');
-    try { const r = await (await fetch('/api/dane?link=' + encodeURIComponent(a.dataset.link), { headers: { 'x-dostep': xDostep() } })).json();
-      const u = `${location.origin}/?p=${encodeURIComponent(r.numer)}&k=${encodeURIComponent(r.k)}`;
-      out.innerHTML = `<input readonly value="${esc(u)}" onclick="this.select()"> – klient zobaczy tylko ten projekt.`; }
-    catch { out.textContent = 'Nie udało się utworzyć linku.'; } });
-  const adm = document.getElementById('admin');
-  adm.innerHTML = jestAdmin ? '<p class="st">Zalogowano jako administrator. <a href="#" id="wyloguj">Wyloguj</a></p>'
-    : `<form class="logowanie"><label>Wejście dla pracowni – kod administratora<input type="password" autocomplete="current-password"></label><button>Wejdź</button><span class="blad"></span></form>
-       <p class="st">Jesteś klientem pracowni? Twój projekt jest w zakładce <a href="#/dom">Twój dom</a>.</p>`;
-  const f = adm.querySelector('form');
-  if (f) f.onsubmit = async e => { e.preventDefault(); dostep.ADMIN = f.querySelector('input').value.trim(); await wczytajListe();
-    if (!jestAdmin) { delete dostep.ADMIN; f.querySelector('.blad').textContent = 'Zły kod.'; return; } zapiszDostep(); rysujListe(); };
-  const w = document.getElementById('wyloguj');
-  if (w) w.onclick = async e => { e.preventDefault(); delete dostep.ADMIN; zapiszDostep(); await wczytajListe(); rysujListe(); };
-}
-function brakDostepu(nr) {
-  pokaz('dom'); zakladka('dom'); okruchy(null);
-  const el = document.getElementById('domTresc');
-  el.innerHTML = `<h1>Ten projekt jest zamknięty</h1><p class="lead">Projekt ${esc(nr)} widzi tylko jego właściciel. Jeśli to Twój dom, otwórz link od architekta albo wpisz kod w zakładce <a href="#/dom">Twój dom</a>.</p>`;
-}
+function zamknieta(html) { pokaz('zamkn'); document.getElementById('zamkn').innerHTML = html; }
 
 async function trasa() {
-  const h = decodeURIComponent(location.hash.replace(/^#/, ''));
-  document.body.classList.toggle('tryb-war', /\/warianty$/.test(h));
-  document.getElementById('projekt').textContent = '';
-  if (h === '' || h === '/') { zakladka('start'); okruchy(null); pokaz('start'); zabarw(null); rysujStart(); return; }
-  if (h === '/dom') { zakladka('dom'); okruchy(null); pokaz('dom'); zabarw(null); rysujDom(); return; }
-  if (h === '/projekty') { zakladka('projekty'); okruchy(null); pokaz('lista'); zabarw(null); rysujListe(); return; }
-  const [nr, br, pod] = h.split('/');
-  const p = lista.find(x => x.numer === nr);
-  if (!p) { brakDostepu(nr); return; }
-  zakladka(zakladkaProjektu(p));
-  if (p.dostep === 'demo' && br !== 'warianty') { location.replace(`#${encodeURIComponent(nr)}/warianty`); return; }
-  if (br === 'warianty' && p.warianty && p.branze?.architektura?.model) {
-    okruchy(p, br); pokaz('widok');
+  let h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  // dawne adresy: #numer, #numer/branza, #numer/branza/opis, #numer/warianty
+  if (h && !ZAKLADKI.some(([id]) => h === id || h.startsWith(id + '/'))) {
+    const [nr, br, pod] = h.split('/');
+    if (lista.some(p => p.numer === nr)) ustawAkt(nr);
+    location.replace('#/' + (br && (BR[br] || br === 'warianty') ? br : 'warianty') + (pod === 'opis' ? '/opis' : '')); return;
+  }
+  const [zak = 'start', pod] = (h || 'start').split('/');
+  rysujZakladki(zak); zabarw(null);
+  if (zak === 'start') { pokaz('start'); rysujStart(); return; }
+  const p = projekt();
+  if (!p) { zamknieta('<h2>Brak projektu</h2><p class="mut">Nie ma projektu do wyświetlenia.</p>'); return; }
+  const widok = document.getElementById('widok'), pp = document.getElementById('powiazanie');
+  pp.innerHTML = '';
+  if (zak === 'warianty') {
+    if (!p.warianty || !p.branze?.architektura?.model) { zamknieta(`<h2>Warianty i koszty</h2><p class="mut">Dla projektu „${esc(p.nazwa)}” warianty nie są jeszcze przygotowane.</p>`); return; }
+    pokaz('widokSek'); widok.className = 'sym war'; document.getElementById('mChipy').innerHTML = '';
+    document.getElementById('wkNaglowek').innerHTML = `<div class="wk-naglowek"><b>${esc(p.nazwa)}</b><span class="mut sm">${esc(p.temat || '')}</span></div>`;
+    resize();
     await wczytaj({ ...p.branze.architektura, numer: p.numer, nazwa: p.nazwa, technologia: p.technologia, klucz: p.numer + '/architektura' }); resize();
     if (!petlaStart) { petlaStart = true; petla(); }
     const D = await dane(p.warianty);
     panelWarianty(document.getElementById('wkPanel'), D, { nr: p.numer, phi: powZapisane(p.numer)?.phi ?? 0, demo: p.dostep === 'demo', onZmiana: (W, sel) => zabarw(W, sel) });
     return;
   }
-  zabarw(null);
-  if (!br || !BR[br]) {
-    okruchy(p); pokaz('projektWidok');
-    document.getElementById('pTytul').textContent = p.dostep === 'admin' ? `${p.numer} ${p.nazwa}` : p.nazwa;
-    document.getElementById('pOpis').textContent = [p.temat, p.miejsce, p.data].filter(Boolean).join(' · ');
-    document.getElementById('branze').innerHTML = Object.keys(BR).map(k => { const b = p.branze?.[k] || {}; const gotowe = !!b.model;
-      return `<div class="karta blok${gotowe ? '' : ' off'}"><div class="nz">${BR[k]}</div>
-        <div class="op">${BR_OPIS[k]}</div><div class="st">${esc(b.status || 'W przygotowaniu')}</div>
-        <div class="podlinki"><a href="#${esc(p.numer)}/${k}">${gotowe ? 'Model 3D i rozwiązanie' : 'Model – w przygotowaniu'}</a><a href="#${esc(p.numer)}/${k}/opis">Opis</a></div></div>`; }).join('');
-    if (p.warianty) document.getElementById('branze').insertAdjacentHTML('afterbegin', `<div class="karta blok"><div class="nz">Warianty i koszty</div>
-      <div class="op">Technologia ścian, ogrzewanie, wentylacja, okna, dach i fotowoltaika – koszt i czas budowy, rachunki, zwrot i charakterystyka energetyczna dla każdej kombinacji.</div>
-      <div class="st">Ilości z modelu IFC · przegrody z bazy · ceny z cennika robót</div><div class="podlinki"><a href="#${esc(p.numer)}/warianty">Otwórz kalkulator</a></div></div>`);
-    const pp = document.getElementById('powiazanie'), arch = p.branze?.architektura?.model;
-    pp.innerHTML = '';
-    if (arch && p.dostep === 'admin') panelPowiazania(pp, p, () => dane(arch));
-    return;
-  }
-  okruchy(p, br, pod);
-  const b = p.branze?.[br] || {};
-  if (pod === 'opis') { await pokazOpis(p, br, b); return; }
+  // zakładki branżowe – tylko administrator
+  if (!jestAdmin) { zamknieta(`<h2>${esc(BR[zak] || zak)}</h2><p class="mut">Zakładka dla administratora – zaloguj się na stronie Start (?admin).</p>`); return; }
+  const b = p.branze?.[zak] || {};
+  if (pod === 'opis') { chipy('oChipy', zak, 'opis'); await pokazOpis(p, zak, b); return; }
   if (!b.model) {
-    pokaz('wPrzyg'); document.getElementById('wTytul').textContent = `${p.nazwa} – ${BR[br]}`;
+    pokaz('wPrzyg'); chipy('wChipy', zak, 'model'); document.getElementById('wTytul').textContent = `${p.nazwa} – ${BR[zak]}`;
     const k = document.getElementById('wKroki'); k.dataset.inst ??= k.innerHTML;
-    k.innerHTML = br === 'architektura'
-      ? '<li>W Revicie umieść pomieszczenia (Room) z nazwą i numerem we wszystkich kondygnacjach.</li><li>Przy eksporcie IFC zaznacz „Eksportuj pomieszczenia” i „Eksportuj zestawy właściwości Revit”.</li><li>Prześlij plik w rozmowie z Claude – powstaną rzuty, zestawienie powierzchni i baza pomieszczeń dla instalacji.</li>'
-      : br === 'konstrukcja'
-      ? '<li>W polu Komentarze elementów wpisz <code>KONSTR: …</code>.</li><li>Eksportuj IFC z zestawami właściwości Revit i prześlij plik w rozmowie z Claude.</li>'
+    k.innerHTML = zak === 'architektura'
+      ? '<li>W Revicie umieść pomieszczenia (Room) z nazwą i numerem we wszystkich kondygnacjach.</li><li>Przy eksporcie IFC zaznacz „Eksportuj pomieszczenia” i „Eksportuj zestawy właściwości Revit”.</li>'
+      : zak === 'konstrukcja'
+      ? '<li>W polu Komentarze elementów wpisz <code>KONSTR: …</code>.</li><li>Eksportuj IFC z zestawami właściwości Revit.</li>'
       : k.dataset.inst;
     return;
   }
-  pokaz('widok');
-  await wczytaj({ ...b, numer: p.numer, nazwa: p.nazwa, technologia: p.technologia, klucz: p.numer + '/' + br }); resize();
+  pokaz('widokSek'); widok.className = 'sym'; chipy('mChipy', zak, 'model'); document.getElementById('wkNaglowek').innerHTML = '';
+  resize();
+  await wczytaj({ ...b, numer: p.numer, nazwa: p.nazwa, technologia: p.technologia, klucz: p.numer + '/' + zak }); resize();
   if (!petlaStart) { petlaStart = true; petla(); }
+  if (zak === 'architektura') panelPowiazania(pp, p, () => dane(b.model));
 }
 async function pokazOpis(p, br, b) {
   pokaz('opisWidok');
@@ -252,7 +222,6 @@ async function wczytaj(p) {
   if (model && wczytaj.nr === p.klucz) return; wczytaj.nr = p.klucz;
   [model, prop] = await Promise.all([dane(p.model), p.propozycja ? dane(p.propozycja) : null]);
   ['propozycja', 'uwagi'].forEach(id => document.getElementById(id).closest('details').hidden = !prop);
-  document.getElementById('projekt').textContent = [p.nazwa, prop?.status || p.status].filter(Boolean).join(' · ');
   document.getElementById('rozw').closest('details').querySelector('summary').textContent = prop ? 'Rozwiązanie' : 'Zestawienie';
   document.getElementById('rozw').innerHTML = prop
     ? `<ul class="rozw" style="padding-left:18px;margin:4px 0">${(prop.rozwiazanie || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul>`

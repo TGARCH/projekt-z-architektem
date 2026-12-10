@@ -107,10 +107,10 @@ export function panelWarianty(el, D, { nr, phi, onZmiana, demo = false }) {
   const K = D.kategorie;
   const GLOWNE = ['sciany_zew', 'ogrzewanie', 'wentylacja', 'okna', 'dach', 'pv'];
   const zamk = k => demo && !OTWARTE_DEMO.includes(k);
-  const wybor = k => `<label class="wk-kat${zamk(k) ? ' zamk' : ''}"><span>${esc(K[k].nazwa)}${zamk(k) ? ' <i title="W analizie Twojego domu">🔒</i>' : ''}</span>
+  const wybor = k => `<label class="wk-kat${zamk(k) ? ' zamk' : ''}"><span>${esc(K[k].nazwa)}${zamk(k) ? ' <i title="W projekcie z dostępem od architekta">🔒</i>' : ''}</span>
     <select data-k="${k}"${zamk(k) ? ' disabled' : ''}>${K[k].opcje.map(x => `<option value="${esc(x.id)}">${esc(x.nazwa)}</option>`).join('')}</select></label>`;
   el.innerHTML = `<div class="wk">
-    ${demo ? `<div class="wk-demo"><b>Dom przykładowy.</b> Zmieniaj ściany, ogrzewanie i wentylację – liczby przeliczają się od razu. Wszystkie opcje i skład najtańszych wariantów pokazuję w analizie Twojego domu. <a href="#/dom">Twój dom →</a></div>` : ''}
+    ${demo ? `<div class="wk-demo"><b>Dom przykładowy.</b> Dostępne wybory: ściany zewnętrzne, ogrzewanie i wentylacja. Pozostałe kategorie, skład najtańszych wariantów i zapisywanie porównań są dostępne w projekcie z dostępem od architekta.</div>` : ''}
     <div id="wkGlowne"></div>
     <div class="wk-sel">${GLOWNE.map(wybor).join('')}</div>
     <details class="wk-roz"><summary>Więcej opcji – elewacja, działowe, strop, podłoga</summary>
@@ -184,7 +184,7 @@ export function panelWarianty(el, D, { nr, phi, onZmiana, demo = false }) {
     const takSame = k => kol.every(c => c.s[k] === kol[0].s[k]);
     document.getElementById('wkPorownanie').innerHTML = `<div class="wk-por">
       <div class="wk-por-g"><b>Porównanie wariantów</b><span>
-        ${demo ? '<button disabled title="W analizie Twojego domu">🔒 Zapisz bieżący</button>' : `<button data-zap>+ Zapisz bieżący</button>${opt.INW ? '<button data-opt="INW">Najtańszy w budowie</button>' : ''}${opt.kN ? `<button data-opt="kN">Najtańszy po ${N} latach</button>` : ''}`}</span></div>
+        ${demo ? '<button disabled title="W projekcie z dostępem od architekta">🔒 Zapisz bieżący</button>' : `<button data-zap>+ Zapisz bieżący</button>${opt.INW ? '<button data-opt="INW">Najtańszy w budowie</button>' : ''}${opt.kN ? `<button data-opt="kN">Najtańszy po ${N} latach</button>` : ''}`}</span></div>
       <table class="wk-tab wk-por-t"><thead><tr><th></th>${kol.map((c, j) => `<th class="${c.typ}">${esc(c.n)}${c.typ === 'zap' ? ` <a href="#" data-wcz="${j}" title="Wczytaj">↺</a> <a href="#" data-usun="${c.i}" title="Usuń">×</a>` : c.typ !== 'biez' && !(demo && c.typ === 'opt') ? ` <a href="#" data-wcz="${j}" title="Wczytaj">↺</a>` : ''}</th>`).join('')}</tr></thead><tbody>
         ${wierszP('Budowa', w => w.INW, zl, true)}
         ${wierszP('Czas budowy', w => w.tyg, v => `ok. ${lic(v)} tyg.`, true)}
@@ -194,7 +194,7 @@ export function panelWarianty(el, D, { nr, phi, onZmiana, demo = false }) {
         <tr class="sep"><td colspan="${kol.length + 1}">Różnice w wyborach</td></tr>
         ${Object.keys(K).filter(k => !takSame(k)).map(k => `<tr class="wyb"><td>${esc(K[k].nazwa)}</td>${kol.map(c => demo && c.typ === 'opt' ? '<td class="zakryte">■■■■■ ■■■</td>' : `<td>${esc(krotko(k, c.s[k]))}</td>`).join('')}</tr>`).join('') || `<tr class="wyb"><td colspan="${kol.length + 1}">wszystkie warianty mają te same wybory</td></tr>`}
       </tbody></table>
-      ${demo ? '<p class="wk-demo-p">🔒 Skład najtańszych wariantów, wszystkie opcje i zapisywanie porównań – w analizie Twojego domu. <a href="#/dom">Zobacz, co dostajesz →</a></p>' : ''}
+      ${demo ? '<p class="wk-demo-p">🔒 Skład najtańszych wariantów – w projekcie z dostępem od architekta.</p>' : ''}
       ${!opt.INW ? '<p class="wk-zwrot">Żadna kombinacja nie spełnia WT 2021 przy obecnych założeniach.</p>' : ''}</div>`;
     const P_ = document.getElementById('wkPorownanie');
     P_.querySelector('[data-zap]')?.addEventListener('click', () => { zapisane.push({ nazwa: 'Wariant ' + String.fromCharCode(65 + zapisane.length % 26), sel: { ...sel } }); zapisz(); rysuj(); });

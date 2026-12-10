@@ -14,14 +14,23 @@ const klucz = () => String(process.env.PZA_KLUCZ || '').trim();
 export const kod = (sek, id) => crypto.createHmac('sha256', sek).update('pza1:' + String(id)).digest('base64url').slice(0, 22);
 const rowne = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
-function prawa(req) {
+// Administrator loguje się tym samym hasłem co w Działce z Architektem: kod ADMIN wydaje i sprawdza Działka.
+const DZIALKA = 'https://dzialka.zarchitektem.pl/api/dostep';
+const ADM = new Map();                                // kod → { ok, t } – pamięć na 10 minut
+async function adminDzialki(k) {
+  const c = ADM.get(k); if (c && Date.now() - c.t < 10 * 60 * 1000) return c.ok;
+  let ok = false;
+  try { const r = await fetch(`${DZIALKA}?id=ADMIN&k=${encodeURIComponent(k)}`); ok = r.ok && (await r.json()).ok === true; } catch { ok = c?.ok || false; }
+  ADM.set(k, { ok, t: Date.now() }); return ok;
+}
+async function prawa(req) {
   const sek = klucz(), wynik = { admin: false, numery: new Set() };
-  if (!sek) return wynik;
   for (const para of String(req.headers['x-dostep'] || req.query?.d || '').split(',')) {
     const i = para.lastIndexOf(':'); if (i < 1) continue;
     const id = decodeURIComponent(para.slice(0, i)), k = para.slice(i + 1);
-    if (!rowne(k, kod(sek, id))) continue;
-    if (id === 'ADMIN') wynik.admin = true; else wynik.numery.add(id);
+    if (!k || k.length > 64) continue;
+    if (id === 'ADMIN') { if ((sek && rowne(k, kod(sek, 'ADMIN'))) || await adminDzialki(k)) wynik.admin = true; continue; }
+    if (sek && rowne(k, kod(sek, id))) wynik.numery.add(id);
   }
   return wynik;
 }
@@ -29,7 +38,17 @@ const czytaj = async rel => JSON.parse(await fs.readFile(path.join(KORZEN, rel.r
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
-  const q = req.query || {}, P = prawa(req);
+  const q = req.query || {};
+  if (req.method === 'POST') {                        // logowanie administratora hasłem z Działki
+    try {
+      const r = await fetch(DZIALKA, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ haslo: String(req.body?.haslo || '') }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.k) return res.status(403).json({ blad: j.blad || 'Złe hasło administratora.' });
+      ADM.set(j.k, { ok: true, t: Date.now() });
+      return res.json({ k: j.k });
+    } catch { return res.status(502).json({ blad: 'Brak połączenia z Działką z Architektem.' }); }
+  }
+  const P = await prawa(req);
   try {
     if (q.ja) return res.json({ admin: P.admin, numery: [...P.numery] });
     if (q.lista) {
@@ -43,7 +62,7 @@ export default async function handler(req, res) {
       return res.json({ lista, admin: P.admin });
     }
     if (q.link) {                                   // administrator: kod klienta dla numeru projektu
-      if (!P.admin) return res.status(403).json({ blad: 'Tylko administrator' });
+      if (!P.admin || !klucz()) return res.status(403).json({ blad: 'Tylko administrator' });
       return res.json({ numer: q.link, k: kod(klucz(), q.link) });
     }
     const rel = path.posix.normalize(String(q.p || ''));

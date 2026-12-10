@@ -1,20 +1,46 @@
-:root{
-  color-scheme:light;
-  --bg:#f5f5f5; --panel:#fff; --ink:#111; --muted:#5c5c5c; --line:#dedede; --soft:#fafafa;
-  --accent:#111; --ok:#1f8a4c; --warn:#b26b00; --zle:#c62f26;
-  font-family: Inter, system-ui, sans-serif;
-}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
-header{height:52px;display:flex;align-items:center;gap:16px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--panel)}
-.brand{font:400 20px "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;white-space:nowrap}
-.brand b{font-weight:700;color:var(--ink)}
-.projekt{color:var(--muted);font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-select{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
-main{display:flex;height:calc(100% - 52px)}
-#scena{flex:1;position:relative;min-width:0}
+:root{color-scheme:light;--bg:#f5f5f5;--card:#fff;--panel:#fff;--ink:#111;--mut:#5c5c5c;--muted:#5c5c5c;--line:#dedede;--soft:#fafafa;--acc:#111;--accent:#111;--ok:#1f8a4c;--zle:#c62f26;--warn:#b26b00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1360px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,16px)}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.brand{font:400 22px "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}.brand b{font-weight:700}
+.topr{display:flex;gap:10px;align-items:center;margin-left:auto;font-size:14px;color:var(--mut)}
+.topr select{font:500 14px Inter,sans-serif;min-height:36px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card)}
+h1{font:400 clamp(30px,4.4vw,52px)/1.04 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:18px 0 8px;text-transform:uppercase;text-wrap:balance}h1 span{font-weight:700}
+h2{font:600 22px/1.2 "Inter Tight",Inter,sans-serif;text-transform:uppercase;letter-spacing:-.01em;margin:26px 0 10px}
+h3{font:600 17px/1.3 "Inter Tight",Inter,sans-serif;margin:16px 0 6px}
+.lead{max-width:76ch;color:var(--mut);margin:0 0 18px}
+.mut{color:var(--mut)}.sm{font-size:14px}
+code{font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.btn{min-height:44px;border:0;border-radius:10px;padding:0 16px;font:600 15px Inter,sans-serif;background:var(--acc);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{background:#333}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.ghost:hover{border-color:var(--ink)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.parts{display:flex;flex-wrap:wrap;gap:0 2px;border-bottom:1px solid var(--line);margin:8px 0 18px}
+.parts a{flex:none;padding:10px 8px;min-height:46px;text-decoration:none;font:600 15px "Inter Tight",Inter,sans-serif;text-transform:uppercase;border-bottom:3px solid transparent;display:flex;align-items:center;gap:6px}
+.parts a[aria-current=page]{border-color:var(--acc)}.parts a .k{font:600 12px Inter;color:var(--mut)}
+.parts a .zamek{font-size:.85em}
+.chipy{display:flex;gap:6px;margin:0 0 12px}
+.chip{min-height:34px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:17px;padding:0 14px;font:500 14px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.chip:hover{border-color:var(--ink)}.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+footer{margin-top:40px;font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px}
+footer a{color:var(--mut)}
+.fact{border-left:3px solid var(--ok);padding:8px 12px;margin:8px 0;background:#eef7f1;border-radius:0 8px 8px 0}
+.note{border-left:3px solid var(--warn);padding:8px 12px;margin:8px 0;background:#fff6e8;border-radius:0 8px 8px 0}
+
+/* widok z modelem 3D: model po lewej (przyklejony), panel po prawej */
+.sym{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:16px;align-items:start}
+.sym.war{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+#scena{position:sticky;top:10px;height:min(72vh,640px);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 #scena canvas{display:block}
-aside{width:380px;overflow:auto;border-left:1px solid var(--line);background:var(--panel);padding:8px 14px 20px}
+aside{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 16px 18px}
+.sym.war aside{background:transparent;border:0;padding:0}
+.sym:not(.war) #wkDetails{display:none}
+.sym.war aside>details:not(#wkDetails),.sym.war aside>.stopka{display:none}
+#wkDetails{border:0;padding:0}#wkDetails>summary{display:none}
+@media (max-width:900px){.sym,.sym.war{grid-template-columns:minmax(0,1fr)}#scena{position:relative;height:55vh}}
 details{border-bottom:1px solid var(--line);padding:8px 0}
 summary{cursor:pointer;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:4px 0}
 .warstwy{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:13px;padding-top:6px}
@@ -40,28 +66,6 @@ summary{cursor:pointer;font-weight:600;font-size:13px;text-transform:uppercase;l
 .pomoc{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--muted);background:#ffffffcc;padding:4px 8px;border-radius:6px}
 .etykieta{font-size:11.5px;background:#fff;border:1px solid var(--accent);color:var(--accent);padding:2px 6px;border-radius:5px;white-space:nowrap;font-weight:600}
 .etykieta.wym{border-color:#1d1d1b55;color:#1d1d1b}
-@media (max-width:800px){
-  main{flex-direction:column}
-  #scena{height:55vh;flex:none}
-  aside{width:100%;border-left:0;border-top:1px solid var(--line)}
-  .projekt{display:none}
-}
-
-.brand{color:var(--ink);text-decoration:none}
-.okruchy{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.okruchy a{color:var(--muted);text-decoration:none}
-.okruchy a:hover{color:var(--ink)}
-.okruchy span{color:var(--muted);margin:0 6px}
-.lista{height:calc(100% - 52px);overflow:auto;padding:32px max(5vw,16px)}
-.lista h1{font:400 clamp(30px,4.4vw,52px)/1.04 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 8px;text-transform:uppercase}
-.lead{color:var(--muted);max-width:60ch;margin:0 0 24px}
-.karty{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;max-width:1240px}
-.karta{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;color:var(--ink);text-decoration:none}
-.karta:hover{border-color:var(--accent)}
-.karta .nr{font:700 40px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;color:var(--ink);text-transform:uppercase}
-.karta .nz{font:600 18px "Inter Tight",Inter,sans-serif;text-transform:uppercase;margin:4px 0 6px}
-.karta .op{font-size:14px;line-height:1.4}
-.karta .st{font-size:13px;color:var(--muted);margin-top:10px}
 .rozw li{margin-bottom:4px}
 .pdf{display:inline-flex;align-items:center;min-height:36px;margin-top:8px;font:600 14px Inter,sans-serif;color:#fff;background:#111;padding:0 14px;border-radius:10px;text-decoration:none}
 .karta.off{opacity:.6}
@@ -104,11 +108,6 @@ input[type=checkbox]{accent-color:#111}
 .etykieta{border-color:#111;color:#111}
 
 /* kalkulator wariantów – jeden ekran: model 3D | najważniejsze wyniki i wybory; reszta rozwijana */
-body:not(.tryb-war) #wkDetails{display:none}
-body.tryb-war aside>details:not(#wkDetails),body.tryb-war aside>.stopka{display:none}
-body.tryb-war aside{width:min(900px,62vw);padding:12px 16px 24px;overflow-x:hidden}
-body.tryb-war #wkDetails{border:0;padding:0}
-body.tryb-war #wkDetails>summary{display:none}
 .wk{display:grid;gap:14px;min-width:0}
 .wk>*{min-width:0}
 .wk-kafle{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -165,66 +164,50 @@ body.tryb-war #wkDetails>summary{display:none}
 .wk-por-t tr.wyb td{font-size:11.5px;color:var(--muted)}
 .wk-por-t tr.wyb td:first-child{color:var(--ink)}
 .wk-przyp{font-size:11px;color:var(--muted);margin:0}
-@media (max-width:800px){body.tryb-war aside{width:100%}}
 @media (max-width:420px){.wk-sel{grid-template-columns:1fr}.wk-kafle b{font-size:20px}}
 
-/* zakładki jak w Działce z Architektem */
-.zakladki{display:flex;gap:2px;flex:none}
-.zakladki a{font:500 14px Inter,sans-serif;color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:16px;white-space:nowrap}
-.zakladki a:hover{color:var(--ink)}
-.zakladki a.on{background:#111;color:#fff}
-header .okruchy{flex:1;min-width:0}
-header .projekt{flex:0 1 auto;max-width:30%}
-
-/* start */
-.start{max-width:none}
-.start h2{font:600 22px/1.2 "Inter Tight",Inter,sans-serif;text-transform:uppercase;letter-spacing:-.01em;margin:40px 0 14px}
-.st-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;max-width:1240px}
-.st-hero h1{font:400 clamp(32px,4.6vw,58px)/1.02 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;text-transform:uppercase;margin:0 0 14px}
-.st-hero .lead{font-size:17px;line-height:1.5;max-width:56ch}
-.st-liczby{display:grid;gap:10px}
-.st-liczby>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:grid;gap:4px}
-.st-liczby b{font:700 clamp(26px,3vw,38px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
-.st-liczby span{font-size:13.5px;color:var(--muted);line-height:1.4}
-.st-liczby>div:first-child{background:#111;color:#fff;border-color:#111}
-.st-liczby>div:first-child span{color:#cfcfcf}
-.st-karty .karta .nz{font-size:16px}
-.st-kroki{max-width:1240px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0;margin:0;list-style:none;counter-reset:k}
-.st-kroki li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;line-height:1.5;counter-increment:k}
-.st-kroki li::before{content:counter(k);display:block;font:700 34px/1 "Inter Tight",Inter,sans-serif;margin-bottom:8px}
-.st-cta{max-width:1240px;margin-top:40px;background:#111;color:#fff;border-radius:18px;padding:24px 28px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
-.st-cta h2{margin:0 0 8px;color:#fff}
-.st-cta p{margin:0;color:#d4d4d4;line-height:1.5}
-.st-kontakt{display:grid;gap:8px}
-.st-kontakt a{color:#fff;font:600 20px "Inter Tight",Inter,sans-serif;text-decoration:none}
-.st-kontakt span{color:#bdbdbd;font-size:13.5px}.st-kontakt span a{font:inherit;color:#fff;text-decoration:underline}
-.st-przyp{font-size:12px;color:var(--muted);margin:18px 0 0;max-width:1240px}
-@media (max-width:900px){.st-hero,.st-cta{grid-template-columns:minmax(0,1fr)}.st-kroki{grid-template-columns:minmax(0,1fr)}
-  .zakladki a{padding:6px 8px;font-size:13px} header .okruchy,header .projekt{display:none}}
-
-/* Twój dom – zamknięty */
-.dom-zamk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;max-width:1000px;margin-bottom:22px}
-.dom-podglad{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px;filter:blur(3px);opacity:.75;user-select:none}
-.dom-podglad>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:2px}
-.dom-podglad span{font-size:12px;color:var(--muted)}.dom-podglad b{font:700 22px "Inter Tight",Inter,sans-serif}
-.dom-podglad p{grid-column:1/-1;margin:0;font-size:13px}
-.dom-klodka{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.dom-klodka ul{padding-left:18px;line-height:1.6;margin:8px 0 12px}
-.logowanie{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;max-width:760px;margin:10px 0}
-.logowanie label{display:grid;gap:6px;font-size:13.5px;flex:1 1 320px}
-.logowanie input{font:inherit;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff}
-.logowanie button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 16px;border:0;border-radius:10px;background:#111;color:#fff;cursor:pointer}
-.logowanie .blad{color:var(--zle);font-size:13px;flex-basis:100%}
-.admin{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
-.link-wynik input{width:100%;font:12px Inter,sans-serif;border:1px solid var(--line);border-radius:6px;padding:4px 6px;margin-top:6px}
-.karta a.nr{text-decoration:none;color:var(--ink);display:block}
-@media (max-width:700px){.dom-zamk{grid-template-columns:minmax(0,1fr)}}
 
 /* kalkulator w trybie demo */
-.wk-demo{background:#111;color:#fff;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.45}
+.wk-demo{border-left:3px solid var(--ink);background:var(--card);border-radius:0 10px 10px 0;padding:8px 12px;font-size:13px;line-height:1.45;color:var(--mut)}.wk-demo b{color:var(--ink)}
 .wk-demo a{color:#fff;font-weight:600;white-space:nowrap}
 .wk-kat.zamk select{background:#f2f2f2;color:var(--muted);cursor:not-allowed}
 .wk-kat.zamk i{font-style:normal;font-size:11px}
 .wk-por-t td.zakryte{filter:blur(3px);user-select:none;color:var(--muted)}
 .wk-por-g button[disabled]{opacity:.6;cursor:not-allowed;background:var(--panel);color:var(--muted);border-color:var(--line)}
 .wk-demo-p{margin:8px 0 0;font-size:12.5px}
+
+/* start */
+.lpHero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:center;margin:6px 0 10px}
+.lpHero h2{font-size:clamp(24px,3.2vw,34px);line-height:1.12;margin:0 0 10px;text-transform:none;letter-spacing:-.02em}
+.lpHero .lead{font-size:16px;line-height:1.55}
+.lpLiczby{display:grid;gap:10px}
+.lpLiczby>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:grid;gap:2px}
+.lpLiczby b{font:700 clamp(24px,2.8vw,34px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.lpLiczby span{font-size:13.5px;color:var(--mut);line-height:1.4}
+.lpLiczby small{font-size:12px;color:var(--mut)}
+.lpFun{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;margin:8px 0 10px}
+.lpFun section{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card)}
+.lpFun ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.6}
+.lpTag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 9px;border-radius:99px;background:var(--ink);color:#fff}
+.lpTag.d{background:#e9ecef;color:var(--ink)}
+.lpKroki{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 10px;counter-reset:k}
+.lpKroki div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+.lpKroki b::before{counter-increment:k;content:counter(k);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;margin-right:8px}
+.lpKroki p{margin:6px 0 0;font-size:13.5px;line-height:1.45}
+.zrodla{font-size:14px;line-height:1.6;padding-left:18px;max-width:90ch}
+.adm{margin-top:22px;border:2px dashed var(--acc)}
+.adm summary{cursor:pointer}
+.adm .f{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:8px}
+.adm label{display:grid;gap:4px;font-size:14px}
+.adm input,.adm select{font:inherit;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff}
+.adm .wynik{font-size:14px;margin-top:8px;overflow-wrap:anywhere}
+.zamkn{max-width:760px}
+.karty{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+@media (max-width:860px){.lpHero,.lpFun{grid-template-columns:minmax(0,1fr)}.lpKroki{grid-template-columns:minmax(0,1fr)}}
+.wk-naglowek{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:0 0 10px}
+.wk-naglowek b{font:600 18px "Inter Tight",Inter,sans-serif;text-transform:uppercase}
+.karta{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;color:var(--ink);text-decoration:none}
+.karta .nz{font:600 17px "Inter Tight",Inter,sans-serif;text-transform:uppercase;margin:0 0 6px}
+.karta .op{font-size:14px;line-height:1.45}
+.karta .st{font-size:13px;color:var(--mut);margin-top:10px}
+.karta.off{opacity:.6}
