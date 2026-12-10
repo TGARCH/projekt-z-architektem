@@ -8,7 +8,7 @@ const KAT = {
   krokiew:  { nazwa: 'Krokwie',         kolor: 0xc8975a, wid: true },
   kosz:     { nazwa: 'Kosze',           kolor: 0x9a6a33, wid: true },
   murlata:  { nazwa: 'Murłaty',         kolor: 0xa77b45, wid: true },
-  kalenica: { nazwa: 'Kalenica (obrys)',kolor: 0x888888, przezr: 0.25, wid: true },
+  kalenica: { nazwa: 'Belka kalenicowa żelbetowa', kolor: 0xc2410c, wid: true },
   slup:     { nazwa: 'Słupy / podpory', kolor: 0x2563eb, wid: true },
   wieniec:  { nazwa: 'Wieniec',         kolor: 0x60a5fa, wid: true },
   strop:    { nazwa: 'Stropy',          kolor: 0xd6d3cd, przezr: 0.55, wid: true },
@@ -159,19 +159,22 @@ function podswietl(kat) {
   setTimeout(() => siatki.forEach(m => m.material.emissive?.setHex(0)), 2500);
 }
 
-// ---------- propozycja + obliczenia ----------
+// ---------- analiza belki kalenicowej ----------
 function rysujPropozycje() {
-  const o = prop.obciazenia, p = prop.kalenica.podpory;
+  const o = prop.obciazenia, p = prop.kalenica.podpory, b0 = prop.kalenica.belka;
   const box = document.getElementById('propozycja');
   box.innerHTML = `
+  <p style="font-size:13px;line-height:1.45;margin:6px 0">Twoja belka z modelu (ściana „podparcie kalenicy”): poziomo od P1 do końca kalenicy, potem załamana w dół po połaci do wieńca. Liczona jako belka P2–P3 o rozpiętości w rzucie.</p>
   <div class="pola">
+    <label>Szerokość b [cm]</label><input id="bb" type="number" step="5" value="${b0.b}">
+    <label>Wysokość h [cm]</label><input id="hh" type="number" step="5" value="${b0.h}">
+    <label>Rozpiętość P2–P3 w rzucie [m]</label><input id="L" type="number" step="0.05" value="${(p[2].x - p[1].x).toFixed(2)}">
     <label>Śnieg s<sub>k</sub> [kN/m²]</label><input id="sk" type="number" step="0.05" value="${o.sk}">
     <label>Współczynnik kształtu μ</label><input id="mi" type="number" step="0.05" value="${o.mi}">
     <label>Ciężar dachu [kN/m² połaci]</label><input id="g" type="number" step="0.05" value="${o.ciezar_dachu}">
-    <label>Szer. zbierania na kalenicę [m]</label><input id="b" type="number" step="0.05" value="${o.szer_zbierania}">
-    <label>Rozpiętość przęsła P2–P3 [m]</label><input id="L" type="number" step="0.05" value="${(p[2].x - p[1].x).toFixed(2)}">
-    <label>Ugięcie dopuszczalne L/</label><input id="ug" type="number" step="10" value="250">
-    <label>Rodzina profili</label><select id="rodz"><option>IPE</option><option>HEB</option><option>HEA</option></select>
+    <label>Szer. zbierania [m]</label><input id="b" type="number" step="0.05" value="${o.szer_zbierania}">
+    <label>Beton / stal</label><select id="mat"><option value="25">C25/30, B500</option><option value="30">C30/37, B500</option></select>
+    <label>Pokaż alternatywę stalową</label><select id="alt"><option value="0">Nie</option><option value="1">Tak</option></select>
   </div>
   <div class="wyniki" id="wyniki"></div>`;
   box.querySelectorAll('input,select').forEach(i => i.oninput = licz);
@@ -180,49 +183,56 @@ function rysujPropozycje() {
 
 function licz() {
   const v = id => parseFloat(document.getElementById(id).value);
-  const sk = v('sk'), mi = v('mi'), g = v('g') / Math.cos(30 * Math.PI / 180), b = v('b'), L = v('L'), ug = v('ug');
-  const rodz = document.getElementById('rodz').value;
+  const b = v('bb') / 100, h = v('hh') / 100, L = v('L'), sk = v('sk'), mi = v('mi'), bz = v('b');
+  const g = v('g') / Math.cos(30 * Math.PI / 180), fck = v('mat'), fcd = fck / 1.4 * 1000, fyd = 435e3;
+  const gw = b * h * 25, d = h - 0.045;
+  const qk = (sk * mi + g) * bz + gw, qd = 1.5 * sk * mi * bz + 1.35 * (g * bz + gw);
+  const M = qd * L * L / 8, V = qd * L / 2;
+  const mu = M / (b * d * d * fcd), muLim = 0.295;
+  const As = mu < muLim ? M / (fyd * d * (1 - 0.5 * (1 - Math.sqrt(1 - 2 * mu)))) * 1e4 : NaN;
+  const AsMin = Math.max(0.26 * 2.6 / 500, 0.0013) * b * d * 1e4;
+  const AsP = Math.max(As || 0, AsMin);
+  const prety = [12, 14, 16, 20].map(f => ({ f, n: Math.max(2, Math.ceil(AsP / (Math.PI * f * f / 400))) })).find(x => x.n <= Math.floor((b * 1000 - 70) / 40) + 1) || { f: 20, n: Math.ceil(AsP / 3.14) };
+  const Ld = L / d, Ldlim = 20;
+  const hPotrz = Math.ceil((L / Ldlim + 0.045) / 0.05) * 0.05;
   const p = prop.kalenica.podpory, Lb = p[1].x - p[0].x;
-  let wynik = null;
-  for (const [n, I, W, h, bf, kg] of PROFILE[rodz]) {
-    const gw = kg * 9.81 / 1000;
-    const qk = (sk * mi + g) * b + gw, qd = 1.5 * sk * mi * b + 1.35 * (g * b + gw);
-    const M = qd * L * L / 8, Wreq = M / 235e3 * 1e6;
-    const f = 5 * qk * L ** 4 / (384 * 210e6 * I * 1e-8) * 1000, fdop = L * 1000 / ug;
-    wynik = { n, I, W, h, bf, kg, qk, qd, M, Wreq, f, fdop, ok: W >= Wreq && f <= fdop };
-    if (wynik.ok) break;
-  }
-  const qdBez = 1.5 * sk * mi * b + 1.35 * g * b;
-  const R23 = wynik.qd * L / 2, R1 = qdBez * Lb / 2;
-  const hz = Math.ceil(L / 12 / 0.05) * 0.05;
+  const nosnosc = mu < muLim, ugiecie = Ld <= Ldlim;
+  const kl = nosnosc && ugiecie ? 'ok' : nosnosc ? 'uwaga' : 'zle';
   document.getElementById('wyniki').innerHTML = `
     <table>
-      <tr><td>Obciążenie obliczeniowe q<sub>d</sub></td><td>${zl(wynik.qd, 2)} kN/m</td></tr>
-      <tr><td>Moment M<sub>Ed</sub> (swobodnie podparta)</td><td>${zl(wynik.M, 1)} kNm</td></tr>
-      <tr><td>Wymagany W / dobrany W</td><td>${zl(wynik.Wreq, 0)} / ${zl(wynik.W, 0)} cm³</td></tr>
-      <tr><td>Ugięcie / dopuszczalne</td><td>${zl(wynik.f, 1)} / ${zl(wynik.fdop, 1)} mm</td></tr>
-      <tr><td>Reakcja P2 i P3 (obl.)</td><td>${zl(R23, 1)} kN</td></tr>
-      <tr><td>Reakcja P1 (wspornik ${zl(Lb, 2)} m, bez kosza)</td><td>≈ ${zl(R1, 1)} kN</td></tr>
-      <tr><td>Masa belki P1–P3</td><td>≈ ${zl(wynik.kg * (p[2].x - p[0].x), 0)} kg</td></tr>
+      <tr><td>Obciążenie obliczeniowe q<sub>d</sub> (z ciężarem belki)</td><td>${zl(qd, 2)} kN/m</td></tr>
+      <tr><td>Moment M<sub>Ed</sub> (swobodnie podparta)</td><td>${zl(M, 1)} kNm</td></tr>
+      <tr><td>Siła poprzeczna / reakcja P2 i P3</td><td>${zl(V, 1)} kN</td></tr>
+      <tr><td>Reakcja P1 (odcinek ${zl(Lb, 2)} m, bez kosza)</td><td>≈ ${zl((1.5 * sk * mi * bz + 1.35 * (g * bz + gw)) * Lb / 2, 1)} kN</td></tr>
+      <tr><td>Zbrojenie dołem potrzebne</td><td>${nosnosc ? zl(AsP, 1) + ' cm² → ' + prety.n + '×Ø' + prety.f : 'przekrój za mały'}</td></tr>
+      <tr><td>Smukłość L/d (ugięcie, orient. ≤ ${Ldlim})</td><td>${zl(Ld, 1)}</td></tr>
     </table>
-    <div class="werdykt">${wynik.ok ? 'Propozycja' : 'Za mało – żaden profil z listy nie spełnia warunków. Najbliższy'}: <b>${wynik.n}</b>, stal S235, ocynk ogniowy + malowanie.<br>
-    Alternatywa żelbetowa: belka ok. <b>25×${Math.round(hz * 100)} cm</b> (h ≈ L/12).</div>`;
-  rysujBelke(wynik);
+    <div class="werdykt">${kl === 'ok'
+      ? `Belka <b>${Math.round(b * 100)}×${Math.round(h * 100)} cm</b> wygląda wystarczająco: dołem ok. <b>${prety.n}×Ø${prety.f}</b>, górą konstrukcyjnie 2×Ø12, strzemiona Ø6–8.`
+      : kl === 'uwaga'
+      ? `Belka <b>${Math.round(b * 100)}×${Math.round(h * 100)} cm</b> przeniesie moment (dołem ok. <b>${prety.n}×Ø${prety.f}</b>), ale jest smukła – za duże ugięcie. Wysokość ok. <b>${Math.round(hPotrz * 100)} cm</b> albo ciągłość przez P2 / załamanie liczone jako rama u konstruktora.`
+      : `Przekrój <b>${Math.round(b * 100)}×${Math.round(h * 100)} cm</b> za mały na zginanie. Potrzeba ok. <b>${Math.round(b * 100)}×${Math.round(hPotrz * 100)} cm</b>.`}
+      <br>Załamanie belki przy końcu kalenicy: węzeł zbrojony jak naroże ramy (pręty dolne przeprowadzone i zakotwione) – do potwierdzenia przez konstruktora.</div>`;
+  rysujAlternatywe(document.getElementById('alt').value === '1', qd, qk, L);
 }
 
-function rysujBelke(w) {
+function rysujAlternatywe(pokaz, qd, qk, L) {
   const g = grupy.prop; g.clear();
-  const k = prop.kalenica, p = k.podpory, x0 = p[0].x - 0.12, x1 = p.at(-1).x + 0.1;
-  const h = w.h / 1000, bf = w.bf / 1000, tf = Math.max(0.008, h * 0.05), tw = Math.max(0.006, h * 0.03);
-  const mat = new THREE.MeshStandardMaterial({ color: KAT.prop.kolor, roughness: .5, metalness: .2 });
-  const dl = x1 - x0, z0 = k.gora_z;
-  const czesc = (sx, sy, sz, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat); m.position.set((x0 + x1) / 2, k.os_y, z); g.add(m); };
-  czesc(dl, bf, tf, z0 + tf / 2); czesc(dl, bf, tf, z0 + h - tf / 2); czesc(dl, tw, h - 2 * tf, z0 + h / 2);
+  const k = prop.kalenica, p = k.podpory, z0 = k.gora_z;
   const etyk = (txt, x, y, z, cls = '') => { const d = document.createElement('div'); d.className = 'etykieta ' + cls; d.textContent = txt; const o = new CSS2DObject(d); o.position.set(x, y, z); g.add(o); };
-  etyk(`${w.n} – belka kalenicowa`, (p[1].x + p[2].x) / 2, k.os_y, z0 + h + 0.35);
   p.forEach(s => etyk(s.nazwa.split(' – ')[0], s.x, k.os_y - 0.4, z0 - 0.25));
   etyk(`L = ${zl(p[2].x - p[1].x, 2)} m`, (p[1].x + p[2].x) / 2, k.os_y - 1.2, z0 - 0.1, 'wym');
   etyk(`${zl(p[1].x - p[0].x, 2)} m`, (p[0].x + p[1].x) / 2, k.os_y - 1.2, z0 - 0.1, 'wym');
+  etyk('Belka żelbetowa – analiza', (p[1].x + p[2].x) / 2 - 1, k.os_y, z0 + 0.75);
+  if (!pokaz) return;
+  let w;
+  for (const r of PROFILE.IPE) { const [n, I, W, h, bf] = r; const f = 5 * qk * L ** 4 / (384 * 210e6 * I * 1e-8) * 1000;
+    w = { n, h: h / 1000, bf: bf / 1000 }; if (W >= qd * L * L / 8 / 235e3 * 1e6 && f <= L * 4) break; }
+  const mat = new THREE.MeshStandardMaterial({ color: 0x2563eb, transparent: true, opacity: .55 });
+  const x0 = p[0].x - 0.12, x1 = p.at(-1).x + 0.1, dl = x1 - x0, tf = w.h * .06, y = k.os_y + 0.45;
+  for (const [sy, sz, z] of [[w.bf, tf, z0 + tf / 2], [w.bf, tf, z0 + w.h - tf / 2], [w.h * .04, w.h, z0 + w.h / 2]]) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(dl, sy, sz), mat); m.position.set((x0 + x1) / 2, y, z); g.add(m); }
+  etyk(`Alternatywa stalowa: ${w.n}`, (p[1].x + p[2].x) / 2, y, z0 + w.h + 0.3, 'wym');
 }
 
 function petla() { requestAnimationFrame(petla); controls.update(); renderer.render(scene, camera); labels.render(scene, camera); }
