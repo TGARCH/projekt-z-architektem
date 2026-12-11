@@ -318,3 +318,6 @@ body.naStarcie .wrap{padding-top:0}
 .element .sysStr .sRow{flex-direction:column;align-items:flex-start;gap:6px}
 .element .sysStr table th:nth-child(4),.element .sysStr table td:nth-child(4){display:none}
 .element .sysStr table{font-size:12px}
+.sysStr .sCel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}
+.sysStr .sCel .chip{cursor:pointer;font:inherit;font-size:13px}
+#opisWidok .sysStr table.obc th:first-child,#opisWidok .sysStr table.obc td:first-child{text-align:left}

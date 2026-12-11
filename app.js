@@ -520,13 +520,23 @@ function porownajStropy(el, P, C) {
     <div class="row sRow"><label class="sm">System <select class="sSys">${sys.map(S => `<option value="${S.id}">${esc(S.nazwa)}</option>`).join('')}</select></label>
     <label class="sm">Grubość <select class="sGr"></select></label>
     <label class="sm">Rozpiętość <input class="sLeff" type="range" min="2" max="10" step="0.05" value="${P.leff}"> <b class="sLv"></b></label></div>
+    <div class="row sCel"><span class="sm mut">Wybierz za mnie:</span><button class="chip" data-cel="t">najcieńszy</button><button class="chip" data-cel="g">najlżejszy</button><button class="chip" data-cel="k">najtańszy</button></div>
     <div class="sWyn"></div><div class="lab">Wszystkie systemy przy tej rozpiętości</div><div class="scroll sTab"></div>
     <p class="mut sm">Wstępne porównanie: obciążenia z zestawienia powyżej, zmienia się tylko ciężar własny stropu. Ceny netto (materiał + robocizna). Wynik nie przenosi się automatycznie na belki i nadproża – po zmianie w modelu wyeksportuj go ponownie.</p></details>`;
   const sSys = el.querySelector('.sSys'), sGr = el.querySelector('.sGr'), sL = el.querySelector('.sLeff');
   const grubosci = () => { const S = sys.find(x => x.id === sSys.value), akt = +sGr.value || P.t;
     sGr.innerHTML = S.grub.map(g => `<option value="${g}">${pl(g * 100, 1).replace(',0', '')} cm</option>`).join('');
     sGr.value = String(S.grub.reduce((a, g) => Math.abs(g - akt) < Math.abs(a - akt) ? g : a)); };
-  sSys.onchange = () => { grubosci(); rysuj(); }; sGr.onchange = rysuj;
+  sSys.onchange = () => { grubosci(); rysuj(); }; sGr.onchange = () => { el.querySelectorAll('[data-cel]').forEach(x => x.classList.remove('on')); rysuj(); };
+  el.querySelectorAll('[data-cel]').forEach(b => b.onclick = () => {        // najcieńszy / najlżejszy / najtańszy spośród rozwiązań, które przenoszą
+    const leff = +sL.value, pole = { t: 't', g: 'g', k: 'koszt' }[b.dataset.cel];
+    const kand = sys.flatMap(X => X.grub.map(g => ({ X, r: policz(X, g, leff) })).filter(o => o.r.wyk <= 100).slice(0, 1));
+    if (!kand.length) { el.querySelector('.sWyn').innerHTML = '<span class="zle">Żaden system nie przenosi obciążenia przy tej rozpiętości – potrzebna podpora pośrednia (podciąg, ściana).</span>'; return; }
+    const best = kand.reduce((a, o) => o.r[pole] < a.r[pole] - 1e-9 || (Math.abs(o.r[pole] - a.r[pole]) < 1e-9 && o.r.koszt < a.r.koszt) ? o : a);
+    sSys.value = best.X.id; grubosci(); sGr.value = String(best.r.t); rysuj();
+    el.querySelectorAll('[data-cel]').forEach(x => x.classList.toggle('on', x === b));
+    el.querySelector('.sWyn').insertAdjacentHTML('afterbegin', `<div class="sm"><b>${b.textContent[0].toUpperCase() + b.textContent.slice(1)}:</b> ${esc(best.X.nazwa)} ${pl(best.r.t * 100, 1).replace(',0', '')} cm</div>`);
+  });
   sL.oninput = () => { el.querySelector('.sLv').textContent = pl(+sL.value) + ' m'; rysuj(); };
   sGr.innerHTML = ''; grubosci(); sL.oninput();
 }
