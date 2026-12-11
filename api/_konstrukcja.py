@@ -221,6 +221,47 @@ def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=No
                          schemat=dict(typ='belka swobodnie podparta', leff=r(leff), qd=Tb['suma_obl']), wymiarowanie=wyn, wyniki=linie, przyjeto=przyj))
 
 
+def rozpietosc(plyta, podpory):
+    """Największy rozstaw podpór (ścian, belek, słupów) pod płytą w każdym kierunku; zwraca (leff, kierunek, ile kierunków z podporami)."""
+    (x0, y0, _), (x1, y1, _) = plyta['bbox']
+    wyn = {}
+    for kier, (a0, a1, b0, b1) in (('X', (x0, x1, y0, y1)), ('Y', (y0, y1, x0, x1))):
+        os_ = []
+        for e in podpory:
+            (ex0, ey0, _), (ex1, ey1, _) = e['bbox']
+            ea0, ea1, eb0, eb1 = (ex0, ex1, ey0, ey1) if kier == 'X' else (ey0, ey1, ex0, ex1)
+            if e['kat'] != 'slup' and (ea1 - ea0) > 0.6 * (eb1 - eb0): continue      # ściana/belka biegnie wzdłuż tego kierunku – nie podpiera go
+            if min(b1, eb1) - max(b0, eb0) < 0.1: continue                            # poza płytą w drugim kierunku
+            c = (ea0 + ea1) / 2
+            if a0 - 0.4 <= c <= a1 + 0.4: os_.append(min(max(c, a0), a1))
+        os_ = sorted(set(round(c, 1) for c in os_))
+        if len(os_) >= 2: wyn[kier] = (max(b - a for a, b in zip(os_, os_[1:])), len(os_) >= 3)
+    if not wyn:
+        return max(0.5, min(x1 - x0, y1 - y0)), '', 0, False
+    kier = min(wyn, key=lambda k: wyn[k][0])
+    return max(0.5, wyn[kier][0]), kier, len(wyn), wyn[kier][1]
+
+
+def plyta_zelbetowa(t, leff, qd, qk, beton, Z=ZALOZENIA, ciagla=False):
+    fck, fcd, fctm, Ecm = BETON[beton]
+    d = t - 0.02 - 0.005; b = 1.0
+    M = qd * leff ** 2 / (10 if ciagla else 8)
+    mu = min(M / (b * d ** 2 * fcd * 1000), 0.49)
+    xi = 1 - math.sqrt(1 - 2 * mu)
+    As = max(xi * d * fcd / Z['fyd'] * 1e4, max(0.26 * fctm / Z['fyk'], 0.0013) * d * 1e4)
+    fi, s_ = next(((f, sp) for f in (8, 10, 12, 14) for sp in (20, 15, 12.5, 10) if math.pi * (f / 10) ** 2 / 4 * 100 / sp >= As), (16, 10))
+    As_p = math.pi * (fi / 10) ** 2 / 4 * 100 / s_
+    x = As_p * Z['fyd'] / (100 * fcd)
+    MRd = As_p / 1e4 * Z['fyd'] * 1000 * (d - 0.4 * x / 100)
+    rho, rho0 = As / 1e4 / d, math.sqrt(fck) * 1e-3
+    ld_lim = 11 + 1.5 * math.sqrt(fck) * rho0 / rho + (3.2 * math.sqrt(fck) * (rho0 / rho - 1) ** 1.5 if rho < rho0 else 0) if rho <= rho0 else 11 + 1.5 * math.sqrt(fck) * rho0 / rho
+    ld_lim = min(ld_lim * (1.3 if ciagla else 1.0), 40.0)          # K = 1,3 przęsło skrajne płyty ciągłej
+    ld = leff / d
+    t_min = leff / ld_lim + 0.025
+    return dict(M=r(M), As=r(As), fi=fi, s=s_, As_prov=r(As_p), MRd=r(MRd), ld=r(ld, 1), ld_lim=r(ld_lim, 1), t_min=r(math.ceil(t_min * 100) / 100),
+                wyk_M=r(M / MRd * 100, 1), wyk_ld=r(ld / ld_lim * 100, 1))
+
+
 def tabela(wiersze):
     """wiersze: [(opis, char, γ)] → wiersze z wartością obliczeniową + suma."""
     out = [dict(opis=o, char=r(c), gf=g, obl=r(c * g)) for o, c, g in wiersze]
@@ -232,10 +273,13 @@ def oblicz(model, zalozenia=None):
     Z = {**ZALOZENIA, **(zalozenia or {})}
     E = [e for e in model.get('elementy', []) if e.get('konstr') != '-']
     stropy = [e for e in E if e['kat'] == 'strop' and e.get('bbox')]
+    jest_wieniec = lambda e: e.get('konstr') == 'W' or 'wieni' in (e.get('typ') or '').lower()
+    wience_str = [e for e in stropy if jest_wieniec(e)]                     # wieniec zamodelowany jako strop (pas)
+    stropy = [e for e in stropy if not jest_wieniec(e)]
     dachy = [e for e in E if e['kat'] == 'dach' and e.get('bbox')]
     belki = [e for e in E if e['kat'] == 'belka' and e.get('bbox')]
     sciany = [e for e in E if e['kat'] == 'sciana' and e.get('bbox')]
-    uwagi, uzyte = [], set()
+    uwagi, uzyte, uzyte_w = [], set(), set()
     SKALA_WYM[0] = ustal_skale(belki)
     przyciete = [b for b in belki if SKALA_WYM[0] and (b.get('wymiary') or {}).get('Długość') and wymiary(b)[0] < 0.9 * b['wymiary']['Długość'] * SKALA_WYM[0]]
     if przyciete: uwagi.append(f'{len(przyciete)} belek ma w modelu geometrię przyciętą przez połączenie ze ścianą (np. nadproże w murze) – wymiary wzięto z parametrów typu (b, h, Długość).')
@@ -270,9 +314,11 @@ def oblicz(model, zalozenia=None):
     pozycje, nr = [], 0
     for i, P in enumerate(poziomy):
         nr += 1
-        wience_pl = [s for s in P['el'] if s.get('konstr') == 'W']           # wieniec zrobiony jako pas stropu
+        wience_pl = [w for w in wience_str if min(x['bbox'][0][2] for x in P['el']) - 0.6 <= w['bbox'][1][2] <= P['z1'] + 0.1 and w['id'] not in uzyte_w]
+        uzyte_w.update(w['id'] for w in wience_pl)
         plyty = [s for s in P['el'] if s.get('konstr') != 'W'] or P['el']
-        glowna = max(plyty, key=lambda s: wymiary(s)[0] * wymiary(s)[1])
+        grube = [s_ for s_ in plyty if wymiary(s_)[2] >= 0.12] or plyty
+        glowna = max(grube, key=lambda s: wymiary(s)[0] * wymiary(s)[1])
         t = wymiary(glowna)[2]
         z_spod = min(s['bbox'][0][2] for s in P['el'])
         kond = P['el'][0].get('kondygnacja') or f'+{P["z1"]:.2f}'
@@ -302,19 +348,38 @@ def oblicz(model, zalozenia=None):
                         ('Obciążenie użytkowe – kat. A', Z['uzytkowe'], 1.5)])
         podp = []
         poz = dict(nr=f'POZ.{nr}', nazwa=nazwa, kondygnacja=kond, poziom=r(P['z1']), elementy=[s['id'] for s in P['el']], pod=podp)
-        podp.append(dict(nr=f'POZ.{nr}.1', nazwa='Płyta stropowa', elementy=[s['id'] for s in P['el']], obciazenia=T,
-                         wyniki=[f'Grubość płyty z modelu: {t*100:.0f} cm, powierzchnia ok. {pow_:.1f} m²',
-                                 f'Obciążenie obliczeniowe płyty qd = {T["suma_obl"]} kN/m², charakterystyczne qk = {T["suma_char"]} kN/m²'],
-                         przyjeto=f'Płytę żelbetową gr. {t*100:.0f} cm, beton {bet}, stal {Z["stal"]}. Zbrojenie wg obliczeń MES konstruktora.'))
+        podpory = [w for w in sciany if wymiary(w)[1] >= 0.18 and w['bbox'][1][2] > z_spod - 0.4 and w['bbox'][0][2] < z_spod - 0.5] + \
+                  [b for b in belki if abs(b['bbox'][1][2] - z_spod) < 0.3] + [c for c in E if c['kat'] == 'slup' and abs(c['bbox'][1][2] - z_spod) < 0.4]
+        leff, kier, ile_kier, ciagla = rozpietosc(glowna, podpory)
+        wp = plyta_zelbetowa(t, leff, T['suma_obl'], T['suma_char'], bet, Z, ciagla)
+        wyk_p = max(wp['wyk_M'], wp['wyk_ld']); stan_p = 'czerwony' if wyk_p > 100 else 'zolty' if wyk_p >= 70 else 'zielony'
+        linie_p = [f'Grubość płyty nośnej z modelu: {t*100:.0f} cm, powierzchnia ok. {pow_:.1f} m²',
+                   f'Rozpiętość obliczeniowa leff = {leff:.2f} m – ' + (f'największy rozstaw podpór ({kier}) z modelu' if ile_kier else 'brak podpór pod płytą w modelu – przyjęto krótszy wymiar płyty') + ('; płyta krzyżowo zbrojona – liczona bezpiecznie jako jednokierunkowa' if ile_kier == 2 else ''),
+                   f'Moment przęsłowy MEd = {wp["M"]} kNm/m (pasmo 1 m, ' + ('płyta ciągła – qd·l²/10' if ciagla else 'swobodnie podparta – qd·l²/8') + ')',
+                   f'Zbrojenie dolne potrzebne As = {wp["As"]} cm²/m – przyjęto ø{wp["fi"]} co {wp["s"]:.0f} cm (As = {wp["As_prov"]} cm²/m)',
+                   f'Nośność na zginanie: MEd = {wp["M"]} kNm < MRd = {wp["MRd"]} kNm ({wp["wyk_M"]}%)' if wp['M'] <= wp['MRd'] else f'Nośność na zginanie: MEd = {wp["M"]} kNm > MRd = {wp["MRd"]} kNm ({wp["wyk_M"]}%) – płyta za cienka',
+                   f'Ugięcie (smukłość wg EC2 7.4.2): l/d = {wp["ld"]} {"<" if wp["ld"] <= wp["ld_lim"] else ">"} {wp["ld_lim"]} ({wp["wyk_ld"]}%)']
+        przyj_p = f'Płytę żelbetową gr. {t*100:.0f} cm, beton {bet}, zbrojenie dolne ø{wp["fi"]} co {wp["s"]:.0f} cm {Z["stal"]}.' if stan_p != 'czerwony' else \
+                  f'Płyta gr. {t*100:.0f} cm niewystarczająca przy leff = {leff:.2f} m – pogrubić do ok. {wp["t_min"]*100:.0f} cm, dodać podciąg albo zmienić system stropu (np. gęstożebrowy, kanałowy).'
+        if stan_p == 'czerwony': uwagi.append(f'POZ.{nr}.1: płyta stropowa – element przeciążony (wykorzystanie {round(wyk_p)}%).')
+        podp.append(dict(nr=f'POZ.{nr}.1', nazwa=f'Płyta stropowa gr. {t*100:.0f} cm, leff = {leff:.2f} m', elementy=[s['id'] for s in P['el']], obciazenia=T,
+                         ok=stan_p != 'czerwony', wyk=wyk_p, stan=stan_p, stany={s_['id']: stan_p for s_ in plyty},
+                         schemat=dict(typ='płyta jednokierunkowa, pasmo 1 m', leff=r(leff), qd=T['suma_obl']), wymiarowanie=wp,
+                         wyniki=linie_p, przyjeto=przyj_p))
         # wieniec na ścianach nośnych pod stropem
         pod = [w for w in sciany if z_spod - 0.35 < w['bbox'][1][2] <= P['z1'] + 0.35 and w['bbox'][0][2] < z_spod - 0.5 and nosna(w)]
         dl = sum(wymiary(w)[0] for w in pod)
         wien = [b for b in belki if rodzaj_belki(b) == 'W' and abs(b['bbox'][1][2] - P['z1']) < 0.35] + wience_pl
         bw = max([wymiary(w)[1] for w in pod] or [0.25]); hw = max(t, 0.18)
-        if wien: bw, hw = (przekroj(wien[0])[1], przekroj(wien[0])[2]) if wien[0]['kat'] == 'belka' else (wymiary(wien[0])[1], wymiary(wien[0])[2])
+        if wien:
+            w0 = wien[0]; mt = re.search(r'(\d{2})\s*[x×]\s*(\d{2})', w0.get('typ') or '')
+            if w0['kat'] == 'belka': bw, hw = przekroj(w0)[1], przekroj(w0)[2]
+            elif mt: bw, hw = int(mt.group(1)) / 100, int(mt.group(2)) / 100
+            else: hw = wymiary(w0)[2]
         if pod or wien:
             podp.append(dict(nr=f'POZ.{nr}.2', nazwa='Wieniec', elementy=[w['id'] for w in wien] or [w['id'] for w in pod],
-                             wyniki=[f'Ściany nośne pod stropem: łączna długość ok. {dl:.1f} m' if pod else 'Wieniec z modelu'],
+                             stan='zielony' if wien else None, wyk=None, stany={w['id']: 'zielony' for w in wien},
+                             wyniki=([f'Ściany nośne pod stropem: łączna długość ok. {dl:.1f} m'] if pod else []) + (['Wieniec z modelu – element konstrukcyjny (ściąg obwodowy), zbrojenie minimalne; nie wymaga obliczeń statycznych'] if wien else ['Wieniec nie jest zamodelowany – przyjęty na ścianach nośnych']),
                              przyjeto=f'Wieniec żelbetowy {bw*100:.0f}/{hw*100:.0f} cm. Beton {bet}. Zbrojenie podłużne 4ø12 {Z["stal"]}, strzemiona ø8 co 25 cm.'))
         # nadproża i belki pod stropem: wierzch belki przy spodzie stropu (do 0,6 m niżej)
         pb = [b for b in belki if rodzaj_belki(b) != 'W' and poziom_belki.get(b['id']) == i and b['id'] not in uzyte]
