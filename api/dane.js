@@ -67,13 +67,21 @@ const czytaj = async rel => JSON.parse(await fs.readFile(path.join(KORZEN, rel.r
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   const q = req.query || {};
-  if (req.method === 'POST' && req.body?.akcja === 'konstrukcja') {   // administrator: włącz / wyłącz / przelicz obliczenia konstrukcji
+  if (req.method === 'POST' && ['konstrukcja', 'zalozenia'].includes(req.body?.akcja)) {   // administrator: włącz / wyłącz / przelicz obliczenia konstrukcji, zmień założenia
     const P = await prawa(req);
     if (!P.admin) return res.status(403).json({ blad: 'Tylko administrator' });
     const numer = String(req.body.numer || ''), wlacz = req.body.wlacz !== false;
     const idx = { ...(await indeksIfc(true)) };
     if (!idx[numer]) return res.status(404).json({ blad: 'Ten projekt nie ma jeszcze modelu z eksportu IFC.' });
     idx[numer] = { ...idx[numer], konstrukcja: wlacz ? new Date().toISOString() : null };
+    if (req.body.akcja === 'zalozenia') {             // tylko znane pola liczbowe (+ lokalizacja), reszta zostaje domyślna
+      const z = req.body.zalozenia || {}, ok = {};
+      for (const k of ['strefa_sniegu', 'wysokosc_npm', 'sk', 'mi', 'wykonczenie_stropu', 'sciany_dzialowe', 'uzytkowe', 'warstwy_stropodachu', 'warstwy_dachu', 'szer_zbierania'])
+        if (z[k] !== '' && z[k] != null && isFinite(+z[k])) ok[k] = +z[k];
+      if (typeof z.lokalizacja === 'string') ok.lokalizacja = z.lokalizacja.slice(0, 60);
+      if (typeof z.uzytkowe_z_pomieszczen === 'boolean') ok.uzytkowe_z_pomieszczen = z.uzytkowe_z_pomieszczen;
+      idx[numer].zalozenia = Object.keys(ok).length ? ok : null;
+    }
     await put('ifc/indeks.json', JSON.stringify(idx, null, 1), { access: 'private', allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 });
     IDX = { t: Date.now(), v: idx };
     if (!wlacz) return res.json({ ok: true, wlaczona: false });

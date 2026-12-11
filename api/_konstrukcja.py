@@ -14,7 +14,8 @@ from datetime import datetime, timezone
 
 # ── założenia domyślne (Katowice, 200–300 m n.p.m.) – można nadpisać per projekt ──────────────
 ZALOZENIA = dict(
-    lokalizacja='Katowice', strefa_sniegu=2, sk=0.9, mi=0.8,           # PN-EN 1991-1-3, strefa 2
+    lokalizacja='Katowice', strefa_sniegu=2, wysokosc_npm=300, sk=0.9, mi=0.8,   # PN-EN 1991-1-3, strefa 2
+    uzytkowe_z_pomieszczen=True,  # obciążenie użytkowe wg nazw pomieszczeń nad stropem
     wykonczenie_stropu=1.5,     # posadzka + wylewka + tynk [kN/m²]
     sciany_dzialowe=0.8,        # zastępczo za ścianki działowe [kN/m²]
     uzytkowe=2.0,               # kat. A – mieszkalne [kN/m²]
@@ -218,7 +219,10 @@ def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=No
                 sug = 'żelbet monolityczny (rozpiętość lub obciążenie poza typowym zakresem prefabrykatów)'
             linie.append('Sugestia: ' + sug + ('.' if sug.startswith('żelbet') else '. Dobór prefabrykatu: z tablicy producenta dla qd = ' + f'{q:.2f} kN/m i światła ok. {max(0.5, L - 0.5):.2f} m.'))
         if stan == 'czerwony': uwagi.append(f'POZ.{nr}.{k}: {nz} {B*100:.0f}/{H*100:.0f} cm – element przeciążony, wykorzystanie {"ponad 100" if wyk >= 999 else round(wyk)}%.')
-        podp.append(dict(nr=f'POZ.{nr}.{k}', nazwa=tytul, elementy=[b['id'] for b in gr], obciazenia=Tb, ok=bool(wyn.get('ok')), wyk=wyk, stan=stan, stany=stany_el,
+        bez_wl = [w for w in Tb['wiersze'] if not w['opis'].startswith('Ciężar własny')]
+        belka = dict(L=r(L), leff=r(leff), b=r(B, 3), h=r(H, 3), mat=mat, rodz=rodz,
+                     qd=r(sum(w['obl'] for w in bez_wl)), qk=r(sum(w['char'] for w in bez_wl))) if mat in ('beton', 'drewno') else None
+        podp.append(dict(nr=f'POZ.{nr}.{k}', nazwa=tytul, elementy=[b['id'] for b in gr], obciazenia=Tb, ok=bool(wyn.get('ok')), wyk=wyk, stan=stan, stany=stany_el, belka=belka,
                          schemat=dict(typ='belka swobodnie podparta', leff=r(leff), qd=Tb['suma_obl']), wymiarowanie=wyn, wyniki=linie, przyjeto=przyj))
 
 
@@ -293,6 +297,53 @@ def mur_nosnosc(w, t, h, N1, N2):
                 opis=f'{rodzaj}, fb = {fb:g} MPa' + (' (z modelu)' if fb_model else ' (przyjęto do sprawdzenia)'))
 
 
+# obciążenia użytkowe wg przeznaczenia pomieszczenia (PN-EN 1991-1-1, górne wartości z zakresów – do potwierdzenia z konstruktorem)
+UZYTKOWE = [(r'gara[zż]|post[oó]j|parking|wiata', 2.5, 'garaż, kat. F'), (r'balkon|loggi|taras', 4.0, 'balkon / taras, kat. A'),
+            (r'schod|klatk', 3.0, 'schody, kat. A'), (r'sklep|handl|usług|uslug|lokal', 4.0, 'handel i usługi, kat. D1'),
+            (r'biur|gabinet|pracowni|kancelari', 3.0, 'biuro, kat. B'), (r'strych|nieużytk|nieuzytk', 1.0, 'strych / poddasze nieużytkowe'),
+            (r'sala|jadalnia zbior|świetlic|swietlic', 4.0, 'sala zgromadzeń, kat. C')]
+
+def uzytkowe_pomieszczenia(E, z_wierzch, plyta, Z):
+    """Najbardziej obciążone pomieszczenie stojące na stropie (podłoga przy wierzchu płyty, w obrysie płyty)."""
+    (x0, y0, _), (x1, y1, _) = plyta['bbox']; wyn = []
+    for e in E:
+        if e['kat'] != 'pomieszczenie' or not e.get('bbox'): continue
+        (a0, b0, c0), (a1, b1, _) = e['bbox']
+        if not (z_wierzch - 0.2 <= c0 <= z_wierzch + 0.4): continue
+        if min(x1, a1) - max(x0, a0) < 0.3 or min(y1, b1) - max(y0, b0) < 0.3: continue
+        nazwa = (e.get('komentarz') or '').split(' – ')[0]
+        q, op = next(((q, op) for wz, q, op in UZYTKOWE if re.search(wz, nazwa.lower())), (Z['uzytkowe'], 'mieszkalne, kat. A'))
+        wyn.append((q, op, nazwa))
+    return max(wyn, key=lambda x: x[0]) if wyn else None
+
+
+def opis_konstrukcji(model, Z, pozycje, uwagi):
+    """Opis techniczny konstrukcji (wstępny) złożony z wyników obliczeń – układ jak w opisie PT konstrukcji."""
+    pod = [q for P in pozycje for q in P['pod']]
+    grupa = lambda f: [q for q in pod if f(q)]
+    def zd(qs):
+        g = {}
+        for q in qs: g.setdefault(q['przyjeto'], []).append(q['nr'])
+        return ' '.join(f'{", ".join(n) if len(n) <= 3 else f"{n[0]} … {n[-1]} ({len(n)} poz.)"}: {t}' for t, n in g.items())
+    uz = sorted({w['opis'] for q in pod for w in (q.get('obciazenia') or {}).get('wiersze', []) if w['opis'].startswith('Obciążenie użytkowe')})
+    uz_txt = '; '.join(u.replace('Obciążenie użytkowe – ', '') for u in uz) or f"kat. A {Z['uzytkowe']} kN/m²"
+    sek = [
+        ('1. Przedmiot opracowania', f'Wstępne rozwiązania konstrukcyjne budynku opracowane na podstawie modelu BIM ({model.get("zrodlo") or "model z Revita"}). Opracowanie służy do koordynacji projektu architektonicznego i jako materiał wyjściowy dla projektanta konstrukcji.'),
+        ('2. Podstawa opracowania', 'Model BIM projektu; PN-EN 1990 (podstawy projektowania), PN-EN 1991-1-1 (ciężar własny i obciążenia użytkowe), PN-EN 1991-1-3 (śnieg), PN-EN 1992-1-1 (konstrukcje z betonu), PN-EN 1995-1-1 (konstrukcje drewniane), PN-EN 1996-1-1 (konstrukcje murowe).'),
+        ('3. Założenia i obciążenia', f'Lokalizacja: {Z.get("lokalizacja", "")}, strefa obciążenia śniegiem {Z["strefa_sniegu"]}, sk = {Z["sk"]} kN/m², współczynnik kształtu dachu μ = {Z["mi"]}. '
+            f'Ciężary własne przegród wg warstw typów z modelu; wykończenie stropów {Z["wykonczenie_stropu"]} kN/m², obciążenie zastępcze od ścianek działowych {Z["sciany_dzialowe"]} kN/m². '
+            f'Obciążenia użytkowe: {uz_txt}. '
+            f'Współczynniki częściowe: γG = {Z["gamma_G"]}, γQ = {Z["gamma_Q"]}. Stal zbrojeniowa {Z["stal"]}.'),
+        ('4. Stropy', zd(grupa(lambda q: 'Płyta' in q['nazwa'])) or 'Brak stropów w modelu.'),
+        ('5. Wieńce', zd(grupa(lambda q: q['nazwa'] == 'Wieniec')) or 'Brak.'),
+        ('6. Ściany nośne', zd(grupa(lambda q: q.get('mur'))) or 'Brak ścian murowanych pod stropami w modelu.'),
+        ('7. Nadproża, belki i podciągi', zd(grupa(lambda q: q.get('belka'))) or 'Brak.'),
+        ('8. Uwagi', ' '.join(uwagi) or 'Brak uwag.'),
+        ('9. Zastrzeżenie', 'Opracowanie ma charakter koncepcyjny i nie zastępuje projektu konstrukcji wykonanego i podpisanego przez projektanta z uprawnieniami. Wszystkie rozwiązania do weryfikacji przez konstruktora.'),
+    ]
+    return [dict(tytul=t, tekst=x) for t, x in sek]
+
+
 def tabela(wiersze):
     """wiersze: [(opis, char, γ)] → wiersze z wartością obliczeniową + suma."""
     out = [dict(opis=o, char=r(c), gf=g, obl=r(c * g)) for o, c, g in wiersze]
@@ -300,8 +351,21 @@ def tabela(wiersze):
     return dict(wiersze=out, suma_char=r(sc), suma_obl=r(so), gf_sr=r(so / sc if sc else 1))
 
 
+def sk_strefa(strefa, A):
+    """Wartość charakterystyczna obciążenia śniegiem gruntu wg PN-EN 1991-1-3 (załącznik krajowy)."""
+    s = int(strefa)
+    if s == 1: return round(max(0.7, 0.007 * A - 1.4), 2)
+    if s == 2: return 0.9
+    if s == 3: return round(max(1.2, 0.006 * A - 0.6), 2)
+    if s == 4: return 1.6
+    return round(max(2.0, 0.93 * math.exp(0.00134 * A)), 2)
+
+
 def oblicz(model, zalozenia=None):
-    Z = {**ZALOZENIA, **(zalozenia or {})}
+    zalozenia = dict(zalozenia or {})
+    if 'sk' not in zalozenia and ('strefa_sniegu' in zalozenia or 'wysokosc_npm' in zalozenia):
+        zalozenia['sk'] = sk_strefa(zalozenia.get('strefa_sniegu', ZALOZENIA['strefa_sniegu']), zalozenia.get('wysokosc_npm', ZALOZENIA['wysokosc_npm']))
+    Z = {**ZALOZENIA, **zalozenia}
     E = [e for e in model.get('elementy', []) if e.get('konstr') != '-']
     stropy = [e for e in E if e['kat'] == 'strop' and e.get('bbox')]
     jest_wieniec = lambda e: e.get('konstr') == 'W' or 'wieni' in (e.get('typ') or '').lower()
@@ -368,6 +432,7 @@ def oblicz(model, zalozenia=None):
             g_wl = sum(g * ciezar_warstwy(m) for m, g in ws)
             opis_wl = 'Strop wg warstw typu: ' + ', '.join(f'{m} {g*100:.1f} cm' for m, g in ws if g > 0)
             if tk: t = tk
+        uz = uzytkowe_pomieszczenia(E, P['z1'], glowna, Z) if Z.get('uzytkowe_z_pomieszczen', True) else None
         if najwyzszy:
             sn = Z['mi'] * Z['sk']
             T = tabela(([] if z_warstw else [('Warstwy stropodachu (ocieplenie, pokrycie, tynk)', Z['warstwy_stropodachu'], 1.35)]) + [
@@ -377,7 +442,7 @@ def oblicz(model, zalozenia=None):
             T = tabela(([] if z_warstw else [('Warstwy wykończeniowe (posadzka, wylewka, tynk)', Z['wykonczenie_stropu'], 1.35)]) + [
                         (opis_wl, g_wl, 1.35),
                         ('Ścianki działowe (obciążenie zastępcze)', Z['sciany_dzialowe'], 1.5),
-                        ('Obciążenie użytkowe – kat. A', Z['uzytkowe'], 1.5)])
+                        ((f'Obciążenie użytkowe – {uz[1]} (pom. {uz[2]})' if uz else 'Obciążenie użytkowe – kat. A' + (' (brak pomieszczeń nad stropem w modelu)' if Z.get('uzytkowe_z_pomieszczen', True) else '')), uz[0] if uz else Z['uzytkowe'], 1.5)])
         podp = []
         poz = dict(nr=f'POZ.{nr}', nazwa=nazwa, kondygnacja=kond, poziom=r(P['z1']), elementy=[s['id'] for s in P['el']], pod=podp)
         podpory = [w for w in sciany if wymiary(w)[1] >= 0.18 and w['bbox'][1][2] > z_spod - 0.4 and w['bbox'][0][2] < z_spod - 0.5] + \
@@ -523,8 +588,9 @@ def oblicz(model, zalozenia=None):
     if dach_skosny: uwagi.append('Dach skośny – więźba dachowa liczona osobno (następny etap).')
     nieozn = [b for b in belki if rodzaj_belki(b) == 'B' and not b.get('konstr')]
     if nieozn: uwagi.append(f'{len(nieozn)} belek bez oznaczenia – policzono jako belki; nadproża oznacz „KONSTR: N” albo nazwą typu „Nadproże…”.')
+    opis = opis_konstrukcji(model, Z, pozycje, uwagi)
     stany = {i: st for P in pozycje for q in P['pod'] for i, st in (q.get('stany') or {}).items()}
     przec = [i for i, st in stany.items() if st == 'czerwony']
     return dict(data=datetime.now(timezone.utc).isoformat(timespec='seconds'), zrodlo=model.get('zrodlo'),
-                zalozenia=Z, pozycje=pozycje, uwagi=uwagi, przeciazone=przec, stany=stany, progi=dict(zielony='< 70%', zolty='70–100%', czerwony='> 100% – przeciążony'),
+                zalozenia=Z, pozycje=pozycje, uwagi=uwagi, opis=opis, przeciazone=przec, stany=stany, progi=dict(zielony='< 70%', zolty='70–100%', czerwony='> 100% – przeciążony'),
                 zastrzezenie='Obliczenia wstępne, koncepcyjne – do weryfikacji przez konstruktora. Nie zastępują projektu konstrukcji.')

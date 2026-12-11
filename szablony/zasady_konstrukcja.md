@@ -25,6 +25,20 @@ Przy prostych tematach (np. dach nad garażem) po prostu go nie włączasz.
 
 Numeracji pozycji nie nadajesz – robi się sama.
 
+## Jak modelować, żeby liczyło się poprawnie
+- **Wieniec** – najprościej jako strop o grubości wieńca (np. 25 cm), z „wieniec” w nazwie typu (np. `00_wieniec 25x25`) albo
+  `KONSTR: W`. Taki strop nie jest liczony jako płyta i nie tworzy osobnego poziomu.
+- **Nadproże** – rama konstrukcyjna z „Nadproże” w nazwie typu (albo `KONSTR: N`). Wymiary b/h/długość biorę z parametrów typu,
+  więc przycięcie belki przez połączenie ze ścianą nie psuje obliczeń. Nie zmieniaj h we wspólnym typie dla jednego nadproża –
+  zrób nowy typ.
+- **Ściany nośne** – zaznaczona „Konstrukcyjna” (albo warstwa nośna w typie). Grubość nośna = warstwa konstrukcyjna typu.
+- **Belki pod stropem** – szerokość zbierania liczę z geometrii: po połowie rozpiętości stropu z obu stron (do najbliższej
+  równoległej ściany/belki/rzędu słupów, a od strony bez podpory – do krawędzi płyty). Belka bez stropu nad sobą = dach/ponad stropami.
+- **Pomieszczenia** – nazwy pomieszczeń decydują o obciążeniu użytkowym stropu pod nimi: garaż 2,5 · taras/balkon 4,0 ·
+  schody/klatka 3,0 · biuro/gabinet/pracownia 3,0 · sklep/usługi 4,0 · sala 4,0 · strych/nieużytkowe 1,0 · pozostałe – mieszkalne 2,0 kN/m²
+  (PN-EN 1991-1-1, do potwierdzenia z konstruktorem). Na stropie liczy się najbardziej obciążone pomieszczenie. Eksportuj pomieszczenia.
+- **Słupy** – dociągnij podstawę i wierzch do elementów, na których stoją (przyda się przy obciążeniach punktowych).
+
 ## Układ obliczeń (wzór: Statyk, proj. 250207)
 - Pozycje od góry do dołu: POZ.1 stropodach, potem kolejne stropy. W każdej: płyta, wieniec, nadproża i belki pod tym stropem.
 - Każda pozycja: zestawienie obciążeń (char. · γf = obl.) → schemat statyczny → wyniki → wymiarowanie → **Przyjęto**.
@@ -34,6 +48,15 @@ Numeracji pozycji nie nadajesz – robi się sama.
 ## Kolory wykorzystania (jak w grze z kratownicami)
 - zielony < 70 %, żółty 70–100 %, czerwony > 100 % – przeciążony. Widać je w raporcie i w modelu 3D (Konstrukcja → Model 3D).
 
+## Na stronie obliczeń
+- **Założenia projektu – zmień i przelicz** (administrator): strefa śniegowa i wysokość n.p.m. (sk liczy się sam), μ dachu, użytkowe,
+  ścianki działowe, wykończenie stropu, warstwy dachu. Zapisują się przy projekcie i obowiązują też przy kolejnych eksportach.
+- **Opis konstrukcji – wstępny**: podstawa, założenia, stropy, wieńce, ściany, nadproża i belki – składa się z obliczeń.
+- **Pobierz PDF**: raport z opisem do druku/PDF (w oknie drukowania wybierz „Zapisz jako PDF”).
+- Porównania na żywo: strop (monolit / Filigran / gęstożebrowy / kanałowy), ściana (ceramika / silikat / beton komórkowy / żelbet),
+  nadproże (żelbet monolityczny / 2×IPE / prefabrykowane L19) – przyciski najtańsze, najniższe/najcieńsze, najszybsze.
+- Kliknięcie elementu w modelu 3D pokazuje jego pozycję obliczeń i porównanie.
+
 ## Założenia domyślne
 Katowice: śnieg strefa 2, sk = 0,9 kN/m², μ = 0,8; wykończenie stropu 1,5; ścianki działowe 0,8; użytkowe 2,0 kN/m² (kat. A);
 warstwy stropodachu 1,2 kN/m²; szerokość zbierania na belki 2,5 m; stal B500SP; wymiarowanie uproszczone wg PN-EN 1992-1-1.
@@ -41,5 +64,5 @@ warstwy stropodachu 1,2 kN/m²; szerokość zbierania na belki 2,5 m; stal B500S
 **Obliczenia wstępne, koncepcyjne – do weryfikacji przez konstruktora. Nie zastępują projektu konstrukcji.**
 
 ## Następne etapy
-Słupy i ściany (sumowanie obciążeń z kondygnacji), fundamenty, więźba dachowa, porównanie systemów stropów (gęstożebrowy,
-kanałowy, monolityczny) z kosztem, koszt budowy i EP po każdym eksporcie.
+Wsporniki, obciążenia punktowe (słup na belce), słupy i ławy fundamentowe, wiatr i sztywność budynku, tablice producentów
+(Teriva, kanałowe, L19), więźba dachowa; potem instalacje sanitarne i elektryczne.

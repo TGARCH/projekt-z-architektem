@@ -321,3 +321,14 @@ body.naStarcie .wrap{padding-top:0}
 .sysStr .sCel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}
 .sysStr .sCel .chip{cursor:pointer;font:inherit;font-size:13px}
 #opisWidok .sysStr table.obc th:first-child,#opisWidok .sysStr table.obc td:first-child{text-align:left}
+
+/* obliczenia: założenia, opis, druk PDF */
+.oblPas{justify-content:flex-end;margin:0 0 6px}
+.zalForm,.opisK{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:10px 0}
+.zalForm summary,.opisK summary{cursor:pointer;font-weight:600}
+.zf{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:10px;align-items:center}
+.zf label{display:flex;gap:6px;align-items:center}.zf input[type=number]{width:80px;font:inherit}.zf input:not([type]){font:inherit}
+.zf .row,.zf p{flex-basis:100%;margin:0}
+.opisK h4{margin:12px 0 4px;font-size:14px}.opisK p{margin:0 0 6px;font-size:13.5px;line-height:1.5}
+@media print{body.drukObl .chipy,body.drukObl .legenda,body.drukObl .oblPas,body.drukObl .zalForm,body.drukObl .sysStr,body.drukObl .legKon .chip,body.drukObl .parts,body.drukObl header.top,body.drukObl footer{display:none!important}
+body.drukObl #opisWidok .lead{display:block!important}body.drukObl .poz{break-inside:avoid}body.drukObl .opisK{border:0;padding:0}body.drukObl summary{list-style:none}}
