@@ -423,9 +423,14 @@ async function trasa() {
   await wczytaj({ ...b, numer: p.numer, nazwa: p.nazwa, technologia: p.technologia, klucz: p.numer + '/' + br }); resize();
   if (!petlaStart) { petlaStart = true; petla(); }
   if (br === 'architektura') panelPowiazania(pp, p, () => dane(b.model));
-  if (br === 'konstrukcja' && b.obliczenia) kolorujWykorzystanie(await dane(b.obliczenia).catch(() => null));
+  OBL.W = null;
+  if (br === 'konstrukcja' && b.obliczenia) {
+    const [W, C] = await Promise.all([dane(b.obliczenia).catch(() => null), dane('data/cennik.json').catch(() => [])]);
+    Object.assign(OBL, { W, C, nr: p.numer }); kolorujWykorzystanie(W);
+  }
 }
 // ---------- obliczenia wstępne konstrukcji: kolory wykorzystania jak w grze z kratownicami ----------
+const OBL = { W: null, C: [], nr: '' };          // obliczenia wstępne bieżącego projektu – do klikania w 3D
 const STAN = { zielony: [0x16a34a, '< 70%'], zolty: [0xeab308, '70–100%'], czerwony: [0xdc2626, '> 100% – przeciążony'] };
 function kolorujWykorzystanie(W) {
   if (!W) return;
@@ -436,7 +441,7 @@ function kolorujWykorzystanie(W) {
     else if (['sciana', 'strop', 'dach', 'okno', 'drzwi', 'wyposazenie', 'pomieszczenie', 'teren', 'inne'].includes(m.userData.kat)) { m.material.transparent = true; m.material.opacity = .18; m.material.depthWrite = false; }
     m.material.needsUpdate = true;
   }
-  document.getElementById('wkNaglowek').innerHTML = `<div class="legKon">${Object.entries(STAN).map(([k, [c, t]]) => `<span><i style="background:#${c.toString(16).padStart(6, '0')}"></i>${t}</span>`).join('')} <span class="mut sm">wykorzystanie nośności / ugięcia</span></div>`;
+  document.getElementById('wkNaglowek').innerHTML = `<div class="legKon">${Object.entries(STAN).map(([k, [c, t]]) => `<span><i style="background:#${c.toString(16).padStart(6, '0')}"></i>${t}</span>`).join('')} <span class="mut sm">wykorzystanie nośności / ugięcia · kliknij element, żeby zobaczyć jego obliczenia</span></div>`;
 }
 const pl = (x, d = 2) => x == null ? '' : Number(x).toLocaleString('pl-PL', { minimumFractionDigits: d, maximumFractionDigits: d });
 const plTxt = t => String(t).replace(/(\d)\.(\d)/g, '$1,$2');
@@ -677,6 +682,16 @@ function zaznacz(o) {
   d.innerHTML = `<h4>${e.komentarz}</h4><div>${e.typ ?? ''}${e.material ? ' · ' + e.material : ''}</div>
     <table><tr><td>Klasa</td><td>${esc(String(e.ifc || "").replace(/^Ifc/, ""))}</td></tr>
     <tr><td>Rzędne (lokalnie)</td><td>${zl(mn[2], 2)} – ${zl(mx[2], 2)} m</td></tr>${e.pomieszczenie ? `<tr><td>Pomieszczenie</td><td>${esc(e.pomieszczenie)}</td></tr>` : ''}${e.kat === 'elektryka' ? `<tr><td>Wysokość montażu</td><td>${e.wys_montazu != null ? zl(e.wys_montazu, 2) + ' m' : '–'}</td></tr><tr><td>Obwód / Panel</td><td>${esc(e.obwod || '–')} / ${esc(e.panel || '–')}</td></tr>` : ''}${wiersze}</table>`;
+  // obliczenia wstępne konstrukcji: pozycja klikniętego elementu
+  const q = OBL.W?.pozycje.flatMap(P => P.pod).find(x => (x.elementy || []).includes(e.id));
+  if (q) {
+    const stEl = OBL.W.stany?.[e.id] || q.stan;
+    d.insertAdjacentHTML('afterbegin', `<div class="poz elPoz ${stEl ? 'st-' + stEl : ''}"><h3>${esc(q.nr)} ${esc(plTxt(q.nazwa))}${q.wyk != null ? ` <span class="wyk">${q.wyk >= 999 ? 'przekrój za mały' : pl(q.wyk, 0) + '%'}</span>` : ''}</h3>
+      ${q.wyniki?.length ? `<ul>${q.wyniki.map(x => `<li class="${/ > |za mały|nie spełniony/.test(x) ? 'zle' : ''}">${esc(plTxt(x))}</li>`).join('')}</ul>` : ''}
+      <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p>${q.plyta ? '<div class="sysStr"></div>' : ''}
+      <a class="chip" href="#/projekt/${encodeURIComponent(OBL.nr)}/konstrukcja/obliczenia">Pełne obliczenia →</a></div>`);
+    if (q.plyta) porownajStropy(d.querySelector('.sysStr'), q.plyta, OBL.C || []);
+  }
 }
 
 // ---------- uwagi ----------

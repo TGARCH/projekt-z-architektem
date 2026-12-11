@@ -305,3 +305,16 @@ body.naStarcie .wrap{padding-top:0}
 .sysStr tr.akt td{font-weight:600}
 .sysStr .zle{color:#dc2626}
 .sysStr table.obc th:first-child,.sysStr table.obc td:first-child{text-align:left}
+
+.element .elPoz{border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:8px 10px;margin:0 0 10px;font-size:13px}
+.element .elPoz h3{font-size:14px;margin:0 0 6px}
+.element .elPoz ul{margin:4px 0;padding-left:16px}
+.element .elPoz li.zle{color:#dc2626;font-weight:600}
+.element .elPoz .przyj{margin:6px 0;padding:6px 8px;border-radius:6px;background:color-mix(in srgb,var(--line) 45%,transparent)}
+.element .elPoz h3 .wyk{font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;color:#fff;background:var(--mut)}
+.element .elPoz.st-zielony{border-left-color:#16a34a}.element .elPoz.st-zielony h3 .wyk{background:#16a34a}
+.element .elPoz.st-zolty{border-left-color:#eab308}.element .elPoz.st-zolty h3 .wyk{background:#ca8a04}
+.element .elPoz.st-czerwony{border-left-color:#dc2626}.element .elPoz.st-czerwony h3 .wyk{background:#dc2626}
+.element .sysStr .sRow{flex-direction:column;align-items:flex-start;gap:6px}
+.element .sysStr table th:nth-child(4),.element .sysStr table td:nth-child(4){display:none}
+.element .sysStr table{font-size:12px}
