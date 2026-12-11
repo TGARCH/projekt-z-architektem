@@ -444,6 +444,8 @@ def oblicz(model, zalozenia=None):
             if stan_m == 'czerwony': uwagi.append(f'POZ.{nr}.{len(podp)+1}: ściany murowane – za słaby element murowy, potrzebne fb ≥ {wm["fb_min"]} MPa.')
             podp.append(dict(nr=f'POZ.{nr}.{len(podp)+1}', nazwa=f'Ściany murowane pod stropem – {wm["rodzaj"]} {wm["t"]*100:.0f} cm', elementy=[w['id'] for w in mur],
                              ok=stan_m != 'czerwony', wyk=wyk_m, stan=stan_m, stany={w['id']: stan_m for w in mur},
+                             mur=dict(N0=r(N1 - Nsl), Nsl=r(Nsl), h=r(hw_), pow=r(sum(wymiary(w)[0] for w in mur) * hw_, 1), wewn=wewn,
+                                      t=r(wm['t'], 3), rodzaj=wm['rodzaj'], fb=wm['fb_przyj']),
                              obciazenia=tabela([(f'Reakcja stropu [{T["suma_obl"]:.2f}·{leff:.2f}/2' + ('·2]' if wewn else ']'), R, 1.0), (f'Wieniec {bw*100:.0f}/{hw*100:.0f}', g_wien, 1.35),
                                                 (f'Ściana h = {hw_:.2f} m', g_sc, 1.35)] + ([('Z wyższych kondygnacji', N1 - Nsl, 1.0)] if N1 - Nsl > 0.01 else [])),
                              wyniki=linie_m, przyjeto=przyj_m))
