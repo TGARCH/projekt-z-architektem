@@ -161,7 +161,7 @@ def szer_zbierania(b, belki, Z):
     return min(Z['szer_zbierania'] * 2, sum(v / 2 for v in zn) + (zn[0] / 2 if len(zn) == 1 else 0)), True
 
 
-def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=None):
+def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=None, szer_fn=None):
     grupy = defaultdict(list)
     for b in pb:
         L, B, H = przekroj(b)
@@ -175,7 +175,8 @@ def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=No
         nz = {'N': 'Nadproże', 'P': 'Podciąg', 'B': 'Belka'}[rodz] + (' drewniane' if mat == 'drewno' and rodz == 'N' else ' drewniany' if mat == 'drewno' and rodz == 'P' else ' drewniana' if mat == 'drewno' else '')
         def licz(b):
             L = przekroj(b)[0]; leff = max(0.5, L - 0.25 if L > 1.2 else L)
-            szer, z_mod = (Z['szer_zbierania'], False) if rodz == 'N' else szer_zbierania(b, wszystkie, Z)   # nadproża stoją parami w murze – rozstaw nie ma sensu
+            if szer_fn: szer, z_mod = szer_fn(b)                     # połowa rozpiętości stropu po obu stronach belki
+            else: szer, z_mod = (Z['szer_zbierania'], False) if rodz == 'N' else szer_zbierania(b, wszystkie, Z)
             nad = max(0.0, z_spod - b['bbox'][1][2]) if z_spod is not None else 0
             T = obciazenie(B, H, mat, szer, nad)
             wyn = belka_drewniana(B, H, leff, T['suma_obl'], T['suma_char'], Z) if mat == 'drewno' else belka_zelbetowa(B, H, leff, T['suma_obl'], T['suma_char'], klasa_betonu(b.get('material')), Z)
@@ -188,7 +189,7 @@ def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=No
         stany_el = {i: ('czerwony' if v[6] > 100 else 'zolty' if v[6] >= 70 else 'zielony') for i, v in wyniki.items()}
         tytul = f'{nz} {B*100:.0f}/{H*100:.0f} cm, l = {L:.2f} m' + (f' ({len(gr)} szt., miarodajna)' if len(gr) > 1 else '')
         linie = [f'Rozpiętość obliczeniowa leff = {leff:.2f} m (belka swobodnie podparta)',
-                 f'Szerokość zbierania {szer:.2f} m – ' + ('z rozstawu belek w modelu' if z_mod else 'założona' + ('' if rodz == 'N' else ' (brak sąsiednich belek)')),
+                 f'Szerokość zbierania {szer:.2f} m – ' + (z_mod if isinstance(z_mod, str) else 'z rozstawu belek w modelu' if z_mod else 'założona' + ('' if rodz == 'N' else ' (brak sąsiednich belek)')),
                  f'Moment przęsłowy MEd = {wyn["M"]} kNm, siła poprzeczna VEd = {wyn["V"]} kN']
         if mat == 'drewno':
             linie += [f'Zginanie: σm,d = {wyn["sig"]} MPa {"<" if wyn["sig"] <= wyn["fmd"] else ">"} fm,d = {wyn["fmd"]} MPa ({wyn["wyk_M"]}%) – drewno C24',
@@ -460,7 +461,37 @@ def oblicz(model, zalozenia=None):
                  (f'Ciężar własny belki [{B:.2f}·{H:.2f}·{CIEZAR[mat]:.0f}]', B * H * CIEZAR[mat], 1.35)]
             if nad > 0.1: w.insert(1, (f'Mur nad belką h = {nad:.2f} m [{B:.2f}·{nad:.2f}·{Z["ciezar_muru"]:.0f}]', B * nad * Z['ciezar_muru'], 1.35))
             return tabela(w)
-        policz_belki(pb, nr, podp, uwagi, Z, obc_strop, z_spod, belki)
+        plyty_poz = plyty
+        def szer_strop(b, podpory=podpory, plyty_poz=plyty_poz):
+            """Pół rozpiętości stropu z każdej strony belki: do najbliższej równoległej podpory (ściana, belka) albo do krawędzi płyty."""
+            (x0, y0, _), (x1, y1, _) = b['bbox']; wzdl_x = (x1 - x0) >= (y1 - y0)
+            c = (y0 + y1) / 2 if wzdl_x else (x0 + x1) / 2
+            a0, a1 = (x0, x1) if wzdl_x else (y0, y1)
+            def zakres(e):
+                (ex0, ey0, _), (ex1, ey1, _) = e['bbox']
+                return ((ex0, ex1), (ey0, ey1)) if wzdl_x else ((ey0, ey1), (ex0, ex1))
+            krawedzie, osie = [], []
+            for s_ in plyty_poz:
+                (e0, e1), (p0, p1) = zakres(s_)
+                if min(a1, e1) - max(a0, e0) > 0.3 * (a1 - a0): krawedzie += [p0, p1]
+            for e in podpory:
+                if e is b: continue
+                (e0, e1), (p0, p1) = zakres(e)
+                if e['kat'] == 'slup':                         # rząd słupów – podpora liniowa dla płyty
+                    if a0 - 3.0 <= (e0 + e1) / 2 <= a1 + 3.0 and abs((p0 + p1) / 2 - c) > 0.3: osie.append((p0 + p1) / 2)
+                    continue
+                if (e1 - e0) < (p1 - p0) or min(a1, e1) - max(a0, e0) < 0.3 * (a1 - a0): continue   # nie równoległa albo obok
+                pc = (p0 + p1) / 2
+                if abs(pc - c) > 0.3: osie.append(pc)
+            if not krawedzie: return 0.0, 'brak stropu nad belką w modelu – tylko mur nad nią i ciężar własny'
+            k0, k1 = min(krawedzie), max(krawedzie)
+            lewa = max([o for o in osie if o < c] or [None], key=lambda v: -1e9 if v is None else v)
+            prawa = min([o for o in osie if o > c] or [None], key=lambda v: 1e9 if v is None else v)
+            dl = (c - lewa) / 2 if lewa is not None else max(0.0, c - k0)        # bez podpory – płyta wspornikowo do krawędzi
+            dp = (prawa - c) / 2 if prawa is not None else max(0.0, k1 - c)
+            opis = 'z modelu: ' + ' + '.join(f'{x:.2f} m' for x in (dl, dp)) + ' (po połowie rozpiętości stropu z obu stron belki' + ('' if lewa is not None and prawa is not None else '; od strony bez podpory – do krawędzi płyty') + ')'
+            return dl + dp, opis
+        policz_belki(pb, nr, podp, uwagi, Z, obc_strop, z_spod, belki, szer_fn=szer_strop)
         pozycje.append(poz)
 
     # belki nad najwyższym stropem / bez stropu nad sobą – obciążone dachem (pokrycie + śnieg)
