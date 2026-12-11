@@ -42,6 +42,23 @@ def r(x, n=2):
     return round(float(x), n)
 
 
+SKALA_WYM = [None]          # jednostka parametrów „Wymiary” z Revita (cm albo mm) → m, ustalana w oblicz()
+
+def przekroj(e):
+    """(L, b, h) belki z parametrów typu Revita, gdy są – geometria w IFC bywa przycięta połączeniem ze ścianą."""
+    w, sk = e.get('wymiary') or {}, SKALA_WYM[0]
+    L = w.get('Długość') or w.get('Dlugosc'); b = w.get('b'); h = w.get('h') or w.get('d')
+    if sk and L and b and h: return L * sk, b * sk, h * sk
+    Lg, Bg, Hg, _, _ = wymiary(e)
+    return Lg, Bg, Hg
+
+def ustal_skale(belki):
+    ilorazy = sorted((b['wymiary'].get('Długość') or 0) / wymiary(b)[0] for b in belki
+                     if (b.get('wymiary') or {}).get('Długość') and wymiary(b)[0] > 0.3)
+    if not ilorazy: return None
+    m = ilorazy[len(ilorazy) // 2]
+    return next((1 / k for k in (1, 100, 1000) if 0.8 * k < m < 1.25 * k), None)
+
 def wymiary(e):
     (x0, y0, z0), (x1, y1, z1) = e['bbox']
     dx, dy, dz = x1 - x0, y1 - y0, z1 - z0
@@ -147,7 +164,7 @@ def szer_zbierania(b, belki, Z):
 def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=None):
     grupy = defaultdict(list)
     for b in pb:
-        L, B, H, z0, z1 = wymiary(b)
+        L, B, H = przekroj(b)
         grupy[(rodzaj_belki(b), material_belki(b), round(B, 2), round(H, 2))].append(b)
     k = start if start is not None else len(podp)
     for (rodz, mat, B, H), gr in sorted(grupy.items(), key=lambda x: ('NPB'.index(x[0][0]), -x[0][3])):
@@ -155,7 +172,7 @@ def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=No
         k += 1
         nz = {'N': 'Nadproża', 'P': 'Podciąg', 'B': 'Belka'}[rodz] + (' drewniane' if mat == 'drewno' and rodz == 'N' else ' drewniana' if mat == 'drewno' else '')
         def licz(b):
-            L = wymiary(b)[0]; leff = max(0.5, L - 0.25 if L > 1.2 else L)
+            L = przekroj(b)[0]; leff = max(0.5, L - 0.25 if L > 1.2 else L)
             szer, z_mod = szer_zbierania(b, wszystkie, Z)
             nad = max(0.0, z_spod - b['bbox'][1][2]) if z_spod is not None else 0
             T = obciazenie(B, H, mat, szer, nad)
@@ -208,6 +225,9 @@ def oblicz(model, zalozenia=None):
     belki = [e for e in E if e['kat'] == 'belka' and e.get('bbox')]
     sciany = [e for e in E if e['kat'] == 'sciana' and e.get('bbox')]
     uwagi, uzyte = [], set()
+    SKALA_WYM[0] = ustal_skale(belki)
+    przyciete = [b for b in belki if SKALA_WYM[0] and (b.get('wymiary') or {}).get('Długość') and wymiary(b)[0] < 0.9 * b['wymiary']['Długość'] * SKALA_WYM[0]]
+    if przyciete: uwagi.append(f'{len(przyciete)} belek ma w modelu geometrię przyciętą przez połączenie ze ścianą (np. nadproże w murze) – wymiary wzięto z parametrów typu (b, h, Długość).')
     bez_nosnych = sciany and not any(w.get('nosna') for w in sciany)
     def nosna(w):                                                  # Revit domyślnie nie zaznacza „Konstrukcyjna”
         return (w.get('nosna') or bez_nosnych or w.get('nosna') is None) and wymiary(w)[1] >= 0.18
