@@ -514,13 +514,13 @@ function porownajSciany(el, M, C) {
   const policz = (S, t, fb) => {
     const N1 = M.N0 + M.Nsl, N2 = N1 + S.ro * t * M.h * 1.35, Nm = (N1 + N2) / 2;
     const fd = S.fk(fb) / 2.2, NR1 = 0.70 * t * fd * 1000, NRm = 0.60 * t * fd * 1000;
-    const smukl = 0.75 * M.h / t, wyk = smukl > 27 ? 999 : Math.max(N1 / NR1, Nm / NRm) * 100, koszt = S.cena(t, fb) * M.pow, dni = S.rbh(t) * M.pow / 16;
-    return { t, fb, N2, wyk, koszt, dni };
+    const smukl = 0.75 * M.h / t, waska = t < 0.18, wyk = (smukl > 27 || waska) ? 999 : Math.max(N1 / NR1, Nm / NRm) * 100, koszt = S.cena(t, fb) * M.pow, dni = S.rbh(t) * M.pow / 16;
+    return { t, fb, N2, wyk, koszt, dni, waska, nosnosc: Math.max(N1 / NR1, Nm / NRm) * 100 };
   };
   const najlepszy = (S, pole = 't') => S.grub.flatMap(t => S.klasy.map(fb => policz(S, t, fb))).filter(r => r.wyk <= 100).sort((a, b) => (a[pole] - b[pole]) || a.koszt - b.koszt)[0];
   const rysuj = () => {
     const S = sys.find(x => x.id === el.querySelector('.mSys').value), R = policz(S, +el.querySelector('.mGr').value, +el.querySelector('.mKl').value);
-    el.querySelector('.sWyn').innerHTML = `<span class="wyk st-${kol(R.wyk)}">${R.wyk > 300 ? '> 300' : pl(R.wyk, 0)}%</span> NEd u podstawy ${pl(R.N2)} kN/m · koszt ok. <b>${Math.round(R.koszt).toLocaleString('pl-PL')} zł</b> netto (${pl(M.pow, 1)} m²) · czas ok. <b>${pl(R.dni, 1)} dnia</b> pracy ekipy 2-osobowej<br><span class="mut sm">${esc(S.uw)}; wydajność robót – założenie</span>`;
+    el.querySelector('.sWyn').innerHTML = (R.waska ? `<div class="zle sm">Za wąska pod wieniec i oparcie stropu: wieniec 4ø12 + strzemiona ø8 z otuliną 2,5 cm i oparcie stropu (min. ok. 8–10 cm${M.wewn ? ' z każdej strony' : ''}) wymagają ściany min. 18 cm. Sama nośność muru: ${pl(R.nosnosc, 0)}%.</div>` : '') + `<span class="wyk st-${kol(R.wyk)}">${R.wyk > 300 ? '> 300' : pl(R.wyk, 0)}%</span> NEd u podstawy ${pl(R.N2)} kN/m · koszt ok. <b>${Math.round(R.koszt).toLocaleString('pl-PL')} zł</b> netto (${pl(M.pow, 1)} m²) · czas ok. <b>${pl(R.dni, 1)} dnia</b> pracy ekipy 2-osobowej<br><span class="mut sm">${esc(S.uw)}; wydajność robót – założenie</span>`;
     el.querySelector('.sTab').innerHTML = `<table class="obc"><thead><tr><th>System</th><th>Najcieńszy, który przenosi</th><th>Wykorzystanie</th><th>Czas</th><th>Koszt</th></tr></thead><tbody>${sys.map(X => {
       const ok = najlepszy(X);
       return `<tr class="${X.id === S.id ? 'akt' : ''}"><td>${esc(X.nazwa)}</td><td>${ok ? `${pl(ok.t * 100, 1).replace(',0', '')} cm, ${X.zel ? 'C25/30' : 'fb ' + ok.fb + ' MPa'}` : '<span class="zle">poza zakresem</span>'}</td><td>${ok ? `<span class="wyk st-${kol(ok.wyk)}">${pl(ok.wyk, 0)}%</span>` : '–'}</td><td>${ok ? pl(ok.dni, 1) + ' dnia' : '–'}</td><td>${ok ? Math.round(ok.koszt).toLocaleString('pl-PL') + ' zł' : '–'}</td></tr>`; }).join('')}</tbody></table>`;
@@ -530,7 +530,7 @@ function porownajSciany(el, M, C) {
     <label class="sm">Grubość <select class="mGr"></select></label><label class="sm">Klasa <select class="mKl"></select></label></div>
     <div class="row sCel"><span class="sm mut">Wybierz za mnie:</span><button class="chip" data-cel="koszt">najtańsza</button><button class="chip" data-cel="dni">najszybsza</button><button class="chip" data-cel="t">najcieńsza</button></div>
     <div class="sWyn"></div><div class="lab">Wszystkie systemy – warstwa konstrukcyjna, pasmo 1 m</div><div class="scroll sTab"></div>
-    <p class="mut sm">Tylko warstwa nośna (bez ocieplenia). Warunek smukłości hef/t ≤ 27 (hef = 0,75·h). Obciążenie z góry i ze stropu jak w obliczeniach powyżej, zmienia się ciężar ściany. Ceny netto (materiał + robocizna) dla ok. ${pl(M.pow, 1)} m² ścian tej kondygnacji.</p></details>`;
+    <p class="mut sm">Tylko warstwa nośna (bez ocieplenia). Warunki: smukłość hef/t ≤ 27 (hef = 0,75·h) i grubość min. 18 cm pod wieniec z oparciem stropu. Obciążenie z góry i ze stropu jak w obliczeniach powyżej, zmienia się ciężar ściany. Ceny netto (materiał + robocizna) dla ok. ${pl(M.pow, 1)} m² ścian tej kondygnacji.</p></details>`;
   const mSys = el.querySelector('.mSys'), mGr = el.querySelector('.mGr'), mKl = el.querySelector('.mKl');
   const opcje = (t, fb) => { const S = sys.find(x => x.id === mSys.value);
     mGr.innerHTML = S.grub.map(g => `<option value="${g}">${pl(g * 100, 1).replace(',0', '')} cm</option>`).join('');
