@@ -6,7 +6,7 @@
 import crypto from 'crypto';
 import fs from 'fs/promises';
 import path from 'path';
-import { get } from '@vercel/blob';
+import { get, put } from '@vercel/blob';
 
 const KORZEN = path.join(process.cwd(), 'api', '_dane');
 const DEMO = { 'META-M1': { nazwa: 'Dom przykładowy M1', temat: 'Dom parterowy ok. 54 m² – przykład porównania technologii, ogrzewania i wentylacji',
@@ -46,8 +46,8 @@ async function blobBuf(p) {
   } catch { return null; }
 }
 let IDX = { t: 0, v: {} };
-async function indeksIfc() {
-  if (Date.now() - IDX.t < 5000) return IDX.v;
+async function indeksIfc(swiezy = false) {
+  if (!swiezy && Date.now() - IDX.t < 5000) return IDX.v;
   const b = await blobBuf('ifc/indeks.json');
   IDX = { t: Date.now(), v: b ? JSON.parse(b.toString('utf8')) : {} };
   return IDX.v;
@@ -56,13 +56,36 @@ const dataPL = iso => { try { return new Date(iso).toLocaleString('pl-PL', { tim
 const statusIfc = m => `Model z Revita: ${m.plik}, ${dataPL(m.data)} – ${m.elementy} elementów, ${m.pomieszczenia} pomieszczeń${m.powierzchnia ? `, ${String(m.powierzchnia).replace('.', ',')} m²` : ''}`;
 function zIfc(p, idx) {
   const m = idx[p.numer]; if (!m) return p;
-  return { ...p, ifc: m, branze: { ...(p.branze || {}), architektura: { ...(p.branze?.architektura || {}), model: `data/${p.numer}/architektura/model.json`, status: statusIfc(m) } } };
+  const arch = `data/${p.numer}/architektura/model.json`, kon = p.branze?.konstrukcja || {};
+  const branze = { ...(p.branze || {}), architektura: { ...(p.branze?.architektura || {}), model: arch, status: statusIfc(m) } };
+  if (m.konstrukcja) branze.konstrukcja = { ...kon, model: kon.model || arch, obliczenia: `data/${p.numer}/konstrukcja/obliczenia.json`,
+    status: m.konstrukcja_wynik?.blad ? 'Obliczenia wstępne – błąd: ' + m.konstrukcja_wynik.blad : `Obliczenia wstępne włączone${m.konstrukcja_wynik ? ` – ${m.konstrukcja_wynik.pozycje} poz., przeciążone elementy: ${m.konstrukcja_wynik.przeciazone}` : ''}` };
+  return { ...p, ifc: { plik: m.plik, data: m.data, konstrukcja: !!m.konstrukcja }, branze };
 }
 const czytaj = async rel => JSON.parse(await fs.readFile(path.join(KORZEN, rel.replace(/^data\//, '')), 'utf8'));
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   const q = req.query || {};
+  if (req.method === 'POST' && req.body?.akcja === 'konstrukcja') {   // administrator: włącz / wyłącz / przelicz obliczenia konstrukcji
+    const P = await prawa(req);
+    if (!P.admin) return res.status(403).json({ blad: 'Tylko administrator' });
+    const numer = String(req.body.numer || ''), wlacz = req.body.wlacz !== false;
+    const idx = { ...(await indeksIfc(true)) };
+    if (!idx[numer]) return res.status(404).json({ blad: 'Ten projekt nie ma jeszcze modelu z eksportu IFC.' });
+    idx[numer] = { ...idx[numer], konstrukcja: wlacz ? new Date().toISOString() : null };
+    await put('ifc/indeks.json', JSON.stringify(idx, null, 1), { access: 'private', allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 });
+    IDX = { t: Date.now(), v: idx };
+    if (!wlacz) return res.json({ ok: true, wlaczona: false });
+    try {
+      const r = await fetch(`https://${req.headers.host}/api/konstrukcja?numer=${encodeURIComponent(numer)}`, { method: 'POST', headers: { 'x-klucz': process.env.IFC_KLUCZ || '', 'content-type': 'application/json' }, body: JSON.stringify({ zalozenia: idx[numer].zalozenia || null }) });
+      const j = await r.json().catch(() => ({}));
+      idx[numer].konstrukcja_wynik = r.ok ? { pozycje: j.pozycje, przeciazone: j.przeciazone, data: new Date().toISOString() } : { blad: j.blad || 'błąd obliczeń' };
+      await put('ifc/indeks.json', JSON.stringify(idx, null, 1), { access: 'private', allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 });
+      IDX = { t: Date.now(), v: idx };
+      return res.status(r.ok ? 200 : 502).json({ ok: r.ok, wlaczona: true, ...j });
+    } catch { return res.status(502).json({ blad: 'Nie udało się uruchomić obliczeń.' }); }
+  }
   if (req.method === 'POST') {                        // logowanie administratora hasłem z Działki
     try {
       const r = await fetch(DZIALKA, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ haslo: String(req.body?.haslo || '') }) });
@@ -98,6 +121,12 @@ export default async function handler(req, res) {
     const numer = rel.split('/')[1];
     const wolno = P.admin || P.numery.has(numer) || (DEMO[numer]?.pliki.includes(rel));
     if (!wolno) return res.status(403).json({ blad: 'Brak dostępu do tego projektu' });
+    const mObl = rel.match(/^data\/([^/]+)\/konstrukcja\/obliczenia\.json$/);
+    if (mObl) {
+      const b = await blobBuf(`ifc/${mObl[1]}/konstrukcja.json`);
+      if (!b) return res.status(404).json({ blad: 'Obliczenia jeszcze nie gotowe' });
+      res.setHeader('Content-Type', 'application/json; charset=utf-8'); return res.end(b);
+    }
     const mIfc = rel.match(/^data\/([^/]+)\/architektura\/model\.json$/);
     if (mIfc && (await indeksIfc())[mIfc[1]]) {
       const gz = await blobBuf(`ifc/${mIfc[1]}/model.json.gz`);

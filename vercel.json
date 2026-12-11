@@ -5,7 +5,11 @@
     },
     "api/ifc.py": {
       "maxDuration": 300,
-      "includeFiles": "api/_ifc_budynek.py"
+      "includeFiles": "{api/_ifc_budynek.py,api/_konstrukcja.py,api/konstrukcja.py}"
+    },
+    "api/konstrukcja.py": {
+      "maxDuration": 120,
+      "includeFiles": "api/_konstrukcja.py"
     }
   },
   "headers": [

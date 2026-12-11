@@ -274,3 +274,23 @@ body.naStarcie .wrap{padding-top:0}
 @media (max-width:860px){.ws-kontakt{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.ws-pola{grid-template-columns:minmax(0,1fr)}}
 .lp .ws-pryw{border:0;margin-top:18px;max-width:820px}.lp .ws-pryw summary{text-transform:none;letter-spacing:0;font:500 13px Inter,sans-serif}.lp .ws-pryw p{font-size:13px;line-height:1.55;color:var(--mut)}
+
+/* obliczenia wstępne konstrukcji */
+.legKon{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;margin:6px 0 10px}
+.legKon i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#opisWidok .poz{border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:12px 14px;margin:10px 0;background:var(--card)}
+#opisWidok .poz h3{font-size:15px;margin:0 0 6px}
+#opisWidok .poz .lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:10px 0 4px}
+#opisWidok .poz ul{margin:4px 0;padding-left:18px;font-size:13.5px}
+#opisWidok .poz li.zle{color:#dc2626;font-weight:600}
+#opisWidok table.obc{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+#opisWidok table.obc th,#opisWidok table.obc td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right}
+#opisWidok table.obc th:nth-child(2),#opisWidok table.obc td:nth-child(2){text-align:left}
+#opisWidok table.obc .suma td{font-weight:600}
+#opisWidok .sch{width:100%;max-width:420px;font-size:11px}
+#opisWidok .przyj{margin:8px 0 0;padding:8px 10px;border-radius:6px;background:color-mix(in srgb,var(--line) 45%,transparent)}
+#opisWidok .zastr{border-left:3px solid #dc2626;padding:6px 10px;font-size:13px}
+.poz .wyk{font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:6px;color:#fff;background:var(--mut)}
+.poz.st-zielony{border-left-color:#16a34a}.poz.st-zielony .wyk{background:#16a34a}
+.poz.st-zolty{border-left-color:#eab308}.poz.st-zolty .wyk{background:#ca8a04}
+.poz.st-czerwony{border-left-color:#dc2626;background:color-mix(in srgb,#dc2626 7%,var(--card))}.poz.st-czerwony .wyk{background:#dc2626}

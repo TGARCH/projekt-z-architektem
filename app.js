@@ -115,7 +115,7 @@ function chipyProjektu(id, p, br, tryb) {
   const baza = `#/projekt/${encodeURIComponent(p.numer)}`;
   document.getElementById(id).innerHTML = `<div class="okr"><a href="#/projekt">Projekt PAB i PT</a> › <a href="${baza}">${esc(p.numer)} ${esc(p.nazwa)}</a>${br ? ' › ' + esc(BR[br] || 'Warianty i koszty') : ''}</div>
     <div class="row">${Object.entries(BR).map(([k, n]) => `<a class="chip${k === br ? ' on' : ''}" href="${baza}/${k}">${n}</a>`).join('')}${p.warianty ? `<a class="chip${br === 'warianty' ? ' on' : ''}" href="${baza}/warianty">Warianty i koszty</a>` : ''}</div>
-    ${br && BR[br] ? `<div class="row" style="margin-top:8px"><a class="chip${tryb === 'model' ? ' on' : ''}" href="${baza}/${br}">Model 3D</a>${Object.entries(ETAPY).map(([e, n]) => `<a class="chip${tryb === e ? ' on' : ''}" href="${baza}/${br}/${e}">Opis ${n}</a>`).join('')}</div>` : ''}`;
+    ${br && BR[br] ? `<div class="row" style="margin-top:8px"><a class="chip${tryb === 'model' ? ' on' : ''}" href="${baza}/${br}">Model 3D</a>${Object.entries(ETAPY).map(([e, n]) => `<a class="chip${tryb === e ? ' on' : ''}" href="${baza}/${br}/${e}">Opis ${n}</a>`).join('')}${br === 'konstrukcja' && p.branze?.konstrukcja?.obliczenia ? `<a class="chip${tryb === 'obliczenia' ? ' on' : ''}" href="${baza}/konstrukcja/obliczenia">Obliczenia wstępne</a>` : ''}</div>` : ''}`;
 }
 const tysZl = v => Math.round(v / 1000).toLocaleString('pl-PL') + ' tys. zł';
 
@@ -393,12 +393,26 @@ async function trasa() {
     zamknieta(`<div id="pChipy"></div><h2>${esc(p.numer)} ${esc(p.nazwa)}</h2><p class="lead">${esc([p.temat, p.miejsce, p.data].filter(Boolean).join(' · '))}</p>
       <div class="karty">${Object.entries(BR).map(([k, n]) => { const b = p.branze?.[k] || {};
         return `<a class="karta${b.model || b.opis ? '' : ' off'}" href="#/${zak}/${encodeURIComponent(p.numer)}/${k}${b.model ? '' : '/pab'}"><div class="nz">${n}</div><div class="op">${esc(b.status || 'W przygotowaniu')}</div><div class="st">${b.model ? 'model 3D · ' : ''}opis PAB · opis PT</div></a>`; }).join('')}
+      ${p.ifc ? `<div class="karta blok"><div class="nz">Obliczenia konstrukcji</div><div class="op">Wstępne obliczenia statyczne z modelu: stropy, wieńce, nadproża i belki – od góry do dołu, z zestawieniem obciążeń i kolorami wykorzystania.</div>
+        <div class="st">${p.ifc.konstrukcja ? esc(p.branze?.konstrukcja?.status || 'Włączone') : 'Wyłączone – w tym projekcie nic się nie liczy.'}</div>
+        <div class="row" style="margin-top:10px">${p.ifc.konstrukcja ? `<a class="btn" href="#/${zak}/${encodeURIComponent(p.numer)}/konstrukcja/obliczenia">Pokaż obliczenia</a><button class="btn ghost" data-kon="przelicz">Przelicz</button><button class="btn ghost" data-kon="wylacz">Wyłącz</button>` : `<button class="btn" data-kon="start">Start – licz konstrukcję</button>`}</div><div class="st" id="konMsg"></div></div>` : ''}
       ${p.warianty ? `<a class="karta" href="#/${zak}/${encodeURIComponent(p.numer)}/warianty"><div class="nz">Warianty i koszty</div><div class="op">Technologia, ogrzewanie, wentylacja, okna, dach, fotowoltaika – koszt i czas budowy, użytkowanie, EP.</div></a>` : ''}</div>`);
     chipyProjektu('pChipy', p, null);
+    document.querySelectorAll('[data-kon]').forEach(b => b.onclick = async () => {
+      const msg = document.getElementById('konMsg'); msg.textContent = b.dataset.kon === 'wylacz' ? 'Wyłączam…' : 'Liczę… (do kilkunastu sekund)';
+      document.querySelectorAll('[data-kon]').forEach(x => x.disabled = true);
+      try {
+        const r = await fetch('/api/dane', { method: 'POST', headers: { 'content-type': 'application/json', 'x-dostep': xDostep() }, body: JSON.stringify({ akcja: 'konstrukcja', numer: p.numer, wlacz: b.dataset.kon !== 'wylacz' }) });
+        const j = await r.json(); if (!r.ok) throw new Error(j.blad || 'Błąd');
+        await wczytajListe(); wczytaj.nr = null;
+        if (j.wlaczona) location.hash = `#/${zak}/${encodeURIComponent(p.numer)}/konstrukcja/obliczenia`; else trasa();
+      } catch (e) { msg.textContent = e.message; document.querySelectorAll('[data-kon]').forEach(x => x.disabled = false); }
+    });
     return;
   }
   if (br === 'warianty') { chipyProjektu('mChipy', p, 'warianty'); await pokazWarianty(p, ''); return; }
   const b = p.branze?.[br] || {};
+  if (pod === 'obliczenia' && b.obliczenia) { await pokazObliczenia(p, b); return; }
   if (ETAPY[pod] || pod === 'opis') { const et = ETAPY[pod] ? pod : 'pt'; chipyProjektu('oChipy', p, br, et); await pokazOpis(p, br, b, et); return; }
   if (!b.model) {
     pokaz('wPrzyg'); chipyProjektu('wChipy', p, br, 'model'); document.getElementById('wTytul').textContent = `${p.nazwa} – ${BR[br]}`;
@@ -409,6 +423,42 @@ async function trasa() {
   await wczytaj({ ...b, numer: p.numer, nazwa: p.nazwa, technologia: p.technologia, klucz: p.numer + '/' + br }); resize();
   if (!petlaStart) { petlaStart = true; petla(); }
   if (br === 'architektura') panelPowiazania(pp, p, () => dane(b.model));
+  if (br === 'konstrukcja' && b.obliczenia) kolorujWykorzystanie(await dane(b.obliczenia).catch(() => null));
+}
+// ---------- obliczenia wstępne konstrukcji: kolory wykorzystania jak w grze z kratownicami ----------
+const STAN = { zielony: [0x16a34a, '< 70%'], zolty: [0xeab308, '70–100%'], czerwony: [0xdc2626, '> 100% – przeciążony'] };
+function kolorujWykorzystanie(W) {
+  if (!W) return;
+  for (const m of siatki) {
+    const st = W.stany?.[m.userData.id];
+    m.userData._kol ??= m.material.color.getHex();
+    if (st) { m.material.color.setHex(STAN[st][0]); m.material.opacity = 1; m.material.transparent = false; m.material.depthWrite = true; }
+    else if (['sciana', 'strop', 'dach', 'okno', 'drzwi', 'wyposazenie', 'pomieszczenie', 'teren', 'inne'].includes(m.userData.kat)) { m.material.transparent = true; m.material.opacity = .18; m.material.depthWrite = false; }
+    m.material.needsUpdate = true;
+  }
+  document.getElementById('wkNaglowek').innerHTML = `<div class="legKon">${Object.entries(STAN).map(([k, [c, t]]) => `<span><i style="background:#${c.toString(16).padStart(6, '0')}"></i>${t}</span>`).join('')} <span class="mut sm">wykorzystanie nośności / ugięcia</span></div>`;
+}
+const pl = (x, d = 2) => x == null ? '' : Number(x).toLocaleString('pl-PL', { minimumFractionDigits: d, maximumFractionDigits: d });
+const plTxt = t => String(t).replace(/(\d)\.(\d)/g, '$1,$2');
+async function pokazObliczenia(p, b) {
+  pokaz('opisWidok'); chipyProjektu('oChipy', p, 'konstrukcja', 'obliczenia');
+  document.getElementById('oTytul').textContent = `${p.nazwa} – obliczenia statyczne wstępne`;
+  const t = document.getElementById('oTresc'), lead = document.getElementById('oLead');
+  let W; try { W = await dane(b.obliczenia); } catch (e) { lead.textContent = ''; t.innerHTML = `<p class="mut">${esc(e.message)}</p>`; return; }
+  const Z = W.zalozenia || {};
+  lead.innerHTML = `Model: ${esc(W.zrodlo || '')} · policzono ${esc(new Date(W.data).toLocaleString('pl-PL'))} · śnieg strefa ${esc(Z.strefa_sniegu)}, sk = ${pl(Z.sk)} kN/m² · szerokość zbierania na belki ${pl(Z.szer_zbierania)} m · stal ${esc(Z.stal)}`;
+  const leg = `<div class="legKon">${Object.entries(STAN).map(([k, [c, tx]]) => `<span><i style="background:#${c.toString(16).padStart(6, '0')}"></i>${tx}</span>`).join('')} <a class="chip" href="#/projekt/${encodeURIComponent(p.numer)}/konstrukcja">Pokaż kolory w modelu 3D</a></div>`;
+  const tab = T => `<div class="lab">Zestawienie obciążeń</div><div class="scroll"><table class="obc"><thead><tr><th>Lp.</th><th>Opis obciążenia</th><th>Obc. char.</th><th>γf</th><th>Obc. obl.</th></tr></thead><tbody>
+    ${T.wiersze.map((w, i) => `<tr><td>${i + 1}.</td><td>${esc(plTxt(w.opis))}</td><td>${pl(w.char)}</td><td>${pl(w.gf)}</td><td>${pl(w.obl)}</td></tr>`).join('')}
+    <tr class="suma"><td></td><td>Σ</td><td>${pl(T.suma_char)}</td><td>${pl(T.gf_sr)}</td><td>${pl(T.suma_obl)}</td></tr></tbody></table></div>`;
+  const sch = S => `<div class="lab">Schemat statyczny</div><svg viewBox="0 0 400 90" class="sch"><g stroke="currentColor" fill="none" stroke-width="1.4">${Array.from({ length: 17 }, (_, i) => 40 + i * 20).map(x => `<line x1="${x}" y1="14" x2="${x}" y2="38"/><polygon points="${x - 4},32 ${x + 4},32 ${x},40" fill="currentColor"/>`).join('')}<line x1="40" y1="14" x2="360" y2="14"/><line x1="40" y1="50" x2="360" y2="50" stroke-width="3"/><polygon points="40,50 32,64 48,64"/><polygon points="360,50 352,64 368,64"/><circle cx="360" cy="68" r="3"/></g><text x="200" y="10" text-anchor="middle" fill="currentColor">qd = ${pl(S.qd)} kN/m</text><text x="200" y="84" text-anchor="middle" fill="currentColor">leff = ${pl(S.leff)} m</text></svg>`;
+  t.innerHTML = `<p class="zastr">${esc(W.zastrzezenie)}</p>${leg}
+    ${W.uwagi?.length ? `<div class="poz"><h3>Uwagi</h3><ul>${W.uwagi.map(u => `<li>${esc(plTxt(u))}</li>`).join('')}</ul></div>` : ''}
+    ${W.pozycje.map(P => `<h2>${esc(P.nr)} ${esc(P.nazwa)} <span class="mut sm">+${pl(P.poziom)} m</span></h2>` + P.pod.map(q => `
+      <div class="poz ${q.stan ? 'st-' + q.stan : ''}"><h3>${esc(q.nr)} ${esc(plTxt(q.nazwa))}${q.wyk != null ? ` <span class="wyk">${q.wyk >= 999 ? 'przekrój za mały' : pl(q.wyk, 0) + '%'}</span>` : ''}</h3>
+      ${q.obciazenia ? tab(q.obciazenia) : ''}${q.schemat ? sch(q.schemat) : ''}
+      ${q.wyniki?.length ? `<div class="lab">Wyniki i wymiarowanie</div><ul>${q.wyniki.map(x => `<li class="${/ > |za mały|nie spełniony/.test(x) ? 'zle' : ''}">${esc(plTxt(x))}</li>`).join('')}</ul>` : ''}
+      <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p></div>`).join('')).join('')}`;
 }
 async function pokazOpis(p, br, b, et) {
   pokaz('opisWidok');

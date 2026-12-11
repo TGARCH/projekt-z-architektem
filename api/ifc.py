@@ -102,6 +102,17 @@ class handler(BaseHTTPRequestHandler):
                 indeks = json.loads(blob.get_blob(INDEKS, access='private').body)
             except blob.BlobNotFoundError:
                 indeks = {}
+            stary = indeks.get(numer) or {}
+            if stary.get('konstrukcja'):                 # moduł obliczeń włączony dla projektu → przelicz od razu
+                meta['konstrukcja'] = stary['konstrukcja']
+                try:
+                    from konstrukcja import przelicz
+                    w = przelicz(numer, model=model, zalozenia=stary.get('zalozenia'))
+                    meta['konstrukcja_wynik'] = dict(pozycje=len(w['pozycje']), przeciazone=len(w['przeciazone']), data=w['data'])
+                except Exception as e:
+                    traceback.print_exc()
+                    meta['konstrukcja_wynik'] = dict(blad=str(e))
+            if stary.get('zalozenia'): meta['zalozenia'] = stary['zalozenia']
             indeks[numer] = meta
             blob.put_blob(INDEKS, json.dumps(indeks, ensure_ascii=False, indent=1).encode(), access='private',
                           content_type='application/json', allow_overwrite=True, cache_control_max_age=60)

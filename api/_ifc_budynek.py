@@ -2,11 +2,13 @@
 Wspólny moduł: używa go narzędzie tools/ifc_budynek.py i funkcja api/ifc.py (eksport z Dysku przez Make).
 """
 import collections, numpy as np
-import ifcopenshell, ifcopenshell.util.element as ue, ifcopenshell.geom as geom
+import ifcopenshell, ifcopenshell.util.element as ue, ifcopenshell.util.unit, ifcopenshell.geom as geom
 POMIN = {'IfcOpeningElement', 'IfcDistributionPort', 'IfcSite', 'IfcBuilding', 'IfcBuildingStorey', 'IfcSpace', 'IfcAnnotation', 'IfcGrid'}
 
 def typ(e, ps):
-    return ps.get('Inne', {}).get('Rodzina i typ') or ps.get('Inne', {}).get('Typ') or e.Name or e.is_a()
+    al = ps.get('AllplanAttributes', {})                    # modele konstruktorów z Allplana (np. Statyk)
+    alt = ' '.join(str(x) for x in (al.get('002. Kategoria'), al.get('003. Podkategoria'), al.get('Nazwa obiektu')) if x)
+    return ps.get('Inne', {}).get('Rodzina i typ') or ps.get('Inne', {}).get('Typ') or (e.Name or '').strip() or alt or e.is_a()
 
 def kategoria(e, t, ps=None):
     c, tl = e.is_a(), t.lower()
@@ -16,6 +18,10 @@ def kategoria(e, t, ps=None):
     if c in ('IfcWall', 'IfcWallStandardCase'): return 'sciana'
     if c == 'IfcSlab': return 'teren' if 'pzt' in tl else 'strop'
     if c == 'IfcRoof': return 'dach'
+    if c in ('IfcBeam', 'IfcMember'): return 'belka'
+    if c == 'IfcColumn': return 'slup'
+    if c in ('IfcFooting', 'IfcPile'): return 'fundament'
+    if c in ('IfcStair', 'IfcStairFlight'): return 'schody'
     if c == 'IfcWindow': return 'okno'
     if c == 'IfcDoor': return 'drzwi'
     if c in ('IfcFlowTerminal', 'IfcFlowSegment') or any(k in tl for k in ('hvac', 'heat pump', 'wywiewka', 'czerpnia')): return 'instalacje'
@@ -23,6 +29,42 @@ def kategoria(e, t, ps=None):
     if any(k in tl for k in ('punkty elektryczne', 'gniazd', 'włącznik', 'oprawa', 'rozdzielnica', 'skrzynka rg')): return 'elektryka'
     if c in ('IfcRailing', 'IfcRamp', 'IfcRampFlight'): return 'teren'
     return 'inne'
+
+def konstr(komentarz):
+    """Kod z pola Komentarze: „KONSTR: W” → 'W' (wieniec), N – nadproże, B – belka, P – podciąg, S – słup, '–' – nie liczyć."""
+    k = (komentarz or '').strip()
+    if not k.upper().startswith('KONSTR'): return None
+    r = k.split(':', 1)[1].strip() if ':' in k else ''
+    if r[:1] in ('-', '–', '—'): return '-'
+    return r.split()[0].upper().rstrip('.,;') if r else None
+
+def nosna(ps):
+    for n in ('Pset_WallCommon', 'Pset_SlabCommon', 'Pset_BeamCommon', 'Pset_ColumnCommon'):
+        if 'LoadBearing' in ps.get(n, {}): return bool(ps[n]['LoadBearing'])
+    if 'Konstrukcyjne' in ps.get('Konstrukcyjne', {}): return bool(ps['Konstrukcyjne']['Konstrukcyjne'])
+    return None
+
+def material(e, ps):
+    m = ps.get('Materiały i wykończenia', {}).get('Materiał konstrukcyjny') or ps.get('AllplanAttributes', {}).get('Materiał')
+    if m: return str(m)
+    try:
+        mm = ue.get_material(e)
+        if mm is None: return None
+        if mm.is_a('IfcMaterial'): return mm.Name
+        ls = getattr(mm, 'ForLayerSet', None) or (mm if mm.is_a('IfcMaterialLayerSet') else None)
+        if ls: return max(ls.MaterialLayers, key=lambda l: l.LayerThickness or 0).Material.Name
+    except Exception:
+        return None
+
+def warstwy(e, sk=1.0):
+    """Warstwy typu przegrody: [(materiał, grubość w m)] – do ciężaru własnego."""
+    try:
+        mm = ue.get_material(e)
+        ls = getattr(mm, 'ForLayerSet', None) or (mm if mm is not None and mm.is_a('IfcMaterialLayerSet') else None)
+        if not ls: return None
+        return [[l.Material.Name if l.Material else '', round((l.LayerThickness or 0) * sk, 4)] for l in ls.MaterialLayers]
+    except Exception:
+        return None
 
 def kom(ps):
     for p in ps.values():
@@ -42,6 +84,7 @@ def siatka(e):
 def konwertuj(src, nazwa=None):
     """src – ścieżka do pliku .ifc; zwraca słownik gotowy do zapisu jako model.json."""
     f = ifcopenshell.open(str(src))
+    sk = ifcopenshell.util.unit.calculate_unit_scale(f)
     items, rooms = [], []
     for e in f.by_type('IfcProduct'):
         if e.is_a() in POMIN: continue
@@ -51,7 +94,8 @@ def konwertuj(src, nazwa=None):
         st = ue.get_container(e)
         items.append(dict(id=e.GlobalId, ifc=e.is_a(), typ=ty, kat=kategoria(e, ty, ps), obwod=ps.get('Elektryczność- obciążenia', {}).get('Numer obwodu') or None, panel=ps.get('Elektryczność- obciążenia', {}).get('Panel') or None, wys_montazu=round((ps.get('Wiązania', {}).get('Rzędna względem poziomu') or 0) / 100, 2) if 'Wiązania' in ps else None, pomieszczenie=getattr(st, 'Name', None) if getattr(st, 'is_a', lambda: '')() == 'IfcSpace' else None, komentarz=kom(ps) or ty,
                           kondygnacja=getattr((st.Decomposes[0].RelatingObject if st is not None and st.is_a() == 'IfcSpace' and st.Decomposes else st), 'Name', None),
-                          material=ps.get('Materiały i wykończenia', {}).get('Materiał konstrukcyjny'),
+                          material=material(e, ps), konstr=konstr(kom(ps)), nosna=nosna(ps),
+                          warstwy=warstwy(e, sk) if e.is_a() in ('IfcWall', 'IfcWallStandardCase', 'IfcSlab', 'IfcRoof') else None,
                           wymiary={k: (round(x, 3) if isinstance(x, float) else x) for k, x in ps.get('Wymiary', {}).items() if k != 'id' and isinstance(x, (int, float))},
                           _v=v, _t=t))
     for sp in f.by_type('IfcSpace'):
