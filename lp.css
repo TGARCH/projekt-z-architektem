@@ -8,7 +8,8 @@
 .lpLogo{font:400 21px "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;text-decoration:none;color:var(--ink);white-space:nowrap}.lpLogo b{font-weight:700}
 .lpNav{display:flex;gap:24px;margin-left:auto;font-size:15px}
 .lpNav a{color:var(--mut);text-decoration:none;white-space:nowrap}.lpNav a:hover,.lpNav a.on{color:var(--ink)}
-.lpBar .btn{min-height:40px;font-size:14px}
+.lpBar .btn{min-height:40px;font-size:14px;white-space:nowrap;flex:none}
+@media (max-width:1100px){.lpNav{gap:16px;font-size:14px}}
 @media (max-width:900px){.lpNav{display:none}.lpBar .btn{margin-left:auto}}
 
 /* nagłówek */
