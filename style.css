@@ -294,3 +294,14 @@ body.naStarcie .wrap{padding-top:0}
 .poz.st-zielony{border-left-color:#16a34a}.poz.st-zielony .wyk{background:#16a34a}
 .poz.st-zolty{border-left-color:#eab308}.poz.st-zolty .wyk{background:#ca8a04}
 .poz.st-czerwony{border-left-color:#dc2626;background:color-mix(in srgb,#dc2626 7%,var(--card))}.poz.st-czerwony .wyk{background:#dc2626}
+
+.sysStr details{border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin-top:10px}
+.sysStr summary{cursor:pointer;font-weight:600;font-size:13.5px}
+.sysStr .sRow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0 6px}
+.sysStr select,.sysStr input[type=range]{font:inherit;vertical-align:middle}
+.sysStr .sWyn{font-size:13.5px;margin:6px 0}
+.sysStr .wyk{color:#fff;font-weight:700;font-size:12px;padding:1px 7px;border-radius:10px;background:var(--mut)}
+.sysStr .wyk.st-zielony{background:#16a34a}.sysStr .wyk.st-zolty{background:#ca8a04}.sysStr .wyk.st-czerwony{background:#dc2626}
+.sysStr tr.akt td{font-weight:600}
+.sysStr .zle{color:#dc2626}
+.sysStr table.obc th:first-child,.sysStr table.obc td:first-child{text-align:left}

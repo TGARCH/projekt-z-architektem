@@ -365,6 +365,9 @@ def oblicz(model, zalozenia=None):
         podp.append(dict(nr=f'POZ.{nr}.1', nazwa=f'Płyta stropowa gr. {t*100:.0f} cm, leff = {leff:.2f} m', elementy=[s['id'] for s in P['el']], obciazenia=T,
                          ok=stan_p != 'czerwony', wyk=wyk_p, stan=stan_p, stany={s_['id']: stan_p for s_ in plyty},
                          schemat=dict(typ='płyta jednokierunkowa, pasmo 1 m', leff=r(leff), qd=T['suma_obl']), wymiarowanie=wp,
+                         plyta=dict(leff=r(leff), pow=r(pow_, 1), ciagla=ciagla, beton=bet, t=r(t, 3), najwyzszy=najwyzszy,
+                                    obc=[w for w in T['wiersze'] if w['opis'] != opis_wl and not w['opis'].startswith('Strop wg warstw')],
+                                    warstwy_bez_nosnej=r(sum(g * ciezar_warstwy(m) for m, g in ws if ciezar_warstwy(m) < 20), 2) if z_warstw else None),
                          wyniki=linie_p, przyjeto=przyj_p))
         # wieniec na ścianach nośnych pod stropem
         pod = [w for w in sciany if z_spod - 0.35 < w['bbox'][1][2] <= P['z1'] + 0.35 and w['bbox'][0][2] < z_spod - 0.5 and nosna(w)]
