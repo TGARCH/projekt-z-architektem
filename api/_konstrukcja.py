@@ -42,6 +42,23 @@ def r(x, n=2):
     return round(float(x), n)
 
 
+SKALA_WYM = [None]          # jednostka parametrów „Wymiary” z Revita (cm albo mm) → m, ustalana w oblicz()
+
+def przekroj(e):
+    """(L, b, h) belki z parametrów typu Revita, gdy są – geometria w IFC bywa przycięta połączeniem ze ścianą."""
+    w, sk = e.get('wymiary') or {}, SKALA_WYM[0]
+    L = w.get('Długość') or w.get('Dlugosc'); b = w.get('b'); h = w.get('h') or w.get('d')
+    if sk and L and b and h: return L * sk, b * sk, h * sk
+    Lg, Bg, Hg, _, _ = wymiary(e)
+    return Lg, Bg, Hg
+
+def ustal_skale(belki):
+    ilorazy = sorted((b['wymiary'].get('Długość') or 0) / wymiary(b)[0] for b in belki
+                     if (b.get('wymiary') or {}).get('Długość') and wymiary(b)[0] > 0.3)
+    if not ilorazy: return None
+    m = ilorazy[len(ilorazy) // 2]
+    return next((1 / k for k in (1, 100, 1000) if 0.8 * k < m < 1.25 * k), None)
+
 def wymiary(e):
     (x0, y0, z0), (x1, y1, z1) = e['bbox']
     dx, dy, dz = x1 - x0, y1 - y0, z1 - z0
@@ -147,16 +164,18 @@ def szer_zbierania(b, belki, Z):
 def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=None):
     grupy = defaultdict(list)
     for b in pb:
-        L, B, H, z0, z1 = wymiary(b)
-        grupy[(rodzaj_belki(b), material_belki(b), round(B, 2), round(H, 2))].append(b)
+        L, B, H = przekroj(b)
+        rz = rodzaj_belki(b)
+        grupy[(rz, material_belki(b), round(B, 2), round(H, 2)) + ((b['id'],) if rz == 'N' else ())].append(b)   # nadproża – każde osobno
     k = start if start is not None else len(podp)
-    for (rodz, mat, B, H), gr in sorted(grupy.items(), key=lambda x: ('NPB'.index(x[0][0]), -x[0][3])):
+    for klucz, gr in sorted(grupy.items(), key=lambda x: ('NPB'.index(x[0][0]), -x[0][3], -przekroj(x[1][0])[0])):
+        rodz, mat, B, H = klucz[:4]
         if mat == 'stal': continue
         k += 1
-        nz = {'N': 'Nadproża', 'P': 'Podciąg', 'B': 'Belka'}[rodz] + (' drewniane' if mat == 'drewno' and rodz == 'N' else ' drewniana' if mat == 'drewno' else '')
+        nz = {'N': 'Nadproże', 'P': 'Podciąg', 'B': 'Belka'}[rodz] + (' drewniane' if mat == 'drewno' and rodz == 'N' else ' drewniany' if mat == 'drewno' and rodz == 'P' else ' drewniana' if mat == 'drewno' else '')
         def licz(b):
-            L = wymiary(b)[0]; leff = max(0.5, L - 0.25 if L > 1.2 else L)
-            szer, z_mod = szer_zbierania(b, wszystkie, Z)
+            L = przekroj(b)[0]; leff = max(0.5, L - 0.25 if L > 1.2 else L)
+            szer, z_mod = (Z['szer_zbierania'], False) if rodz == 'N' else szer_zbierania(b, wszystkie, Z)   # nadproża stoją parami w murze – rozstaw nie ma sensu
             nad = max(0.0, z_spod - b['bbox'][1][2]) if z_spod is not None else 0
             T = obciazenie(B, H, mat, szer, nad)
             wyn = belka_drewniana(B, H, leff, T['suma_obl'], T['suma_char'], Z) if mat == 'drewno' else belka_zelbetowa(B, H, leff, T['suma_obl'], T['suma_char'], klasa_betonu(b.get('material')), Z)
@@ -169,7 +188,7 @@ def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=No
         stany_el = {i: ('czerwony' if v[6] > 100 else 'zolty' if v[6] >= 70 else 'zielony') for i, v in wyniki.items()}
         tytul = f'{nz} {B*100:.0f}/{H*100:.0f} cm, l = {L:.2f} m' + (f' ({len(gr)} szt., miarodajna)' if len(gr) > 1 else '')
         linie = [f'Rozpiętość obliczeniowa leff = {leff:.2f} m (belka swobodnie podparta)',
-                 f'Szerokość zbierania {szer:.2f} m – ' + ('z rozstawu belek w modelu' if z_mod else 'założona (brak sąsiednich belek)'),
+                 f'Szerokość zbierania {szer:.2f} m – ' + ('z rozstawu belek w modelu' if z_mod else 'założona' + ('' if rodz == 'N' else ' (brak sąsiednich belek)')),
                  f'Moment przęsłowy MEd = {wyn["M"]} kNm, siła poprzeczna VEd = {wyn["V"]} kN']
         if mat == 'drewno':
             linie += [f'Zginanie: σm,d = {wyn["sig"]} MPa {"<" if wyn["sig"] <= wyn["fmd"] else ">"} fm,d = {wyn["fmd"]} MPa ({wyn["wyk_M"]}%) – drewno C24',
@@ -188,6 +207,15 @@ def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=No
                       f'Ugięcie długotrwałe a = {wyn["a"]} mm {"<" if wyn["a"] <= wyn["alim"] else ">"} alim = leff/200 = {wyn["alim"]} mm ({wyn["wyk_a"]}%)']
             zw = 'Nadproże żelbetowe' if rodz == 'N' else 'Podciąg żelbetowy' if rodz == 'P' else 'Belkę żelbetową'
             przyj = f'{zw} {B*100:.0f}/{H*100:.0f} cm. Beton {bet_b}. Zbrojenie dolne {wyn["n"]}ø{wyn["fi"]} {Z["stal"]}. Strzemiona ø8 co {wyn["s"]:.0f} cm.' + (' Zamiennie nadproża systemowe/prefabrykowane.' if rodz == 'N' else '')
+        if rodz == 'N' and mat == 'beton' and 'uwaga' not in wyn:
+            q = Tb['suma_obl']
+            if leff <= 1.8 and q <= 25:
+                sug = 'prefabrykowane nadproże systemowe (np. ceramiczno-betonowe L19 w zestawie z nadmurowaniem albo z betonu komórkowego) – rozpiętość i obciążenie typowe dla tablic producentów; zwykle taniej i szybciej niż monolit'
+            elif leff <= 3.0 and q <= 40:
+                sug = 'prefabrykat możliwy przy większej liczbie belek w zestawie lub wyższym nadmurowaniu – sprawdzić tablicę nośności producenta; alternatywa: żelbet monolityczny razem z wieńcem'
+            else:
+                sug = 'żelbet monolityczny (rozpiętość lub obciążenie poza typowym zakresem prefabrykatów)'
+            linie.append('Sugestia: ' + sug + ('.' if sug.startswith('żelbet') else '. Dobór prefabrykatu: z tablicy producenta dla qd = ' + f'{q:.2f} kN/m i światła ok. {max(0.5, L - 0.5):.2f} m.'))
         if stan == 'czerwony': uwagi.append(f'POZ.{nr}.{k}: {nz} {B*100:.0f}/{H*100:.0f} cm – element przeciążony, wykorzystanie {"ponad 100" if wyk >= 999 else round(wyk)}%.')
         podp.append(dict(nr=f'POZ.{nr}.{k}', nazwa=tytul, elementy=[b['id'] for b in gr], obciazenia=Tb, ok=bool(wyn.get('ok')), wyk=wyk, stan=stan, stany=stany_el,
                          schemat=dict(typ='belka swobodnie podparta', leff=r(leff), qd=Tb['suma_obl']), wymiarowanie=wyn, wyniki=linie, przyjeto=przyj))
@@ -208,6 +236,9 @@ def oblicz(model, zalozenia=None):
     belki = [e for e in E if e['kat'] == 'belka' and e.get('bbox')]
     sciany = [e for e in E if e['kat'] == 'sciana' and e.get('bbox')]
     uwagi, uzyte = [], set()
+    SKALA_WYM[0] = ustal_skale(belki)
+    przyciete = [b for b in belki if SKALA_WYM[0] and (b.get('wymiary') or {}).get('Długość') and wymiary(b)[0] < 0.9 * b['wymiary']['Długość'] * SKALA_WYM[0]]
+    if przyciete: uwagi.append(f'{len(przyciete)} belek ma w modelu geometrię przyciętą przez połączenie ze ścianą (np. nadproże w murze) – wymiary wzięto z parametrów typu (b, h, Długość).')
     bez_nosnych = sciany and not any(w.get('nosna') for w in sciany)
     def nosna(w):                                                  # Revit domyślnie nie zaznacza „Konstrukcyjna”
         return (w.get('nosna') or bez_nosnych or w.get('nosna') is None) and wymiary(w)[1] >= 0.18
@@ -239,7 +270,10 @@ def oblicz(model, zalozenia=None):
     pozycje, nr = [], 0
     for i, P in enumerate(poziomy):
         nr += 1
-        t = max(wymiary(s)[2] for s in P['el'])
+        wience_pl = [s for s in P['el'] if s.get('konstr') == 'W']           # wieniec zrobiony jako pas stropu
+        plyty = [s for s in P['el'] if s.get('konstr') != 'W'] or P['el']
+        glowna = max(plyty, key=lambda s: wymiary(s)[0] * wymiary(s)[1])
+        t = wymiary(glowna)[2]
         z_spod = min(s['bbox'][0][2] for s in P['el'])
         kond = P['el'][0].get('kondygnacja') or f'+{P["z1"]:.2f}'
         pow_ = sum(wymiary(s)[0] * wymiary(s)[1] for s in P['el'])
@@ -247,7 +281,7 @@ def oblicz(model, zalozenia=None):
         najwyzszy = i == 0 and not dach_skosny and not nad_nim
         nazwa = 'Stropodach' if najwyzszy else (f'Strop pod dachem – {kond}' if i == 0 and nad_nim else f'Strop – {kond}')
         bet = klasa_betonu(P['el'][0].get('material'))
-        ws = P['el'][0].get('warstwy') or []
+        ws = glowna.get('warstwy') or []
         tk = sum(g for m, g in ws if ciezar_warstwy(m) >= 20)          # warstwa nośna (beton) z typu stropu
         g_wl = t * Z['ciezar_betonu']; opis_wl = f'Płyta żelbetowa gr. {t*100:.0f} cm [{t:.2f}·{Z["ciezar_betonu"]:.0f}]'
         z_warstw = False
@@ -275,9 +309,9 @@ def oblicz(model, zalozenia=None):
         # wieniec na ścianach nośnych pod stropem
         pod = [w for w in sciany if z_spod - 0.35 < w['bbox'][1][2] <= P['z1'] + 0.35 and w['bbox'][0][2] < z_spod - 0.5 and nosna(w)]
         dl = sum(wymiary(w)[0] for w in pod)
-        wien = [b for b in belki if rodzaj_belki(b) == 'W' and abs(b['bbox'][1][2] - P['z1']) < 0.35]
+        wien = [b for b in belki if rodzaj_belki(b) == 'W' and abs(b['bbox'][1][2] - P['z1']) < 0.35] + wience_pl
         bw = max([wymiary(w)[1] for w in pod] or [0.25]); hw = max(t, 0.18)
-        if wien: bw, hw = wymiary(wien[0])[1], wymiary(wien[0])[2]
+        if wien: bw, hw = (przekroj(wien[0])[1], przekroj(wien[0])[2]) if wien[0]['kat'] == 'belka' else (wymiary(wien[0])[1], wymiary(wien[0])[2])
         if pod or wien:
             podp.append(dict(nr=f'POZ.{nr}.2', nazwa='Wieniec', elementy=[w['id'] for w in wien] or [w['id'] for w in pod],
                              wyniki=[f'Ściany nośne pod stropem: łączna długość ok. {dl:.1f} m' if pod else 'Wieniec z modelu'],
