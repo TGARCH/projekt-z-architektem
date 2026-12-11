@@ -298,9 +298,35 @@ let menuGotowe = false;
 function menuSekcji() { // menu sekcji przewija stronę bez zmiany adresu (adres #/… to zakładki)
   if (menuGotowe) return; menuGotowe = true;
   const st = document.getElementById('start');
-  st.querySelectorAll('[data-do]').forEach(a => a.onclick = e => { e.preventDefault(); if (a.dataset.do === 'lpGora') window.scrollTo({ top: 0, behavior: 'smooth' }); else przewin(a.dataset.do); });
+  st.querySelectorAll('[data-do]').forEach(a => a.onclick = e => { e.preventDefault(); if (a.dataset.do === 'lpGora') window.scrollTo({ top: 0, behavior: 'smooth' }); else { if (a.dataset.do === 'prywatnosc') document.getElementById('prywatnosc').open = true; przewin(a.dataset.do); } });
+  formularzKontaktu();
   const linki = [...st.querySelectorAll('.lpNav a')], sek = linki.map(a => document.getElementById(a.dataset.do)).filter(Boolean);
   addEventListener('scroll', () => { if (st.hidden) return; const y = innerHeight * .35; let akt = ''; for (const s of sek) if (s.getBoundingClientRect().top < y) akt = s.id; linki.forEach(a => a.classList.toggle('on', a.dataset.do === akt)); }, { passive: true });
+}
+// formularz kontaktowy na dole strony startowej — to samo zgłoszenie co na wspolpraca.zarchitektem.pl (/api/zgloszenie)
+function formularzKontaktu() {
+  const $ = id => document.getElementById(id), f = $('wsForm'), info = $('fInfo'), btn = $('fWyslij'); if (!f) return;
+  const t0 = Date.now();
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const imie = $('fImie').value.trim(), email = $('fEmail').value.trim();
+    const bledy = [[!imie, 'fImie'], [!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), 'fEmail']];
+    bledy.forEach(([b, id]) => $(id).classList.toggle('zle', b));
+    if (bledy.some(([b]) => b)) { info.className = 'sm zle'; info.textContent = 'Uzupełnij imię i poprawny e-mail.'; return; }
+    if (!$('fZgoda').checked) { info.className = 'sm zle'; info.textContent = 'Zaznacz zgodę na kontakt.'; return; }
+    btn.disabled = true; info.className = 'sm'; info.textContent = 'Wysyłam…';
+    try {
+      const r = await fetch('/api/zgloszenie', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+        imie, email, telefon: $('fTel').value.trim(), temat: $('fTemat').value, wiadomosc: $('fWiad').value.trim(), www: $('fWww').value,
+        ms: Date.now() - t0, zrodlo: location.hostname + location.search }) });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).blad || 'Błąd ' + r.status);
+      f.innerHTML = `<div class="ws-dzieki"><b>Dziękuję, ${esc(imie)}</b>Wiadomość dotarła. Odpowiem na adres ${esc(email)} w ciągu dwóch dni roboczych.</div>`;
+      try { window.gtag?.('event', 'generate_lead'); (window.dataLayer ||= []).push({ event: 'zgloszenie_wspolpraca' }); } catch {}
+    } catch (err) {
+      btn.disabled = false; info.className = 'sm zle';
+      info.textContent = 'Nie udało się wysłać (' + err.message + '). Napisz bezpośrednio: tgarchitekt@gmail.com';
+    }
+  });
 }
 async function trasa() {
   let h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));

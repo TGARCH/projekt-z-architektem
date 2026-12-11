@@ -254,3 +254,23 @@ input[type=checkbox]{accent-color:#111}
 body.naStarcie .wrap>header.top,body.naStarcie .wrap>h1,body.naStarcie .wrap>p.lead,body.pub #parts{display:none}
 body.naStarcie .wrap{padding-top:0}
 #stKalk #widokSek{margin:0}
+
+/* formularz kontaktowy na stronie startowej (jak wspolpraca.zarchitektem.pl) */
+.ws-kontakt{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);gap:14px;align-items:start}
+.ws-pola{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.ws-pola label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.ws-pola i{font-style:normal;font-weight:400}
+.ws-pola input,.ws-pola select,.ws-pola textarea{font:16px Inter,sans-serif;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);width:100%}
+.ws-pola input:focus,.ws-pola select:focus,.ws-pola textarea:focus{outline:2px solid var(--ink);outline-offset:1px}
+.ws-pola .zle{border-color:var(--zle)}
+.ws-szer{grid-column:1/-1}
+.ws-zgoda{display:flex!important;gap:10px;align-items:flex-start;font-weight:400!important}
+.ws-zgoda input{width:20px!important;min-height:20px!important;height:20px;margin-top:2px;flex:none}
+.ws-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#fInfo.ok{color:var(--ok);font-weight:600}#fInfo.zle{color:var(--zle)}
+.ws-po{border-left:3px solid var(--ink);padding:4px 0 4px 14px}
+.ws-po p{margin:0 0 6px}.ws-po ol{margin:0;padding-left:18px;line-height:1.6}
+.ws-dzieki{padding:8px 0}.ws-dzieki b{font:600 20px "Inter Tight",Inter,sans-serif;text-transform:uppercase;display:block;margin-bottom:6px}
+@media (max-width:860px){.ws-kontakt{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.ws-pola{grid-template-columns:minmax(0,1fr)}}
+.lp .ws-pryw{border:0;margin-top:18px;max-width:820px}.lp .ws-pryw summary{text-transform:none;letter-spacing:0;font:500 13px Inter,sans-serif}.lp .ws-pryw p{font-size:13px;line-height:1.55;color:var(--mut)}

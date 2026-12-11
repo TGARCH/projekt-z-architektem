@@ -26,7 +26,7 @@
   <main id="part">
     <section id="start" class="lp" hidden>
       <header class="lpBar"><a class="lpLogo" href="#/" data-do="lpGora">Projekt <b>z Architektem</b></a>
-        <nav class="lpNav" aria-label="Sekcje strony"><a href="#jak" data-do="jak">Jak to działa</a><a href="#kalkulator" data-do="kalkulator">Kalkulator</a><a href="#funkcje" data-do="funkcje">Funkcje</a><a href="#wspolpraca" data-do="wspolpraca">Współpraca</a><a href="#pytania" data-do="pytania">Pytania</a></nav>
+        <nav class="lpNav" aria-label="Sekcje strony"><a href="#jak" data-do="jak">Jak to działa</a><a href="#kalkulator" data-do="kalkulator">Kalkulator</a><a href="#funkcje" data-do="funkcje">Funkcje</a><a href="#wspolpraca" data-do="wspolpraca">Współpraca</a><a href="#pytania" data-do="pytania">Pytania</a><a href="#kontakt" data-do="kontakt">Kontakt</a></nav>
         <a class="btn" href="#kalkulator" data-do="kalkulator">Wypróbuj kalkulator</a></header>
 
       <section class="lpHero" id="lpGora">
@@ -96,7 +96,7 @@
             <li>najtańszy wariant w budowie i najtańszy po 30 latach — spełniające WT 2021</li>
             <li>zapisywanie własnych wariantów i porównanie ich obok siebie</li>
             <li>dostęp pod własnym linkiem — tylko Ty i projektanci</li>
-          </ul><a class="btn" href="https://wspolpraca.zarchitektem.pl/#kontakt">Porozmawiajmy o Twoim domu →</a></div>
+          </ul><a class="btn" href="#kontakt" data-do="kontakt">Porozmawiajmy o Twoim domu →</a></div>
         </div>
         <p class="lpUwaga">Wyniki są poglądowe: służą do porównania wariantów i nie zastępują kosztorysu, projektu ani świadectwa charakterystyki energetycznej.</p>
       </section>
@@ -113,6 +113,33 @@
           <details><summary>Jak to się łączy z Działką z Architektem?</summary><p><a href="https://dzialka.zarchitektem.pl/">Działka z Architektem</a> odpowiada na pytanie, gdzie i ile można zbudować. Projekt z Architektem — jak i za ile.</p></details>
         </div>
         <p class="lpAutor"><b>Kto stoi za kalkulatorem.</b> Tomasz Grzyb, architekt — od 2006 r. prowadzi pracownię TGARCHITEKT w Mikołowie. Kalkulator porównuje warianty tak, jak robi to dla swoich klientów przed projektem: na modelu konkretnego budynku.</p>
+      </section>
+
+      <section class="lpSek lpPas" id="kontakt">
+        <p class="lpEy">Kontakt</p>
+        <h2>Porozmawiajmy o Twoim domu</h2>
+        <div class="ws-kontakt">
+          <form id="wsForm" class="card" novalidate>
+            <div class="ws-pola">
+              <label>Imię<input id="fImie" name="imie" required autocomplete="given-name"></label>
+              <label>E-mail<input id="fEmail" name="email" type="email" required autocomplete="email"></label>
+              <label>Telefon <i class="mut">(opcjonalnie)</i><input id="fTel" name="telefon" type="tel" autocomplete="tel"></label>
+              <label>Czego dotyczy<select id="fTemat" name="temat">
+                <option>Nowy dom – mam działkę</option><option>Nowy dom – wybieram działkę</option><option>Przebudowa lub rozbudowa domu</option><option>Inne</option></select></label>
+              <label class="ws-szer">Kilka słów o planach <i class="mut">(opcjonalnie)</i><textarea id="fWiad" name="wiadomosc" rows="4" placeholder="Np. miejscowość, wielkość domu, termin rozpoczęcia budowy"></textarea></label>
+              <label class="ws-hp" aria-hidden="true">Strona www<input id="fWww" name="www" tabindex="-1" autocomplete="off"></label>
+              <label class="ws-zgoda ws-szer"><input id="fZgoda" type="checkbox" required><span>Zgadzam się na kontakt w sprawie zapytania. Zasady w <a href="#prywatnosc" data-do="prywatnosc">polityce prywatności</a>.</span></label>
+            </div>
+            <div class="row"><button class="btn" id="fWyslij">Wyślij</button><span id="fInfo" class="sm" role="status"></span></div>
+          </form>
+          <div class="ws-po">
+            <p><b>Co dalej</b></p>
+            <ol class="sm"><li>Odpowiadam w ciągu dwóch dni roboczych.</li><li>Krótka rozmowa o działce, potrzebach i terminie.</li><li>Oferta z zakresem i harmonogramem projektu.</li></ol>
+          </div>
+        </div>
+        <details id="prywatnosc" class="ws-pryw"><summary>Polityka prywatności formularza</summary>
+          <p>Administratorem danych podanych w formularzu jest TGARCHITEKT Tomasz Grzyb, ul. Fabryczna 11/5, 43-190 Mikołów, e-mail tgarchitekt@gmail.com. Dane (imię, e-mail, telefon, treść wiadomości) przetwarzam wyłącznie, aby odpowiedzieć na zapytanie i przygotować ofertę (art. 6 ust. 1 lit. b i f RODO). Dane trafiają do mojej skrzynki pocztowej za pośrednictwem usług Make i Google, które przetwarzają je w moim imieniu. Przechowuję je do zakończenia korespondencji, a jeśli dojdzie do współpracy – przez okres wymagany przepisami. Masz prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, sprzeciwu oraz skargi do Prezesa UODO. Podanie danych jest dobrowolne, ale bez nich nie odpowiem na zapytanie.</p>
+        </details>
       </section>
       <div id="stAdm"></div>
     </section>
