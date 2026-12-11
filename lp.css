@@ -1,0 +1,74 @@
+/* Strona startowa — wspólny układ Działki i Projektu z Architektem (bliźniacze strony, ten sam plik w obu repo) */
+.lp{--lpPad:clamp(44px,6.5vw,84px)}
+.lp section,.lp [id]{scroll-margin-top:80px}
+.lp .lead{color:var(--mut)}
+
+/* pasek z menu sekcji — przyklejony u góry */
+.lpBar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:18px;min-height:64px;background:rgba(245,245,245,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);box-shadow:0 0 0 100vmax rgba(245,245,245,.94);clip-path:inset(0 -100vmax)}
+.lpLogo{font:400 21px "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;text-decoration:none;color:var(--ink);white-space:nowrap}.lpLogo b{font-weight:700}
+.lpNav{display:flex;gap:24px;margin-left:auto;font-size:15px}
+.lpNav a{color:var(--mut);text-decoration:none;white-space:nowrap}.lpNav a:hover,.lpNav a.on{color:var(--ink)}
+.lpBar .btn{min-height:40px;font-size:14px}
+@media (max-width:900px){.lpNav{display:none}.lpBar .btn{margin-left:auto}}
+
+/* nagłówek */
+.lpHero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,52px);align-items:center;padding:var(--lpPad) 0 calc(var(--lpPad) * .8)}
+.lpEy{font:600 12px/1.2 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
+.lpHero h1{font:700 clamp(34px,5vw,60px)/1.03 "Inter Tight",Inter,sans-serif;letter-spacing:-.025em;text-transform:none;margin:0 0 16px;text-wrap:balance}
+.lpHero .lead{font-size:18px;line-height:1.55;max-width:56ch;margin:0 0 24px}
+.lpCta{display:flex;flex-wrap:wrap;gap:10px}.lpCta .btn{min-height:48px;padding:0 20px;font-size:16px}
+.lpLiczby{display:grid;gap:10px}
+.lpLiczby>div{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:grid;gap:2px}
+.lpLiczby b{font:700 clamp(24px,2.8vw,34px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.lpLiczby span{font-size:14px;color:var(--mut);line-height:1.45}
+.lpLiczby small{font-size:12.5px;color:var(--mut)}
+
+/* sekcje */
+.lpSek{padding:var(--lpPad) 0}
+.lpSek>h2{font:700 clamp(26px,3.4vw,40px)/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;text-transform:none;margin:0 0 12px;max-width:26ch;text-wrap:balance}
+.lpSek>.lead{font-size:17px;line-height:1.55;max-width:66ch;margin:0 0 30px}
+.lpPas{background:var(--card,#fff);box-shadow:0 0 0 100vmax var(--card,#fff);clip-path:inset(0 -100vmax)}
+
+/* trzy karty: problemy / kroki */
+.lpTrzy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lpTrzy>div{border:1px solid var(--line);border-radius:14px;padding:20px 22px;background:var(--card,#fff)}
+.lpPas .lpTrzy>div{background:var(--bg,#f5f5f5);border-color:transparent}
+.lpTrzy b{display:block;font:600 18px/1.3 "Inter Tight",Inter,sans-serif;margin-bottom:6px}
+.lpTrzy p{margin:0;font-size:15px;line-height:1.55;color:var(--mut)}
+.lpNr{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font:600 14px Inter,sans-serif;margin-bottom:12px}
+
+/* film */
+.lpFilm{position:relative;margin:30px 0 0;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#e9e9e6;border:1px solid var(--line)}
+.lpFilm video,.lpFilm>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.lpFilm>img{opacity:0;transition:opacity .8s}.lpFilm>img.on{opacity:1}
+.lpFilm figcaption{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font-size:14px;line-height:1.35}
+
+/* galeria funkcji */
+.lpGal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.lpGal figure{margin:0;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.lpGal button{all:unset;cursor:zoom-in;display:block;aspect-ratio:16/10;background:#eee;overflow:hidden}.lpGal img{width:100%;height:100%;object-fit:cover;display:block}
+.lpGal figcaption{padding:10px 12px 12px;font-size:13.5px;line-height:1.4;color:var(--mut)}.lpGal figcaption b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:2px}
+#lpLb{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:3000;cursor:zoom-out;padding:20px}#lpLb img{max-width:100%;max-height:100%;border-radius:8px;background:#fff}
+
+/* cennik */
+.lpCen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:920px}
+.lpPlan{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:16px;padding:24px 26px;background:var(--card,#fff)}
+.lpPlan.top{border:2px solid var(--ink)}
+.lpPlan h3{margin:0;font:600 15px Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.lpCena{font:800 44px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em}.lpCena small{font:400 15px Inter,sans-serif;color:var(--mut);letter-spacing:0}
+.lpPlan ul{margin:4px 0 0;padding-left:18px;font-size:15px;line-height:1.65;flex:1}
+.lpPlan .btn{align-self:flex-start;min-height:46px}
+.lpPlan p.sm{margin:0}
+.lpUwaga{font-size:13px;color:var(--mut);max-width:90ch;margin:22px 0 0}
+
+/* pytania — linie zamiast ramek */
+.lpFaq{max-width:820px;border-top:1px solid var(--line)}
+.lpFaq details{border-bottom:1px solid var(--line);padding:0}
+.lpFaq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:18px 0;font:500 18px/1.35 "Inter Tight",Inter,sans-serif}
+.lpFaq summary::-webkit-details-marker{display:none}
+.lpFaq summary::after{content:"+";font:300 26px/1 Inter,sans-serif;color:var(--mut);flex:none;transition:transform .2s}
+.lpFaq details[open] summary::after{transform:rotate(45deg)}
+.lpFaq details p{margin:0 0 18px;max-width:72ch;font-size:15.5px;line-height:1.6;color:var(--mut)}
+.lpAutor{max-width:820px;margin:40px 0 0;border-left:3px solid var(--ink);padding:4px 0 4px 16px;font-size:16px;line-height:1.6;color:var(--mut)}.lpAutor b{color:var(--ink)}
+
+@media (max-width:900px){.lpHero,.lpTrzy,.lpCen{grid-template-columns:minmax(0,1fr)}.lpGal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.lpGal{grid-template-columns:minmax(0,1fr)}.lpHero .lead{font-size:16px}}

@@ -291,6 +291,17 @@ function animacja(D, par, najlepszy) {
 }
 function zamknieta(html) { pokaz('zamkn'); document.getElementById('zamkn').innerHTML = html; }
 
+// strona startowa: gość = brak administratora i brak projektu z linku (lista ma wtedy tylko dom przykładowy)
+const publiczny = () => !(adminWidoczny() || lista.some(p => p.dostep && p.dostep !== 'demo'));
+const przewin = (id, gladko = true) => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: gladko ? 'smooth' : 'auto', block: 'start' }); };
+let menuGotowe = false;
+function menuSekcji() { // menu sekcji przewija stronę bez zmiany adresu (adres #/… to zakładki)
+  if (menuGotowe) return; menuGotowe = true;
+  const st = document.getElementById('start');
+  st.querySelectorAll('[data-do]').forEach(a => a.onclick = e => { e.preventDefault(); if (a.dataset.do === 'lpGora') window.scrollTo({ top: 0, behavior: 'smooth' }); else przewin(a.dataset.do); });
+  const linki = [...st.querySelectorAll('.lpNav a')], sek = linki.map(a => document.getElementById(a.dataset.do)).filter(Boolean);
+  addEventListener('scroll', () => { if (st.hidden) return; const y = innerHeight * .35; let akt = ''; for (const s of sek) if (s.getBoundingClientRect().top < y) akt = s.id; linki.forEach(a => a.classList.toggle('on', a.dataset.do === akt)); }, { passive: true });
+}
 async function trasa() {
   let h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
   const czesci = h.split('/');
@@ -302,13 +313,18 @@ async function trasa() {
     if (lista.some(p => p.numer === nr)) ustawAkt(nr);
     location.replace(br && BR[br] ? `#/projekt/${encodeURIComponent(nr)}/${br}${pod === 'opis' ? '/pt' : ''}` : '#/warianty'); return;
   }
-  const [zak = 'start', nr, br, pod] = h ? czesci : ['start'];
+  const pub = publiczny(), [zak0 = 'start', nr, br, pod] = h ? czesci : ['start'];
+  // gość bez dostępu: tylko strona startowa z wbudowanym domem przykładowym; zakładki — administrator i klienci z linkiem
+  const zak = pub ? 'start' : zak0;
+  document.body.classList.toggle('pub', pub); document.body.classList.toggle('naStarcie', zak === 'start');
   rysujZakladki(zak); zabarw(null);
-  if (zak === 'start') { pokaz('start'); rysujStart(); return; }
+  const ws = document.getElementById('widokSek'), slot = document.getElementById('stKalk');
+  if (!pub && ws.parentNode === slot) document.getElementById('part').appendChild(ws); // kalkulator wraca na swoje miejsce w zakładce
+  controls.enableZoom = !pub; // na stronie startowej kółko myszy przewija stronę
   const widok = document.getElementById('widok'), pp = document.getElementById('powiazanie');
   pp.innerHTML = '';
-  const pokazWarianty = async (p, naglowek) => {
-    pokaz('widokSek'); widok.className = 'sym war';
+  const pokazWarianty = async (p, naglowek, naStarcie = false) => {
+    if (!naStarcie) pokaz('widokSek'); widok.className = 'sym war';
     document.getElementById('wkNaglowek').innerHTML = naglowek;
     resize();
     await wczytaj({ ...p.branze.architektura, numer: p.numer, nazwa: p.nazwa, technologia: p.technologia, klucz: p.numer + '/architektura' }); resize();
@@ -316,6 +332,16 @@ async function trasa() {
     const D = await dane(p.warianty);
     panelWarianty(document.getElementById('wkPanel'), D, { nr: p.numer, phi: powZapisane(p.numer)?.phi ?? 0, demo: p.dostep === 'demo', onZmiana: (W, sel) => zabarw(W, sel) });
   };
+  if (zak === 'start') {
+    pokaz('start'); rysujStart(); menuSekcji();
+    if (pub) {
+      const demo = lista.find(x => x.dostep === 'demo' && x.warianty && x.branze?.architektura?.model);
+      if (!demo) { slot.innerHTML = '<p class="mut">Dom przykładowy jest chwilowo niedostępny.</p>'; }
+      else { if (ws.parentNode !== slot) slot.appendChild(ws); ws.hidden = false; document.getElementById('mChipy').innerHTML = ''; await pokazWarianty(demo, '', true); }
+    } else slot.innerHTML = `<div class="lpCta"><a class="btn" href="#/warianty">Otwórz kalkulator w zakładce „Warianty i koszty” →</a></div>`;
+    if (zak0 === 'warianty' && pub) setTimeout(() => przewin('kalkulator', false), 60);
+    return;
+  }
   if (zak === 'warianty') {
     const p = projekt();
     if (!p || !p.warianty || !p.branze?.architektura?.model) { zamknieta(`<h2>Warianty i koszty</h2><p class="mut">Dla tego projektu warianty nie są jeszcze przygotowane.</p>`); return; }

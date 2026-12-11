@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="lp.css">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -23,56 +24,96 @@
   <nav class="parts" id="parts" aria-label="Zakładki"></nav>
 
   <main id="part">
-    <section id="start" hidden>
-      <section class="lpHero">
+    <section id="start" class="lp" hidden>
+      <header class="lpBar"><a class="lpLogo" href="#/" data-do="lpGora">Projekt <b>z Architektem</b></a>
+        <nav class="lpNav" aria-label="Sekcje strony"><a href="#jak" data-do="jak">Jak to działa</a><a href="#kalkulator" data-do="kalkulator">Kalkulator</a><a href="#funkcje" data-do="funkcje">Funkcje</a><a href="#wspolpraca" data-do="wspolpraca">Współpraca</a><a href="#pytania" data-do="pytania">Pytania</a></nav>
+        <a class="btn" href="#kalkulator" data-do="kalkulator">Wypróbuj kalkulator</a></header>
+
+      <section class="lpHero" id="lpGora">
         <div>
-          <h2>Ten sam dom, różne decyzje – różne koszty</h2>
-          <p class="lead">Ściany z prefabrykatów drewnianych albo murowane, pompa ciepła albo gaz, rekuperacja albo komin wentylacyjny. Każda decyzja zmienia koszt budowy, rachunki i charakterystykę energetyczną. Kalkulator zestawia je na modelu BIM konkretnego budynku – z ilościami z projektu, a nie ze średnich.</p>
-          <div class="row"><a class="btn" href="#/warianty">Zobacz na domu przykładowym →</a></div>
+          <p class="lpEy">Kalkulator wariantów domu</p>
+          <h1>Ten sam dom, różne decyzje — różne koszty</h1>
+          <p class="lead">Ściany z prefabrykatów albo murowane, pompa ciepła albo gaz, rekuperacja albo komin. Każda decyzja zmienia koszt budowy, rachunki i charakterystykę energetyczną. Kalkulator zestawia je na modelu BIM budynku — z ilościami z projektu, a nie ze średnich.</p>
+          <div class="lpCta"><a class="btn" href="#kalkulator" data-do="kalkulator">Wypróbuj na domu przykładowym →</a><a class="btn ghost" href="#jak" data-do="jak">Zobacz, jak to działa</a></div>
         </div>
         <div class="lpLiczby" id="stLiczby"></div>
       </section>
 
-      <h2>Zanim wybierzesz technologię i ogrzewanie</h2>
-      <div class="lpProb">
-        <div><b>Wybór z polecenia, nie z liczb</b><p>Ściany, ogrzewanie i wentylację wybiera się często według opinii znajomych i forów, a nie według kosztów dla konkretnego domu.</p></div>
-        <div><b>Tani w budowie, drogi w utrzymaniu</b><p>Różnica wychodzi dopiero na rachunkach, po kilku latach. Porównanie przez 30 lat pokazuje ją od razu.</p></div>
-        <div><b>WT 2021 na samym końcu</b><p>Gdy przy świadectwie okazuje się, że energia pierwotna jest za wysoka, trzeba zmieniać projekt — a to kosztuje czas i pieniądze.</p></div>
-      </div>
+      <section class="lpSek lpPas" id="problem">
+        <p class="lpEy">Zanim wybierzesz technologię</p>
+        <h2>Najdroższe decyzje zapadają zwykle bez liczb</h2>
+        <div class="lpTrzy">
+          <div><b>Wybór z polecenia, nie z liczb</b><p>Ściany, ogrzewanie i wentylację wybiera się często według opinii znajomych i forów, a nie według kosztów dla konkretnego domu.</p></div>
+          <div><b>Tani w budowie, drogi w utrzymaniu</b><p>Różnica wychodzi dopiero na rachunkach, po kilku latach. Porównanie przez 30 lat pokazuje ją od razu.</p></div>
+          <div><b>WT 2021 na samym końcu</b><p>Gdy przy świadectwie okazuje się, że energia pierwotna jest za wysoka, trzeba zmieniać projekt — a to kosztuje czas i pieniądze.</p></div>
+        </div>
+      </section>
 
-      <h2>Co porównuje kalkulator</h2>
-      <div class="lpFun">
-        <section><div class="lpTag d">dom przykładowy · bez logowania</div><ul>
-          <li>technologia ścian zewnętrznych: prefabrykacja drewniana, ceramika, beton komórkowy</li>
-          <li>źródło ciepła: pompa ciepła powietrzna i gruntowa, kocioł gazowy, kocioł na pellet, ogrzewanie elektryczne</li>
-          <li>wentylacja: grawitacyjna z kominem, mechaniczna wywiewna, rekuperacja</li>
-          <li>koszt i czas budowy, koszt użytkowania rocznie i po 30 latach</li>
-          <li>energia pierwotna EP i izolacyjność przegród na tle WT 2021</li>
-        </ul></section>
-        <section><div class="lpTag">projekt z dostępem od architekta</div><ul>
-          <li>model BIM projektu w 3D – ilości z projektu, nie ze średnich</li>
-          <li>wszystkie kategorie: elewacja, ściany działowe, strop i podłoga, dach, okna, fotowoltaika</li>
-          <li>najtańszy wariant w budowie i najtańszy po 30 latach – spełniające WT 2021, z pełnym składem</li>
-          <li>zapisywanie własnych wariantów i porównanie ich obok siebie</li>
-          <li>trwałość, konserwacja i wymiany w czasie: malowanie elewacji, wymiana pokrycia, okien i urządzeń</li>
-          <li>w kolejnych etapach: konstrukcja i instalacje na tym samym modelu BIM</li>
-        </ul></section>
-      </div>
+      <section class="lpSek" id="jak">
+        <p class="lpEy">Jak to działa</p>
+        <h2>Od modelu budynku do najkorzystniejszego wariantu</h2>
+        <div class="lpTrzy">
+          <div><span class="lpNr">1</span><b>Model BIM domu</b><p>Budynek z projektu, z ilościami ścian, stropów, dachu i okien — liczonymi z modelu, nie szacowanymi.</p></div>
+          <div><span class="lpNr">2</span><b>Zmieniasz decyzje</b><p>Technologia ścian, źródło ciepła, wentylacja, okna, dach, fotowoltaika. Wynik przelicza się od razu.</p></div>
+          <div><span class="lpNr">3</span><b>Wybierasz na liczbach</b><p>Koszt i czas budowy, rachunki rocznie i po 30 latach, energia pierwotna EP na tle WT 2021.</p></div>
+        </div>
+        <figure class="film" id="stFilm" style="margin-top:30px;max-width:none"><div class="film-ekran" id="stEkran"></div><figcaption id="stFilmT">Dom przykładowy – kolejne decyzje i ich skutki</figcaption></figure>
+      </section>
 
-      <h2>Zobacz, jak to działa</h2>
-      <figure class="film" id="stFilm"><div class="film-ekran" id="stEkran"></div><figcaption id="stFilmT">Dom przykładowy – kolejne decyzje i ich skutki</figcaption></figure>
-      <p class="sm mut">Wyniki są poglądowe: służą do porównania wariantów i nie zastępują kosztorysu ani świadectwa charakterystyki energetycznej.</p>
+      <section class="lpSek lpPas" id="kalkulator">
+        <p class="lpEy">Za darmo, bez logowania</p>
+        <h2>Wypróbuj na domu przykładowym</h2>
+        <p class="lead" id="stKalkLead">Zmieniaj technologię ścian, ogrzewanie i wentylację — koszt budowy, rachunki i EP przeliczają się na modelu 3D.</p>
+        <div id="stKalk"></div>
+      </section>
 
-      <h2>Najczęstsze pytania</h2>
-      <div class="lpFaq">
-        <details><summary>Czy mogę sprawdzić kalkulator bez logowania?</summary><p>Tak. Dom przykładowy jest dostępny dla każdego, bez konta: zmieniasz technologię ścian, ogrzewanie i wentylację i od razu widzisz koszt budowy, koszty użytkowania i energię pierwotną.</p></details>
-        <details><summary>Jak policzyć mój własny dom?</summary><p>Twój projekt trafia do kalkulatora jako model BIM z pracowni TGARCHITEKT — wtedy ilości są z projektu, a nie ze średnich. Dostęp do projektu dostajesz od architekta, przez link.</p></details>
-        <details><summary>Skąd są ceny i ilości?</summary><p>Ilości z modelu BIM budynku, przegrody z bazy pracowni, ceny z cennika robót. Źródła danych są podane przy wariantach.</p></details>
-        <details><summary>Co to jest WT 2021 i energia pierwotna EP?</summary><p>Warunki techniczne od 2021 r. ograniczają m.in. zapotrzebowanie domu na energię pierwotną (EP) — dla domu jednorodzinnego do 70 kWh/(m²·rok) — i izolacyjność przegród. Kalkulator pokazuje, które warianty te wymagania spełniają.</p></details>
-        <details><summary>Czy wynik zastępuje kosztorys albo świadectwo energetyczne?</summary><p>Nie. Wyniki są poglądowe i służą do porównania wariantów. Nie zastępują kosztorysu, projektu ani świadectwa charakterystyki energetycznej.</p></details>
-        <details><summary>Jak to się łączy z Działką z Architektem?</summary><p><a href="https://dzialka.zarchitektem.pl/">Działka z Architektem</a> odpowiada na pytanie, gdzie i ile można zbudować. Projekt z Architektem — jak i za ile.</p></details>
-      </div>
-      <div class="lpAutor"><p><b>Kto stoi za kalkulatorem.</b> Tomasz Grzyb, architekt — od 2006 r. prowadzi pracownię TGARCHITEKT w Mikołowie. Kalkulator porównuje warianty tak, jak robi to dla swoich klientów przed projektem: na modelu konkretnego budynku.</p></div>
+      <section class="lpSek" id="funkcje">
+        <p class="lpEy">Funkcje</p>
+        <h2>Co porównuje kalkulator</h2>
+        <div class="lpTrzy">
+          <div><b>Technologia ścian</b><p>Prefabrykacja drewniana, ceramika albo beton komórkowy — z izolacyjnością przegród.</p></div>
+          <div><b>Źródło ciepła</b><p>Pompa ciepła powietrzna i gruntowa, kocioł gazowy, kocioł na pellet, ogrzewanie elektryczne.</p></div>
+          <div><b>Wentylacja</b><p>Grawitacyjna z kominem, mechaniczna wywiewna albo rekuperacja.</p></div>
+          <div><b>Koszt i czas budowy</b><p>Koszt budowy i liczba tygodni do stanu deweloperskiego dla każdego wariantu.</p></div>
+          <div><b>Koszty po 30 latach</b><p>Rachunki, konserwacja i wymiany w czasie: malowanie elewacji, pokrycie, okna, urządzenia.</p></div>
+          <div><b>Energia i WT 2021</b><p>Energia pierwotna EP i izolacyjność przegród na tle warunków technicznych.</p></div>
+        </div>
+      </section>
+
+      <section class="lpSek lpPas" id="wspolpraca">
+        <p class="lpEy">Współpraca</p>
+        <h2>Dom przykładowy za darmo, Twój dom w projekcie</h2>
+        <div class="lpCen">
+          <div class="lpPlan"><h3>Dom przykładowy</h3><div class="lpCena">0 zł</div><ul>
+            <li>technologia ścian, źródło ciepła i wentylacja</li>
+            <li>koszt i czas budowy, koszt użytkowania rocznie i po 30 latach</li>
+            <li>energia pierwotna EP i izolacyjność przegród na tle WT 2021</li>
+            <li>bez konta i bez logowania</li>
+          </ul><a class="btn ghost" href="#kalkulator" data-do="kalkulator">Wypróbuj teraz</a></div>
+          <div class="lpPlan top"><h3>Twój dom</h3><div class="lpCena" style="font-size:30px">w projekcie <small>z architektem</small></div><ul>
+            <li>model BIM Twojego projektu w 3D — ilości z projektu, nie ze średnich</li>
+            <li>wszystkie kategorie: elewacja, ściany działowe, strop i podłoga, dach, okna, fotowoltaika</li>
+            <li>najtańszy wariant w budowie i najtańszy po 30 latach — spełniające WT 2021</li>
+            <li>zapisywanie własnych wariantów i porównanie ich obok siebie</li>
+            <li>dostęp pod własnym linkiem — tylko Ty i projektanci</li>
+          </ul><a class="btn" href="https://wspolpraca.zarchitektem.pl/#kontakt">Porozmawiajmy o Twoim domu →</a></div>
+        </div>
+        <p class="lpUwaga">Wyniki są poglądowe: służą do porównania wariantów i nie zastępują kosztorysu, projektu ani świadectwa charakterystyki energetycznej.</p>
+      </section>
+
+      <section class="lpSek" id="pytania">
+        <p class="lpEy">Pytania</p>
+        <h2>Najczęstsze pytania</h2>
+        <div class="lpFaq">
+          <details><summary>Czy mogę sprawdzić kalkulator bez logowania?</summary><p>Tak. Dom przykładowy jest dostępny dla każdego, bez konta: zmieniasz technologię ścian, ogrzewanie i wentylację i od razu widzisz koszt budowy, koszty użytkowania i energię pierwotną.</p></details>
+          <details><summary>Jak policzyć mój własny dom?</summary><p>Twój projekt trafia do kalkulatora jako model BIM z pracowni TGARCHITEKT — wtedy ilości są z projektu, a nie ze średnich. Dostęp do projektu dostajesz od architekta, przez link.</p></details>
+          <details><summary>Skąd są ceny i ilości?</summary><p>Ilości z modelu BIM budynku, przegrody z bazy pracowni, ceny z cennika robót. Źródła danych są podane przy wariantach.</p></details>
+          <details><summary>Co to jest WT 2021 i energia pierwotna EP?</summary><p>Warunki techniczne od 2021 r. ograniczają m.in. zapotrzebowanie domu na energię pierwotną (EP) — dla domu jednorodzinnego do 70 kWh/(m²·rok) — i izolacyjność przegród. Kalkulator pokazuje, które warianty te wymagania spełniają.</p></details>
+          <details><summary>Czy wynik zastępuje kosztorys albo świadectwo energetyczne?</summary><p>Nie. Wyniki są poglądowe i służą do porównania wariantów. Nie zastępują kosztorysu, projektu ani świadectwa charakterystyki energetycznej.</p></details>
+          <details><summary>Jak to się łączy z Działką z Architektem?</summary><p><a href="https://dzialka.zarchitektem.pl/">Działka z Architektem</a> odpowiada na pytanie, gdzie i ile można zbudować. Projekt z Architektem — jak i za ile.</p></details>
+        </div>
+        <p class="lpAutor"><b>Kto stoi za kalkulatorem.</b> Tomasz Grzyb, architekt — od 2006 r. prowadzi pracownię TGARCHITEKT w Mikołowie. Kalkulator porównuje warianty tak, jak robi to dla swoich klientów przed projektem: na modelu konkretnego budynku.</p>
+      </section>
       <div id="stAdm"></div>
     </section>
 

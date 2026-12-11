@@ -96,7 +96,7 @@ code{background:var(--soft);border:1px solid var(--line);padding:1px 5px;border-
 .pole.obliczenia{color:#7c2d12;border-color:#fdba74;background:#fff7ed}
 .pole.projekt{color:#3f3f46;border-color:#d4d4d8;background:#fafafa}
 .stały{color:var(--muted);font-style:italic}
-.war{font-size:11.5px;font-weight:600;color:#6d28d9;border:1px solid #c4b5fd;background:#f5f3ff;border-radius:10px;padding:0 6px}
+.war{font-size:11.5px;font-weight:600;color:#3f3f46;border:1px solid #d4d4d8;background:#f4f4f5;border-radius:10px;padding:0 6px}
 .scroll{overflow-x:auto}
 table.pola{border-collapse:collapse;width:100%;font-size:13.5px;min-width:640px}
 table.pola th{text-align:left;border-bottom:1px solid var(--ink);padding:6px 8px}
@@ -253,3 +253,8 @@ input[type=checkbox]{accent-color:#111}
 .film-krok{grid-column:1/-1;display:flex;gap:6px;justify-content:center}.film-krok i{width:8px;height:8px;border-radius:50%;background:var(--line)}.film-krok i.on{background:var(--ink)}
 @media (max-width:700px){.film-ekran{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.film-wyb>div.zm,.film-wyb>div.zm span{animation:none}}
+
+/* strona startowa: własny pasek z menu sekcji; gość bez dostępu nie widzi zakładek */
+body.naStarcie .wrap>header.top,body.naStarcie .wrap>h1,body.naStarcie .wrap>p.lead,body.pub #parts{display:none}
+body.naStarcie .wrap{padding-top:0}
+#stKalk #widokSek{margin:0}
