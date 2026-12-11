@@ -1,89 +1,13 @@
 """Projekt z Architektem – eksport całego budynku z IFC (Revit) do JSON dla przeglądarki 3D.
 Użycie: python3 tools/ifc_budynek.py plik.ifc data/NNN/architektura/model.json
 Zapisuje elementy (kategorie wg klasy IFC i typu Revit) oraz zestawienie pomieszczeń.
+Logika jest w api/_ifc_budynek.py (ta sama, której używa automatyczny eksport z Dysku).
 """
-import sys, json, collections, numpy as np
-import ifcopenshell, ifcopenshell.util.element as ue, ifcopenshell.geom as geom
+import sys, json, os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'api'))
+from _ifc_budynek import konwertuj
 
 src, out = sys.argv[1], sys.argv[2]
-f = ifcopenshell.open(src)
-s = geom.settings(); s.set(s.USE_WORLD_COORDS, True)
-POMIN = {'IfcOpeningElement', 'IfcDistributionPort', 'IfcSite', 'IfcBuilding', 'IfcBuildingStorey', 'IfcSpace', 'IfcAnnotation', 'IfcGrid'}
-
-def typ(e, ps):
-    return ps.get('Inne', {}).get('Rodzina i typ') or ps.get('Inne', {}).get('Typ') or e.Name or e.is_a()
-
-def kategoria(e, t, ps=None):
-    c, tl = e.is_a(), t.lower()
-    if (ps or {}).get('Inne', {}).get('Kategoria') in ('Osprzęt elektryczny', 'Urządzenia elektryczne', 'Oprawy oświetleniowe'): return 'elektryka'
-    if 'wood_core' in tl: return 'panel'
-    if 'wiązar' in tl or 'wiazar' in tl: return 'wiazar'
-    if c in ('IfcWall', 'IfcWallStandardCase'): return 'sciana'
-    if c == 'IfcSlab': return 'teren' if 'pzt' in tl else 'strop'
-    if c == 'IfcRoof': return 'dach'
-    if c == 'IfcWindow': return 'okno'
-    if c == 'IfcDoor': return 'drzwi'
-    if c in ('IfcFlowTerminal', 'IfcFlowSegment') or any(k in tl for k in ('hvac', 'heat pump', 'wywiewka', 'czerpnia')): return 'instalacje'
-    if c == 'IfcFurnishingElement': return 'wyposazenie'
-    if any(k in tl for k in ('punkty elektryczne', 'gniazd', 'włącznik', 'oprawa', 'rozdzielnica', 'skrzynka rg')): return 'elektryka'
-    if c in ('IfcRailing', 'IfcRamp', 'IfcRampFlight'): return 'teren'
-    return 'inne'
-
-def kom(ps):
-    for p in ps.values():
-        if p.get('Komentarze'): return str(p['Komentarze'])
-    return ''
-
-def siatka(e):
-    try:
-        g = geom.create_shape(s, e).geometry
-        return np.array(g.verts, float).reshape(-1, 3), np.array(g.faces, int).reshape(-1, 3)
-    except Exception:
-        return None, None
-
-items, rooms = [], []
-for e in f.by_type('IfcProduct'):
-    if e.is_a() in POMIN: continue
-    v, t = siatka(e)
-    if v is None or not len(v): continue
-    ps = ue.get_psets(e); ty = typ(e, ps)
-    st = ue.get_container(e)
-    items.append(dict(id=e.GlobalId, ifc=e.is_a(), typ=ty, kat=kategoria(e, ty, ps), obwod=ps.get('Elektryczność- obciążenia', {}).get('Numer obwodu') or None, panel=ps.get('Elektryczność- obciążenia', {}).get('Panel') or None, wys_montazu=round((ps.get('Wiązania', {}).get('Rzędna względem poziomu') or 0) / 100, 2) if 'Wiązania' in ps else None, pomieszczenie=getattr(st, 'Name', None) if getattr(st, 'is_a', lambda: '')() == 'IfcSpace' else None, komentarz=kom(ps) or ty,
-                      kondygnacja=getattr((st.Decomposes[0].RelatingObject if st is not None and st.is_a() == 'IfcSpace' and st.Decomposes else st), 'Name', None),
-                      material=ps.get('Materiały i wykończenia', {}).get('Materiał konstrukcyjny'),
-                      wymiary={k: (round(x, 3) if isinstance(x, float) else x) for k, x in ps.get('Wymiary', {}).items() if k != 'id' and isinstance(x, (int, float))},
-                      _v=v, _t=t))
-for sp in f.by_type('IfcSpace'):
-    ps = ue.get_psets(sp); w = {k: x for p in ps.values() for k, x in p.items()}
-    v, t = siatka(sp)
-    st = ue.get_container(sp) or (sp.Decomposes[0].RelatingObject if sp.Decomposes else None)
-    rooms.append(dict(numer=w.get('Numer') or sp.Name, nazwa=sp.LongName, kondygnacja=getattr(st, 'Name', None), uzytkowanie=w.get('Użytkowanie'),
-                      powierzchnia=round(w.get('Powierzchnia', 0) or 0, 2), objetosc=round(w.get('Objętość', 0) or 0, 2),
-                      obwod=round((w.get('Obwód', 0) or 0) / 100, 2),
-                      podloga=w.get('Wykończenie posadzki') or w.get('FloorCovering'), sciany=w.get('Wykończenie ściany') or w.get('WallCovering'), sufit=w.get('Wykończenie sufitu'),
-                      wysokosc=round((w.get('Wysokość nieograniczona') or 0) / 100, 2)))
-    if v is not None and len(v):
-        items.append(dict(id=sp.GlobalId, ifc='IfcSpace', typ='Pomieszczenie', kat='pomieszczenie',
-                          komentarz=f"{rooms[-1]['numer']} {rooms[-1]['nazwa']} – {rooms[-1]['powierzchnia']} m²", kondygnacja=rooms[-1]['kondygnacja'],
-                          material=None, wymiary={'Powierzchnia': rooms[-1]['powierzchnia'], 'Objętość': rooms[-1]['objetosc']}, _v=v, _t=t))
-
-# obrót wg najdłuższej ściany
-ws = [i for i in items if i['kat'] == 'sciana'] or items
-w = max(ws, key=lambda i: np.ptp(i['_v'][:, :2], axis=0).sum())
-xy = w['_v'][:, :2] - w['_v'][:, :2].mean(0); d = np.linalg.svd(xy)[2][0]
-kat = np.degrees(np.arctan2(d[1], d[0])); r = np.radians(-kat)
-R = np.array([[np.cos(r), -np.sin(r)], [np.sin(r), np.cos(r)]])
-allv = np.vstack([i['_v'] for i in items]); xy = allv[:, :2] @ R.T
-o = np.array([xy[:, 0].min(), xy[:, 1].min(), allv[:, 2].min()])
-for i in items:
-    v = i.pop('_v'); t = i.pop('_t')
-    v2 = np.column_stack([v[:, :2] @ R.T, v[:, 2]]) - o
-    i['v'] = np.round(v2, 3).ravel().tolist(); i['t'] = t.ravel().tolist()
-    i['bbox'] = [np.round(v2.min(0), 3).tolist(), np.round(v2.max(0), 3).tolist()]
-
-typy = collections.Counter((i['kat'], i['typ']) for i in items if i['kat'] != 'pomieszczenie')
-json.dump(dict(zrodlo=src.split('/')[-1], obrot_deg=round(float(kat), 2), elementy=items,
-               pomieszczenia=sorted(rooms, key=lambda x: str(x['numer'])),
-               zestawienie_typow=[dict(kat=k, typ=t, ile=n) for (k, t), n in sorted(typy.items())]),
-          open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
-print(len(items), 'elementów,', len(rooms), 'pomieszczeń')
+m = konwertuj(src)
+json.dump(m, open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
+print(len(m['elementy']), 'elementów,', len(m['pomieszczenia']), 'pomieszczeń')

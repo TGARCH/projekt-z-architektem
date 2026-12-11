@@ -6,6 +6,7 @@
 import crypto from 'crypto';
 import fs from 'fs/promises';
 import path from 'path';
+import { get } from '@vercel/blob';
 
 const KORZEN = path.join(process.cwd(), 'api', '_dane');
 const DEMO = { 'META-M1': { nazwa: 'Dom przykładowy M1', temat: 'Dom parterowy ok. 54 m² – przykład porównania technologii, ogrzewania i wentylacji',
@@ -34,6 +35,29 @@ async function prawa(req) {
   }
   return wynik;
 }
+// Modele z automatycznego eksportu (Dysk → Make → api/ifc.py) leżą w prywatnym Vercel Blob:
+// ifc/indeks.json – spis eksportów, ifc/<numer>/model.json.gz – najnowszy model architektury.
+async function blobBuf(p) {
+  if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) return null;
+  try {
+    const r = await get(p, { access: 'private' });
+    if (!r || r.statusCode !== 200) return null;
+    return Buffer.from(await new Response(r.stream).arrayBuffer());
+  } catch { return null; }
+}
+let IDX = { t: 0, v: {} };
+async function indeksIfc() {
+  if (Date.now() - IDX.t < 5000) return IDX.v;
+  const b = await blobBuf('ifc/indeks.json');
+  IDX = { t: Date.now(), v: b ? JSON.parse(b.toString('utf8')) : {} };
+  return IDX.v;
+}
+const dataPL = iso => { try { return new Date(iso).toLocaleString('pl-PL', { timeZone: 'Europe/Warsaw', dateStyle: 'short', timeStyle: 'short' }); } catch { return iso; } };
+const statusIfc = m => `Model z Revita: ${m.plik}, ${dataPL(m.data)} – ${m.elementy} elementów, ${m.pomieszczenia} pomieszczeń${m.powierzchnia ? `, ${String(m.powierzchnia).replace('.', ',')} m²` : ''}`;
+function zIfc(p, idx) {
+  const m = idx[p.numer]; if (!m) return p;
+  return { ...p, ifc: m, branze: { ...(p.branze || {}), architektura: { ...(p.branze?.architektura || {}), model: `data/${p.numer}/architektura/model.json`, status: statusIfc(m) } } };
+}
 const czytaj = async rel => JSON.parse(await fs.readFile(path.join(KORZEN, rel.replace(/^data\//, '')), 'utf8'));
 
 export default async function handler(req, res) {
@@ -52,7 +76,11 @@ export default async function handler(req, res) {
   try {
     if (q.ja) return res.json({ admin: P.admin, numery: [...P.numery] });
     if (q.lista) {
-      const wszystkie = await czytaj('data/projekty.json');
+      const idx = await indeksIfc();
+      const zRepo = await czytaj('data/projekty.json');
+      const nowe = Object.values(idx).filter(m => !zRepo.some(p => p.numer === m.numer))   // projekt jeszcze nieopisany – tylko model
+        .map(m => ({ numer: m.numer, nazwa: String(m.nazwa || m.numer).toUpperCase(), temat: 'Model z eksportu z Revita', miejsce: '', data: dataPL(m.data), branze: {} }));
+      const wszystkie = [...zRepo, ...nowe].map(p => zIfc(p, idx));
       const lista = wszystkie.flatMap(p => {
         if (P.admin || P.numery.has(p.numer)) return [{ ...p, dostep: P.admin ? 'admin' : 'klient' }];
         const d = DEMO[p.numer];
@@ -70,6 +98,11 @@ export default async function handler(req, res) {
     const numer = rel.split('/')[1];
     const wolno = P.admin || P.numery.has(numer) || (DEMO[numer]?.pliki.includes(rel));
     if (!wolno) return res.status(403).json({ blad: 'Brak dostępu do tego projektu' });
+    const mIfc = rel.match(/^data\/([^/]+)\/architektura\/model\.json$/);
+    if (mIfc && (await indeksIfc())[mIfc[1]]) {
+      const gz = await blobBuf(`ifc/${mIfc[1]}/model.json.gz`);
+      if (gz) { res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Content-Encoding', 'gzip'); return res.end(gz); }
+    }
     if (rel.endsWith('.pdf')) { res.setHeader('Content-Type', 'application/pdf'); return res.send(await fs.readFile(path.join(KORZEN, rel.replace(/^data\//, '')))); }
     return res.json(await czytaj(rel));
   } catch (e) {
