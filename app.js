@@ -463,10 +463,12 @@ async function pokazObliczenia(p, b) {
       <div class="poz ${q.stan ? 'st-' + q.stan : ''}"><h3>${esc(q.nr)} ${esc(plTxt(q.nazwa))}${q.wyk != null ? ` <span class="wyk">${q.wyk >= 999 ? 'przekrój za mały' : pl(q.wyk, 0) + '%'}</span>` : ''}</h3>
       ${q.obciazenia ? tab(q.obciazenia) : ''}${q.schemat ? sch(q.schemat) : ''}
       ${q.wyniki?.length ? `<div class="lab">Wyniki i wymiarowanie</div><ul>${q.wyniki.map(x => `<li class="${/ > |za mały|nie spełniony/.test(x) ? 'zle' : ''}">${esc(plTxt(x))}</li>`).join('')}</ul>` : ''}
-      <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p>${q.plyta ? `<div class="sysStr" data-nr="${esc(q.nr)}"></div>` : ''}</div>`).join('')).join('')}`;
+      <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p>${q.plyta ? `<div class="sysStr" data-nr="${esc(q.nr)}"></div>` : ''}${q.mur ? `<div class="sysStr sysMur" data-nr="${esc(q.nr)}"></div>` : ''}</div>`).join('')).join('')}`;
   const C = await dane('data/cennik.json').catch(() => []);
   const plyty = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.plyta).map(q => [q.nr, q.plyta]));
-  document.querySelectorAll('.sysStr').forEach(el => porownajStropy(el, plyty[el.dataset.nr], C));
+  document.querySelectorAll('.sysStr:not(.sysMur)').forEach(el => porownajStropy(el, plyty[el.dataset.nr], C));
+  const mury = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.mur).map(q => [q.nr, q.mur]));
+  document.querySelectorAll('.sysMur').forEach(el => porownajSciany(el, mury[el.dataset.nr], C));
 }
 
 // ---------- porównanie systemów stropu na żywo (wstępne, do weryfikacji z katalogiem producenta) ----------
@@ -495,6 +497,60 @@ const SYSTEMY = C => [
   { id: 'hc', nazwa: 'Kanałowy (HC / SP)', grub: [0.15, 0.20, 0.265, 0.32], ciez: t => ({ 0.15: 2.4, 0.2: 2.75, 0.265: 3.7, 0.32: 4.2 })[t] ?? t * 13, hc: true,
     cena: t => 330 * (t > 0.25 ? 1.2 : 1), uw: 'cena – założenie (brak w cenniku); dobór z tablic producenta, montaż dźwigiem' },
 ];
+// ---------- porównanie systemów ścian nośnych (warstwa konstrukcyjna) – pasmo 1 m, PN-EN 1996 uproszczone ----------
+const MURY = C => [
+  { id: 'cer', nazwa: 'Ceramika (pustak, zaprawa M10)', grub: [0.18, 0.25, 0.30, 0.38, 0.44], klasy: [10, 15, 20], ro: 9.5, fk: fb => 0.45 * fb ** 0.7 * 10 ** 0.3,
+    cena: (t, fb) => (cena(C, /pustaków ceramicznych/i) ?? 180) * (0.45 + 0.55 * t / 0.25) * (1 + (fb - 15) / 100), rbh: t => 1.2 * (t / 0.25) ** 0.5, uw: 'cena wg cennika dla 25 cm, przeliczona' },
+  { id: 'sil', nazwa: 'Silikat (bloki, cienka spoina)', grub: [0.15, 0.18, 0.24], klasy: [15, 20, 25], ro: 18, fk: fb => 0.8 * fb ** 0.85,
+    cena: (t, fb) => (cena(C, /silikatowe/i) ?? 165) * (0.45 + 0.55 * t / 0.24) * (1 + (fb - 15) / 100), rbh: t => 0.75 * (t / 0.24) ** 0.5, uw: 'cena wg cennika dla 24 cm, przeliczona' },
+  { id: 'bk', nazwa: 'Beton komórkowy (klej)', grub: [0.18, 0.24, 0.30, 0.365], klasy: [3, 4, 5], ro: 6, fk: fb => 0.8 * fb ** 0.85,
+    cena: (t, fb) => (cena(C, /betonu komórkowego/i) ?? 165) * (0.45 + 0.55 * t / 0.24) * (1 + (fb - 4) / 20), rbh: t => 0.9 * (t / 0.24) ** 0.5, uw: 'cena wg cennika dla 24 cm, przeliczona' },
+  { id: 'zel', nazwa: 'Żelbet monolityczny C25/30', grub: [0.15, 0.18, 0.20, 0.25], klasy: [25], ro: 25, fk: () => 0.85 * 16.7 * 2.2 / 1.0, zel: true,
+    cena: t => (cena(C, /Słupy i podciągi/i) ?? 2300) * t * 1.15, rbh: t => 2.6, uw: 'cena wg cennika słupów i podciągów (m³) + deskowanie' },
+];
+function porownajSciany(el, M, C) {
+  if (!M) return;
+  const sys = MURY(C), kol = w => w > 100 ? 'czerwony' : w >= 70 ? 'zolty' : 'zielony';
+  const policz = (S, t, fb) => {
+    const N1 = M.N0 + M.Nsl, N2 = N1 + S.ro * t * M.h * 1.35, Nm = (N1 + N2) / 2;
+    const fd = S.fk(fb) / 2.2, NR1 = 0.70 * t * fd * 1000, NRm = 0.60 * t * fd * 1000;
+    const smukl = 0.75 * M.h / t, wyk = smukl > 27 ? 999 : Math.max(N1 / NR1, Nm / NRm) * 100, koszt = S.cena(t, fb) * M.pow, dni = S.rbh(t) * M.pow / 16;
+    return { t, fb, N2, wyk, koszt, dni };
+  };
+  const najlepszy = (S, pole = 't') => S.grub.flatMap(t => S.klasy.map(fb => policz(S, t, fb))).filter(r => r.wyk <= 100).sort((a, b) => (a[pole] - b[pole]) || a.koszt - b.koszt)[0];
+  const rysuj = () => {
+    const S = sys.find(x => x.id === el.querySelector('.mSys').value), R = policz(S, +el.querySelector('.mGr').value, +el.querySelector('.mKl').value);
+    el.querySelector('.sWyn').innerHTML = `<span class="wyk st-${kol(R.wyk)}">${R.wyk > 300 ? '> 300' : pl(R.wyk, 0)}%</span> NEd u podstawy ${pl(R.N2)} kN/m · koszt ok. <b>${Math.round(R.koszt).toLocaleString('pl-PL')} zł</b> netto (${pl(M.pow, 1)} m²) · czas ok. <b>${pl(R.dni, 1)} dnia</b> pracy ekipy 2-osobowej<br><span class="mut sm">${esc(S.uw)}; wydajność robót – założenie</span>`;
+    el.querySelector('.sTab').innerHTML = `<table class="obc"><thead><tr><th>System</th><th>Najcieńszy, który przenosi</th><th>Wykorzystanie</th><th>Czas</th><th>Koszt</th></tr></thead><tbody>${sys.map(X => {
+      const ok = najlepszy(X);
+      return `<tr class="${X.id === S.id ? 'akt' : ''}"><td>${esc(X.nazwa)}</td><td>${ok ? `${pl(ok.t * 100, 1).replace(',0', '')} cm, ${X.zel ? 'C25/30' : 'fb ' + ok.fb + ' MPa'}` : '<span class="zle">poza zakresem</span>'}</td><td>${ok ? `<span class="wyk st-${kol(ok.wyk)}">${pl(ok.wyk, 0)}%</span>` : '–'}</td><td>${ok ? pl(ok.dni, 1) + ' dnia' : '–'}</td><td>${ok ? Math.round(ok.koszt).toLocaleString('pl-PL') + ' zł' : '–'}</td></tr>`; }).join('')}</tbody></table>`;
+  };
+  el.innerHTML = `<details open><summary>Porównaj system ściany nośnej – na żywo</summary>
+    <div class="row sRow"><label class="sm">System <select class="mSys">${sys.map(S => `<option value="${S.id}">${esc(S.nazwa)}</option>`).join('')}</select></label>
+    <label class="sm">Grubość <select class="mGr"></select></label><label class="sm">Klasa <select class="mKl"></select></label></div>
+    <div class="row sCel"><span class="sm mut">Wybierz za mnie:</span><button class="chip" data-cel="koszt">najtańsza</button><button class="chip" data-cel="dni">najszybsza</button><button class="chip" data-cel="t">najcieńsza</button></div>
+    <div class="sWyn"></div><div class="lab">Wszystkie systemy – warstwa konstrukcyjna, pasmo 1 m</div><div class="scroll sTab"></div>
+    <p class="mut sm">Tylko warstwa nośna (bez ocieplenia). Warunek smukłości hef/t ≤ 27 (hef = 0,75·h). Obciążenie z góry i ze stropu jak w obliczeniach powyżej, zmienia się ciężar ściany. Ceny netto (materiał + robocizna) dla ok. ${pl(M.pow, 1)} m² ścian tej kondygnacji.</p></details>`;
+  const mSys = el.querySelector('.mSys'), mGr = el.querySelector('.mGr'), mKl = el.querySelector('.mKl');
+  const opcje = (t, fb) => { const S = sys.find(x => x.id === mSys.value);
+    mGr.innerHTML = S.grub.map(g => `<option value="${g}">${pl(g * 100, 1).replace(',0', '')} cm</option>`).join('');
+    mKl.innerHTML = S.klasy.map(k => `<option value="${k}">${S.zel ? 'C25/30' : k + ' MPa'}</option>`).join('');
+    mGr.value = String(S.grub.reduce((a, g) => Math.abs(g - t) < Math.abs(a - t) ? g : a));
+    mKl.value = String(S.klasy.reduce((a, k) => Math.abs(k - fb) < Math.abs(a - fb) ? k : a)); };
+  const bezWyboru = () => el.querySelectorAll('[data-cel]').forEach(x => x.classList.remove('on'));
+  mSys.onchange = () => { opcje(+mGr.value || M.t, +mKl.value || M.fb); bezWyboru(); rysuj(); };
+  mGr.onchange = mKl.onchange = () => { bezWyboru(); rysuj(); };
+  el.querySelectorAll('[data-cel]').forEach(b => b.onclick = () => {
+    const pole = b.dataset.cel, kand = sys.map(X => ({ X, r: najlepszy(X, pole) })).filter(o => o.r);
+    if (!kand.length) { el.querySelector('.sWyn').innerHTML = '<span class="zle">Żaden system nie przenosi tego obciążenia – potrzebna grubsza ściana, słup albo zmiana układu.</span>'; return; }
+    const best = kand.reduce((a, o) => o.r[pole] < a.r[pole] - 1e-9 || (Math.abs(o.r[pole] - a.r[pole]) < 1e-9 && o.r.koszt < a.r.koszt) ? o : a);
+    mSys.value = best.X.id; opcje(best.r.t, best.r.fb); rysuj();
+    el.querySelectorAll('[data-cel]').forEach(x => x.classList.toggle('on', x === b));
+    el.querySelector('.sWyn').insertAdjacentHTML('afterbegin', `<div class="sm"><b>${b.textContent[0].toUpperCase() + b.textContent.slice(1)}:</b> ${esc(best.X.nazwa)} ${pl(best.r.t * 100, 1).replace(',0', '')} cm${best.X.zel ? '' : ', fb ' + best.r.fb + ' MPa'}</div>`);
+  });
+  const start = { 'ceramiczny': 'cer', 'silikatowy': 'sil', 'z betonu komórkowego': 'bk' }[M.rodzaj] || 'cer';
+  mSys.value = start; opcje(M.t, M.fb); rysuj();
+}
 function hcWyk(t, leff, qk) {                      // kanałowe: rozpiętość graniczna ok. 40·h przy lekkim stropie, maleje z obciążeniem
   const lmax = t * 40 * Math.min(1, 5 / Math.max(qk, 1)) ** 0.25;
   return leff / lmax * 100;
@@ -698,9 +754,10 @@ function zaznacz(o) {
     const stEl = OBL.W.stany?.[e.id] || q.stan;
     d.insertAdjacentHTML('afterbegin', `<div class="poz elPoz ${stEl ? 'st-' + stEl : ''}"><h3>${esc(q.nr)} ${esc(plTxt(q.nazwa))}${q.wyk != null ? ` <span class="wyk">${q.wyk >= 999 ? 'przekrój za mały' : pl(q.wyk, 0) + '%'}</span>` : ''}</h3>
       ${q.wyniki?.length ? `<ul>${q.wyniki.map(x => `<li class="${/ > |za mały|nie spełniony/.test(x) ? 'zle' : ''}">${esc(plTxt(x))}</li>`).join('')}</ul>` : ''}
-      <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p>${q.plyta ? '<div class="sysStr"></div>' : ''}
+      <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p>${q.plyta ? '<div class="sysStr"></div>' : ''}${q.mur ? '<div class="sysStr sysMur"></div>' : ''}
       <a class="chip" href="#/projekt/${encodeURIComponent(OBL.nr)}/konstrukcja/obliczenia">Pełne obliczenia →</a></div>`);
     if (q.plyta) porownajStropy(d.querySelector('.sysStr'), q.plyta, OBL.C || []);
+    if (q.mur) porownajSciany(d.querySelector('.sysMur'), q.mur, OBL.C || []);
   }
 }
 
