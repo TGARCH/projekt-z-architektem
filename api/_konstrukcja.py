@@ -262,6 +262,36 @@ def plyta_zelbetowa(t, leff, qd, qk, beton, Z=ZALOZENIA, ciagla=False):
                 wyk_M=r(M / MRd * 100, 1), wyk_ld=r(ld / ld_lim * 100, 1))
 
 
+def zelbet_sciana(w):
+    m = ' '.join([str(w.get('material') or ''), w.get('typ') or ''] + [str(x[0]) for x in (w.get('warstwy') or [])]).lower()
+    return ('beton' in m and 'komórk' not in m and 'komork' not in m) or 'żelbet' in m or 'zelbet' in m
+
+
+def mur_nosnosc(w, t, h, N1, N2):
+    """Uproszczone sprawdzenie muru wg PN-EN 1996-1-1 (pasmo 1 m): fk = K·fb^0,7·fm^0,3, γM = 2,2."""
+    nazwy = ' '.join([str(w.get('material') or ''), w.get('typ') or ''] + [str(x[0]) for x in (w.get('warstwy') or [])]).lower()
+    ws = w.get('warstwy') or []
+    tm = max([g for m, g in ws if any(k in m.lower() for k in ('pustak', 'cerami', 'cegł', 'silika', 'komórk', 'komork', 'ytong', 'bloczek', 'mur'))] or [t])
+    m = re.search(r'(\d{1,2})\s*mpa', nazwy); fb_model = float(m.group(1)) if m else None
+    if 'komórk' in nazwy or 'komork' in nazwy or 'ytong' in nazwy or 'gazobet' in nazwy or 'aac' in nazwy:
+        rodzaj, zapr, klasy, K = 'z betonu komórkowego', 'do cienkich spoin', [2, 3, 4, 5, 6, 7], 0.8
+        fk_f = lambda fb: K * fb ** 0.85
+    elif 'silika' in nazwy:
+        rodzaj, zapr, klasy, K = 'silikatowy', 'do cienkich spoin', [10, 15, 20, 25], 0.8
+        fk_f = lambda fb: K * fb ** 0.85
+    else:
+        rodzaj, zapr, klasy, K = 'ceramiczny', 'M10', [5, 10, 15, 20, 25, 30], 0.45
+        fk_f = lambda fb: K * fb ** 0.7 * 10 ** 0.3
+    NRd = lambda fb, phi: phi * tm * fk_f(fb) / 2.2 * 1000
+    Nm = (N1 + N2) / 2
+    fb_min = next((fb for fb in klasy if NRd(fb, 0.70) >= N1 and NRd(fb, 0.60) >= Nm), klasy[-1])
+    fb = fb_model or max(fb_min, 15 if rodzaj == 'ceramiczny' else fb_min)
+    wyk = max(N1 / NRd(fb, 0.70), Nm / NRd(fb, 0.60)) * 100
+    return dict(t=tm, rodzaj=rodzaj, zaprawa=zapr, fb=fb_model, fb_przyj=fb if fb_model else fb_min, fb_min=fb_min,
+                fk=r(fk_f(fb)), fd=r(fk_f(fb) / 2.2), NR1=r(NRd(fb, 0.70)), NRm=r(NRd(fb, 0.60)), wyk=r(wyk, 1),
+                opis=f'{rodzaj}, fb = {fb:g} MPa' + (' (z modelu)' if fb_model else ' (przyjęto do sprawdzenia)'))
+
+
 def tabela(wiersze):
     """wiersze: [(opis, char, γ)] → wiersze z wartością obliczeniową + suma."""
     out = [dict(opis=o, char=r(c), gf=g, obl=r(c * g)) for o, c, g in wiersze]
@@ -312,6 +342,7 @@ def oblicz(model, zalozenia=None):
         if najl: poziom_belki[b['id']] = najl[0]
 
     pozycje, nr = [], 0
+    N_powyzej = 0.0                                    # obciążenie [kN/m] ściany schodzące z kondygnacji wyżej
     for i, P in enumerate(poziomy):
         nr += 1
         wience_pl = [w for w in wience_str if min(x['bbox'][0][2] for x in P['el']) - 0.6 <= w['bbox'][1][2] <= P['z1'] + 0.1 and w['id'] not in uzyte_w]
@@ -384,6 +415,38 @@ def oblicz(model, zalozenia=None):
                              stan='zielony' if wien else None, wyk=None, stany={w['id']: 'zielony' for w in wien},
                              wyniki=([f'Ściany nośne pod stropem: łączna długość ok. {dl:.1f} m'] if pod else []) + (['Wieniec z modelu – element konstrukcyjny (ściąg obwodowy), zbrojenie minimalne; nie wymaga obliczeń statycznych'] if wien else ['Wieniec nie jest zamodelowany – przyjęty na ścianach nośnych']),
                              przyjeto=f'Wieniec żelbetowy {bw*100:.0f}/{hw*100:.0f} cm. Beton {bet}. Zbrojenie podłużne 4ø12 {Z["stal"]}, strzemiona ø8 co 25 cm.'))
+        # ściany murowane pod stropem: reakcja stropu + wieniec + ciężar ściany + to, co z góry → wymagana klasa pustaka
+        mur = [w for w in podpory if w['kat'] == 'sciana' and not zelbet_sciana(w)]
+        if mur:
+            (px0, py0, _), (px1, py1, _) = glowna['bbox']
+            def wew(w):                                    # ściana wewnętrzna – strop z obu stron
+                (a0, b0, _), (a1, b1, _) = w['bbox']; cx, cy = (a0 + a1) / 2, (b0 + b1) / 2
+                return min(cx - px0, px1 - cx, cy - py0, py1 - cy) > 0.5
+            wewn = any(wew(w) for w in mur)
+            R = T['suma_obl'] * leff / 2 * (2 if wewn else 1)
+            hw_ = max(wymiary(w)[2] for w in mur); tw = max(wymiary(w)[1] for w in mur)
+            w0 = max(mur, key=lambda w: wymiary(w)[0])
+            g_sc = (sum(g * ciezar_warstwy(m) for m, g in (w0.get('warstwy') or [])) or tw * Z['ciezar_muru']) * hw_
+            g_wien = bw * hw * 25
+            Nsl = R + g_wien * 1.35
+            N1 = N_powyzej + Nsl; N2 = N1 + g_sc * 1.35
+            N_powyzej = N2
+            wm = mur_nosnosc(w0, tw, hw_, N1, N2)
+            wyk_m = wm['wyk']; stan_m = 'czerwony' if wyk_m > 100 else 'zolty' if wyk_m >= 70 else 'zielony'
+            linie_m = [f'Ściana {"wewnętrzna – strop z obu stron" if wewn else "zewnętrzna – strop z jednej strony"}, pasmo 1 m, grubość muru {wm["t"]*100:.0f} cm, wysokość {hw_:.2f} m',
+                       f'Obciążenie z wyższych kondygnacji N0d = {N1 - Nsl:.2f} kN/m; ze stropu i wieńca Nsl,d = {Nsl:.2f} kN/m (reakcja stropu {R:.2f} + wieniec {g_wien*1.35:.2f})',
+                       f'Ciężar własny ściany {g_sc*1.35:.2f} kN/m (obl.) → u podstawy ściany NEd = {N2:.2f} kN/m',
+                       f'Mur: {wm["opis"]}; fk = {wm["fk"]} MPa, fd = fk/γM = {wm["fd"]} MPa (γM = 2,2)',
+                       f'Nośność pod stropem Φ = 0,70: N1d = {N1:.2f} < NRd = {wm["NR1"]} kN/m; w środku Φm = 0,60: NEd = {(N1+N2)/2:.2f} < NRd = {wm["NRm"]} kN/m ({wyk_m}%)',
+                       f'Wymagana wytrzymałość elementu murowego fb ≥ {wm["fb_min"]} MPa' + (f' – przyjęty w modelu: {wm["fb"]} MPa' if wm.get('fb') else '')]
+            uz = wm.get('fb_przyj')
+            przyj_m = f'Mur {wm["rodzaj"]} gr. {wm["t"]*100:.0f} cm z elementów klasy min. {uz} MPa na zaprawie {wm["zaprawa"]}.'
+            if stan_m == 'czerwony': uwagi.append(f'POZ.{nr}.{len(podp)+1}: ściany murowane – za słaby element murowy, potrzebne fb ≥ {wm["fb_min"]} MPa.')
+            podp.append(dict(nr=f'POZ.{nr}.{len(podp)+1}', nazwa=f'Ściany murowane pod stropem – {wm["rodzaj"]} {wm["t"]*100:.0f} cm', elementy=[w['id'] for w in mur],
+                             ok=stan_m != 'czerwony', wyk=wyk_m, stan=stan_m, stany={w['id']: stan_m for w in mur},
+                             obciazenia=tabela([(f'Reakcja stropu [{T["suma_obl"]:.2f}·{leff:.2f}/2' + ('·2]' if wewn else ']'), R, 1.0), (f'Wieniec {bw*100:.0f}/{hw*100:.0f}', g_wien, 1.35),
+                                                (f'Ściana h = {hw_:.2f} m', g_sc, 1.35)] + ([('Z wyższych kondygnacji', N1 - Nsl, 1.0)] if N1 - Nsl > 0.01 else [])),
+                             wyniki=linie_m, przyjeto=przyj_m))
         # nadproża i belki pod stropem: wierzch belki przy spodzie stropu (do 0,6 m niżej)
         pb = [b for b in belki if rodzaj_belki(b) != 'W' and poziom_belki.get(b['id']) == i and b['id'] not in uzyte]
         uzyte.update(b['id'] for b in pb)
