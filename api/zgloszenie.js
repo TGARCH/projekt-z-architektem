@@ -3,7 +3,13 @@ const MAX = { imie: 80, email: 120, telefon: 40, temat: 80, wiadomosc: 3000, zro
 const czysc = (v, n) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n);
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// formularz osadzony na tgarchitekt.pl (Squarespace) wysyła z innej domeny
+const DOZWOLONE = /^https:\/\/(www\.)?tgarchitekt\.pl$|^https:\/\/[a-z0-9-]+\.squarespace\.com$|^https:\/\/[a-z0-9-]+\.zarchitektem\.pl$/;
+
 export default async function handler(req, res) {
+  const o = req.headers.origin || '';
+  if (DOZWOLONE.test(o)) { res.setHeader('access-control-allow-origin', o); res.setHeader('vary', 'origin'); res.setHeader('access-control-allow-methods', 'POST, OPTIONS'); res.setHeader('access-control-allow-headers', 'content-type'); }
+  if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ blad: 'Tylko POST' });
   const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   // pułapki na boty: ukryte pole i zbyt szybkie wysłanie – udajemy sukces
