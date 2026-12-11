@@ -197,11 +197,15 @@ function rysujKosztorys(proj) {
           <div><span>Wartość netto</span><b>${zl2(K.netto)}</b></div><div><span>VAT 8%</span><b>${zl2(K.vat)}</b></div>
           <div><span>Wartość brutto</span><b>${zl2(K.brutto)}</b></div><div><span>Netto na m² pow. użytkowej</span><b>${zl2(K.netto / K.Af)}</b><em>${il(K.Af)} m²</em></div></div>
         <p class="sm mut">${esc(p.nazwa)} · wariant: ${esc(nazwaW)} · ${K.poz.length} pozycji · ceny netto wg cennika robót 2026 (materiał + robocizna). VAT 8% – budownictwo mieszkaniowe do 300 m² pow. użytkowej. Bez przyłączy do sieci, formalności i projektu. Pozycje oznaczone „założenie” do potwierdzenia ofertą.</p>
-        <div class="row" style="margin:6px 0 10px"><button class="btn ghost sm" id="ksCsv">Pobierz CSV</button><button class="btn ghost sm" onclick="print()">Drukuj</button></div>
+        <div class="row" style="margin:6px 0 10px"><button class="btn sm" id="ksPdf">Zapisz PDF</button><button class="btn ghost sm" id="ksCsv">Pobierz CSV</button><button class="btn ghost sm" onclick="print()">Drukuj</button></div>
         <div class="ks-tab-w"><table class="ks-tab"><thead><tr><th>Lp.</th><th>Opis robót</th><th>Obmiar</th><th>j.m.</th><th>Ilość</th><th>Cena jedn.</th><th>Wartość</th></tr></thead><tbody>
         ${K.dzialy.map(d => { const pz = K.poz.filter(x => x.dzial === d), suma = pz.reduce((s, x) => s + x.wartosc, 0);
           return `<tr class="ks-dz"><td colspan="6">${esc(d)}</td><td>${zl2(suma)}</td></tr>` + pz.map(x => `<tr><td>${++lp}</td><td>${esc(x.nazwa)}${x.zal ? ' <span class="zal">założenie</span>' : ''}${x.uw ? `<div class="ks-uw">${esc(x.uw)}</div>` : ''}</td><td class="ks-ob">${esc(x.obmiar)}</td><td>${esc(x.j)}</td><td>${il(x.ilosc)}</td><td>${zl2(x.cena)}</td><td>${zl2(x.wartosc)}</td></tr>`).join(''); }).join('')}
         <tr class="ks-raz"><td colspan="6">Razem netto</td><td>${zl2(K.netto)}</td></tr></tbody></table></div>`;
+      document.getElementById('ksPdf').onclick = async e => {
+        const b = e.currentTarget, t0 = b.textContent; b.disabled = true; b.textContent = 'Przygotowuję PDF…';
+        try { await kosztorysPdf({ p, nazwaW, sel, D, K, zl2, il }); } catch (er) { alert('Nie udało się zapisać PDF: ' + er.message); }
+        b.disabled = false; b.textContent = t0; };
       document.getElementById('ksCsv').onclick = () => {
         const w = [['Lp', 'Dział', 'Opis robót', 'Obmiar', 'j.m.', 'Ilość', 'Materiał', 'Robocizna', 'Cena jedn.', 'Wartość netto']];
         K.poz.forEach((x, i) => w.push([i + 1, x.dzial, x.nazwa + (x.zal ? ' (założenie)' : ''), x.obmiar, x.j, String(x.ilosc).replace('.', ','), x.mat, x.rob, x.cena, String(x.wartosc.toFixed(2)).replace('.', ',')]));
@@ -211,6 +215,40 @@ function rysujKosztorys(proj) {
         a.download = `przedmiar_${p.numer}_${nazwaW.replace(/[^\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ-]+/g, '_')}.csv`; a.click(); };
     } catch (e) { out.innerHTML = `<p class="note">Nie udało się policzyć: ${esc(e.message)}</p>`; }
   };
+}
+// PDF kosztorysu (pdfmake ładowany dopiero przy pierwszym zapisie; krój Roboto z polskimi znakami)
+const skrypt = src => new Promise((ok, zle) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => zle(new Error('nie wczytano biblioteki PDF')); document.head.appendChild(s); });
+async function kosztorysPdf({ p, nazwaW, sel, D, K, zl2, il }) {
+  if (!window.pdfMake?.vfs) { await skrypt('https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js'); await skrypt('https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js'); }
+  const data = new Date().toLocaleDateString('pl-PL'), SZ = '#0b5d63';
+  const sklad = Object.entries(D.kategorie).map(([k, c]) => [{ text: c.nazwa || k, color: '#5c5c5c' }, (c.opcje.find(o => o.id === sel[k])?.nazwa || '—')]);
+  const wiersze = [[{ text: 'Lp.', style: 'th' }, { text: 'Opis robót', style: 'th' }, { text: 'Obmiar', style: 'th' }, { text: 'j.m.', style: 'th' }, { text: 'Ilość', style: 'th', alignment: 'right' }, { text: 'Cena jedn.', style: 'th', alignment: 'right' }, { text: 'Wartość', style: 'th', alignment: 'right' }]];
+  let lp = 0;
+  for (const d of K.dzialy) {
+    const pz = K.poz.filter(x => x.dzial === d), suma = pz.reduce((s, x) => s + x.wartosc, 0);
+    wiersze.push([{ text: d.toUpperCase(), colSpan: 6, bold: true, fillColor: '#f1f3f3' }, {}, {}, {}, {}, {}, { text: zl2(suma), bold: true, alignment: 'right', fillColor: '#f1f3f3' }]);
+    for (const x of pz) wiersze.push([String(++lp), { stack: [{ text: [x.nazwa, x.zal ? { text: '  założenie', color: '#b26b00', fontSize: 6.5 } : ''] }, ...(x.uw ? [{ text: x.uw, fontSize: 6.5, color: '#5c5c5c' }] : [])] },
+      { text: x.obmiar || '', fontSize: 6.5, color: '#5c5c5c' }, x.j, { text: il(x.ilosc), alignment: 'right' }, { text: zl2(x.cena), alignment: 'right', noWrap: true }, { text: zl2(x.wartosc), alignment: 'right', noWrap: true }]);
+  }
+  wiersze.push([{ text: 'Razem netto', colSpan: 6, bold: true }, {}, {}, {}, {}, {}, { text: zl2(K.netto), bold: true, alignment: 'right', noWrap: true }]);
+  const kafel = (t, v, ciemny) => ({ stack: [{ text: t, fontSize: 7.5, color: ciemny ? '#cfdedf' : '#5c5c5c' }, { text: v, fontSize: 13, bold: true, color: ciemny ? '#fff' : '#111', margin: [0, 2, 0, 0] }], fillColor: ciemny ? SZ : '#f5f5f5', margin: [8, 6, 8, 6] });
+  const dd = {
+    pageSize: 'A4', pageMargins: [36, 42, 36, 46], defaultStyle: { font: 'Roboto', fontSize: 8, lineHeight: 1.15 },
+    styles: { th: { bold: true, color: '#5c5c5c', fontSize: 7.5 }, h: { fontSize: 18, bold: true, margin: [0, 0, 0, 2] } },
+    footer: (n, N) => ({ columns: [{ text: `${p.numer} ${p.nazwa} · wariant: ${nazwaW} · ${data}`, fontSize: 7, color: '#888' }, { text: `TGARCHITEKT · strona ${n} z ${N}`, fontSize: 7, color: '#888', alignment: 'right' }], margin: [36, 14, 36, 0] }),
+    content: [
+      { text: 'PRZEDMIAR I KOSZTORYS SZACUNKOWY', style: 'h' },
+      { text: [{ text: `${p.numer} ${p.nazwa}`, bold: true }, p.temat ? ` · ${p.temat}` : '', ` · wariant: ${nazwaW} · ${data}`], margin: [0, 0, 0, 10] },
+      { table: { widths: ['*', '*', '*', '*'], body: [[kafel('Wartość netto', zl2(K.netto)), kafel('VAT 8%', zl2(K.vat)), kafel('Wartość brutto', zl2(K.brutto), true), kafel(`Netto na m² (${il(K.Af)} m² pow. użytk.)`, zl2(K.netto / K.Af))]] }, layout: { hLineWidth: () => 0, vLineWidth: () => 4, vLineColor: () => '#fff' }, margin: [0, 0, 0, 10] },
+      { text: 'Skład wariantu', bold: true, margin: [0, 0, 0, 4] },
+      { table: { widths: [150, '*'], body: sklad }, layout: 'noBorders', fontSize: 7.5, margin: [0, 0, 0, 10] },
+      { table: { headerRows: 1, dontBreakRows: true, widths: [16, '*', 120, 24, 38, 58, 64], body: wiersze },
+        layout: { hLineWidth: (i, n) => i === 1 || i === n.table.body.length - 1 ? 0.8 : 0.3, vLineWidth: () => 0, hLineColor: (i, n) => i === 1 || i === n.table.body.length - 1 ? '#111' : '#dedede', paddingTop: () => 3, paddingBottom: () => 3 } },
+      { text: 'Kosztorys szacunkowy: przedmiar z modelu BIM projektu, ceny netto wg cennika robót 2026 (materiał + robocizna). VAT 8% – budownictwo mieszkaniowe do 300 m² pow. użytkowej. Bez przyłączy do sieci, formalności i projektu. Pozycje oznaczone „założenie” do potwierdzenia ofertą wykonawcy.', fontSize: 7, color: '#5c5c5c', margin: [0, 10, 0, 0] },
+    ],
+  };
+  const plik = `kosztorys_${p.numer}_${nazwaW}`.replace(/[^\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ-]+/g, '_') + '.pdf';
+  await new Promise(ok => pdfMake.createPdf(dd).download(plik, ok));
 }
 // „film” na Starcie: kalkulator domu przykładowego przełącza kolejne decyzje, kwoty i EP przeliczają się na żywo
 let animTimer = null;
