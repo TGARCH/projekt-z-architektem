@@ -292,7 +292,9 @@ function animacja(D, par, najlepszy) {
 function zamknieta(html) { pokaz('zamkn'); document.getElementById('zamkn').innerHTML = html; }
 
 // strona startowa: gość = brak administratora i brak projektu z linku (lista ma wtedy tylko dom przykładowy)
-const publiczny = () => !(adminWidoczny() || lista.some(p => p.dostep && p.dostep !== 'demo'));
+// Zakładki u góry widzą wszyscy (decyzja TG 11.12.2026) — na stronie startowej tylko przycisk do kalkulatora.
+// Wariant „gość widzi samą stronę startową z wbudowanym domem przykładowym” zostaje w kodzie, wyłączony.
+const publiczny = () => false;
 const przewin = (id, gladko = true) => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: gladko ? 'smooth' : 'auto', block: 'start' }); };
 let menuGotowe = false;
 function menuSekcji() { // menu sekcji przewija stronę bez zmiany adresu (adres #/… to zakładki)
@@ -364,7 +366,7 @@ async function trasa() {
       const demo = lista.find(x => x.dostep === 'demo' && x.warianty && x.branze?.architektura?.model);
       if (!demo) { slot.innerHTML = '<p class="mut">Dom przykładowy jest chwilowo niedostępny.</p>'; }
       else { if (ws.parentNode !== slot) slot.appendChild(ws); ws.hidden = false; document.getElementById('mChipy').innerHTML = ''; await pokazWarianty(demo, '', true); }
-    } else slot.innerHTML = `<div class="lpCta"><a class="btn" href="#/warianty">Otwórz kalkulator w zakładce „Warianty i koszty” →</a></div>`;
+    } else slot.innerHTML = `<div class="lpCta"><a class="btn" href="#/warianty">Otwórz kalkulator →</a></div>`;
     if (zak0 === 'warianty' && pub) setTimeout(() => przewin('kalkulator', false), 60);
     return;
   }
