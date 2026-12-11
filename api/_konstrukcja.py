@@ -440,6 +440,9 @@ def oblicz(model, zalozenia=None):
                        f'Nośność pod stropem Φ = 0,70: N1d = {N1:.2f} < NRd = {wm["NR1"]} kN/m; w środku Φm = 0,60: NEd = {(N1+N2)/2:.2f} < NRd = {wm["NRm"]} kN/m ({wyk_m}%)',
                        f'Wymagana wytrzymałość elementu murowego fb ≥ {wm["fb_min"]} MPa' + (f' – przyjęty w modelu: {wm["fb"]} MPa' if wm.get('fb') else '')]
             uz = wm.get('fb_przyj')
+            if wm['t'] < 0.18:
+                linie_m.append(f'Grubość {wm["t"]*100:.0f} cm za mała pod wieniec i oparcie stropu – przyjąć min. 18 cm (wieniec 4ø12 + strzemiona ø8, otulina 2,5 cm, oparcie stropu ok. 8–10 cm' + (' z każdej strony)' if wewn else ')'))
+                uwagi.append(f'POZ.{nr}.{len(podp)+1}: ściana nośna {wm["t"]*100:.0f} cm – za wąska pod wieniec i oparcie stropu (min. 18 cm).')
             przyj_m = f'Mur {wm["rodzaj"]} gr. {wm["t"]*100:.0f} cm z elementów klasy min. {uz} MPa na zaprawie {wm["zaprawa"]}.'
             if stan_m == 'czerwony': uwagi.append(f'POZ.{nr}.{len(podp)+1}: ściany murowane – za słaby element murowy, potrzebne fb ≥ {wm["fb_min"]} MPa.')
             podp.append(dict(nr=f'POZ.{nr}.{len(podp)+1}', nazwa=f'Ściany murowane pod stropem – {wm["rodzaj"]} {wm["t"]*100:.0f} cm', elementy=[w['id'] for w in mur],
