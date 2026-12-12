@@ -1,0 +1,503 @@
+{
+ "kategorie": {
+  "sciany_zew": {
+   "nazwa": "Ściany zewnętrzne",
+   "j": "m² ściany netto",
+   "opcje": [
+    {
+     "id": "WOODCORE",
+     "tyg": 3,
+     "nazwa": "Prefabrykat drewniany (np. Wood-core)",
+     "U": 0.15,
+     "grubosc_m": 0.41,
+     "koszt": 550,
+     "cm": 70,
+     "Rw": "wg producenta",
+     "murowana": false,
+     "kolor": 14267266,
+     "zr": "założenie",
+     "uwagi": "U i cena systemu przyjęte roboczo – podmień z karty i oferty producenta."
+    },
+    {
+     "id": "SZ_MAX188_EPS_T",
+     "tyg": 10,
+     "nazwa": "Ceramika MAX 18,8 + EPS 20",
+     "U": 0.149,
+     "grubosc_m": 0.41,
+     "koszt": 383,
+     "cm": 120,
+     "Rw": "54–56 dB",
+     "murowana": true,
+     "kolor": 13140586,
+     "zr": "baza + cennik",
+     "uwagi": "Pustak 18,8 cm wyceniony jak 25 cm minus 15 zł/m² (założenie); ETICS bez wyprawy; tynk gipsowy wewn."
+    },
+    {
+     "id": "SZ_MAX188_WM_T",
+     "tyg": 10.5,
+     "nazwa": "Ceramika MAX 18,8 + wełna 20",
+     "U": 0.157,
+     "grubosc_m": 0.41,
+     "koszt": 453,
+     "cm": 120,
+     "Rw": "55–57 dB",
+     "murowana": true,
+     "kolor": 13140586,
+     "zr": "baza + cennik",
+     "uwagi": "ETICS z wełny – klasa A1, lepsza akustyka, drożej."
+    },
+    {
+     "id": "SZ_MAX25_EPS_T",
+     "tyg": 10,
+     "nazwa": "Ceramika MAX 25 + EPS 20",
+     "U": 0.155,
+     "grubosc_m": 0.472,
+     "koszt": 398,
+     "cm": 125,
+     "Rw": "52–55 dB",
+     "murowana": true,
+     "kolor": 13140586,
+     "zr": "baza + cennik",
+     "uwagi": "Grubsza ściana – przy stałym obrysie mniej powierzchni użytkowej."
+    },
+    {
+     "id": "SZ_BK24_EPS_T",
+     "tyg": 9,
+     "nazwa": "Beton komórkowy 24 + EPS 20",
+     "U": 0.138,
+     "grubosc_m": 0.462,
+     "koszt": 383,
+     "cm": 110,
+     "Rw": "48–50 dB",
+     "murowana": true,
+     "kolor": 15262938,
+     "zr": "baza + cennik",
+     "uwagi": ""
+    },
+    {
+     "id": "SZ_BK24_WM_T",
+     "tyg": 9.5,
+     "nazwa": "Beton komórkowy 24 + wełna 20",
+     "U": 0.135,
+     "grubosc_m": 0.462,
+     "koszt": 453,
+     "cm": 110,
+     "Rw": "49–51 dB",
+     "murowana": true,
+     "kolor": 15262938,
+     "zr": "baza + cennik",
+     "uwagi": ""
+    },
+    {
+     "id": "SZ_BK18_EPS_T",
+     "tyg": 9,
+     "nazwa": "Beton komórkowy 18 + EPS 20",
+     "U": 0.145,
+     "grubosc_m": 0.402,
+     "koszt": 368,
+     "cm": 100,
+     "Rw": "46–48 dB",
+     "murowana": true,
+     "kolor": 15262938,
+     "zr": "baza + cennik",
+     "uwagi": "BK 18 wyceniony jak BK 24 minus 15 zł/m² (założenie). Sprawdzić nośność."
+    }
+   ]
+  },
+  "elewacja": {
+   "nazwa": "Wykończenie elewacji",
+   "j": "m² ściany netto",
+   "opcje": [
+    {
+     "id": "TYNK",
+     "tyg": 2,
+     "nazwa": "Tynk silikonowy",
+     "koszt": 80,
+     "konserwacja": {
+      "co_lat": 10,
+      "zl_m2": 58,
+      "opis": "malowanie elewacji + rusztowanie"
+     },
+     "kolor": null,
+     "zr": "cennik"
+    },
+    {
+     "id": "KLINKIER",
+     "tyg": 3,
+     "nazwa": "Płytki klinkierowe",
+     "koszt": 310,
+     "konserwacja": null,
+     "zr": "cennik",
+     "uwagi": "Bez malowania; system ETICS dopuszczony do okładzin ciężkich."
+    },
+    {
+     "id": "DESKA",
+     "tyg": 2,
+     "nazwa": "Elewacja wentylowana – deska",
+     "koszt": 500,
+     "konserwacja": {
+      "co_lat": 6,
+      "zl_m2": 58,
+      "opis": "olejowanie / malowanie deski + rusztowanie"
+     },
+     "zr": "cennik"
+    }
+   ]
+  },
+  "dzialowe": {
+   "nazwa": "Ściany działowe",
+   "j": "m² ścian działowych",
+   "opcje": [
+    {
+     "id": "SD_GK12",
+     "tyg": 1,
+     "nazwa": "G-K na profilach",
+     "koszt": 135,
+     "grubosc_m": 0.125,
+     "Rw": "35–40 dB",
+     "cm_dod": 10,
+     "kolor": 15855593,
+     "zr": "baza + cennik"
+    },
+    {
+     "id": "SD_MAX115_T",
+     "tyg": 2.5,
+     "nazwa": "Ceramika 11,5 + tynk obustronny",
+     "koszt": 211,
+     "grubosc_m": 0.145,
+     "Rw": "40–42 dB",
+     "cm_dod": 45,
+     "kolor": 14131338,
+     "zr": "baza + cennik"
+    },
+    {
+     "id": "SD_BK8",
+     "tyg": 2,
+     "nazwa": "Beton komórkowy 8 cm odm. 500 + tynk",
+     "koszt": 196,
+     "grubosc_m": 0.11,
+     "Rw": "ok. 34–36 dB",
+     "cm_dod": 30,
+     "kolor": 15657698,
+     "zr": "założenie",
+     "uwagi": "Brak w bazie przegród – Rw i cena przyjęte roboczo (ściany murowane 11,5–12 cm: 115 zł/m²)."
+    }
+   ]
+  },
+  "strop": {
+   "nazwa": "Strop / stropodach nad ostatnią kondygnacją",
+   "j": "m² stropu",
+   "opcje": [
+    {
+     "id": "ST_DR_W25",
+     "tyg": 1,
+     "nazwa": "Drewniany + wełna 25 cm",
+     "U": 0.132,
+     "koszt": 357,
+     "zr": "cennik + obliczenie U",
+     "uwagi": "U bez udziału belek (wynik roboczy)."
+    },
+    {
+     "id": "ST_DR_W30",
+     "tyg": 1,
+     "nazwa": "Drewniany + wełna 30 cm",
+     "U": 0.111,
+     "koszt": 370,
+     "zr": "cennik + obliczenie U"
+    },
+    {
+     "id": "ST_DR_W35",
+     "tyg": 1,
+     "nazwa": "Drewniany + wełna 35 cm",
+     "U": 0.096,
+     "koszt": 383,
+     "zr": "cennik + obliczenie U"
+    },
+    {
+     "id": "ST_POD_PODD",
+     "tyg": 3,
+     "nazwa": "Żelbetowy + wełna 25 cm",
+     "U": 0.135,
+     "koszt": 427,
+     "zr": "baza + cennik",
+     "uwagi": "Wymaga murowanych ścian nośnych i wieńca."
+    }
+   ]
+  },
+  "podloga": {
+   "nazwa": "Podłoga na gruncie",
+   "j": "m² podłogi",
+   "opcje": [
+    {
+     "id": "PG_EPS12",
+     "tyg": 0,
+     "nazwa": "Płyta + EPS 12 cm",
+     "R": 3.458,
+     "koszt": 307,
+     "zr": "baza + cennik"
+    },
+    {
+     "id": "PG_EPS15",
+     "tyg": 0,
+     "nazwa": "Płyta + EPS 15 cm",
+     "R": 4.291333333333333,
+     "koszt": 318,
+     "zr": "baza + cennik"
+    },
+    {
+     "id": "PG_EPS20",
+     "tyg": 0,
+     "nazwa": "Płyta + EPS 20 cm",
+     "R": 5.6802222222222225,
+     "koszt": 336,
+     "zr": "baza + cennik"
+    }
+   ]
+  },
+  "dach": {
+   "nazwa": "Pokrycie dachu",
+   "j": "m² połaci",
+   "opcje": [
+    {
+     "id": "D_BMOD",
+     "tyg": 1,
+     "nazwa": "Blachodachówka",
+     "koszt": 165,
+     "trwalosc": 35,
+     "kolor": 4144966,
+     "zr": "cennik"
+    },
+    {
+     "id": "D_RABEK",
+     "tyg": 1.5,
+     "nazwa": "Blacha na rąbek stojący",
+     "koszt": 315,
+     "trwalosc": 50,
+     "kolor": 5395035,
+     "zr": "cennik",
+     "uwagi": "Z pełnym deskowaniem (75 zł/m²)."
+    },
+    {
+     "id": "D_DACHOWKA",
+     "tyg": 2,
+     "nazwa": "Dachówka ceramiczna",
+     "koszt": 270,
+     "trwalosc": 80,
+     "kolor": 10765354,
+     "zr": "cennik",
+     "uwagi": "Cięższe pokrycie – sprawdzić wiązary."
+    }
+   ]
+  },
+  "okna": {
+   "nazwa": "Okna",
+   "j": "m² okien",
+   "opcje": [
+    {
+     "id": "OK_PCV",
+     "tyg": 0,
+     "nazwa": "PCV 3-szybowe Uw 0,9",
+     "U": 0.9,
+     "g": 0.5,
+     "koszt": 1250,
+     "trwalosc": 30,
+     "zr": "cennik"
+    },
+    {
+     "id": "OK_ALU",
+     "tyg": 0,
+     "nazwa": "Aluminiowe, ciepły profil Uw 0,9",
+     "U": 0.9,
+     "g": 0.5,
+     "koszt": 2750,
+     "trwalosc": 50,
+     "zr": "cennik",
+     "uwagi": "Uw 0,9 przyjęte – profil z przekładką termiczną, do potwierdzenia ofertą."
+    }
+   ]
+  },
+  "ogrzewanie": {
+   "nazwa": "Źródło ciepła i c.w.u.",
+   "j": "kpl",
+   "opcje": [
+    {
+     "id": "PC_PW",
+     "tyg": 0,
+     "nazwa": "Pompa ciepła powietrze-woda",
+     "nosnik": "prad",
+     "eta_H": 3.0,
+     "eta_W": 2.6,
+     "wodne": true,
+     "urzadzenie": 38000,
+     "inne": 5300,
+     "serwis": 400,
+     "trwalosc": 20,
+     "pom_kwh": 0,
+     "zr": "cennik",
+     "uwagi": "Cena dla 8–10 kW. SCOP 3,0 wg metodologii (35/28 °C)."
+    },
+    {
+     "id": "PC_GR",
+     "tyg": 2,
+     "nazwa": "Pompa ciepła gruntowa",
+     "nosnik": "prad",
+     "eta_H": 3.6,
+     "eta_W": 3.0,
+     "wodne": true,
+     "urzadzenie": 70000,
+     "inne": 5300,
+     "serwis": 300,
+     "trwalosc": 25,
+     "pom_kwh": 0,
+     "zr": "cennik"
+    },
+    {
+     "id": "GAZ",
+     "tyg": 2,
+     "nazwa": "Kocioł gazowy kondensacyjny",
+     "nosnik": "gaz",
+     "eta_H": 0.98,
+     "eta_W": 0.9,
+     "wodne": true,
+     "urzadzenie": 12500,
+     "inne": 13300,
+     "serwis": 350,
+     "trwalosc": 18,
+     "pom_kwh": 60,
+     "zr": "cennik",
+     "uwagi": "Wymaga sieci gazowej; z przyłączem i instalacją gazową. Opłaty stałe za gaz liczone osobno."
+    },
+    {
+     "id": "PELLET",
+     "tyg": 1,
+     "nazwa": "Kocioł na pellet",
+     "nosnik": "pellet",
+     "eta_H": 0.85,
+     "eta_W": 0.75,
+     "wodne": true,
+     "urzadzenie": 21500,
+     "inne": 11800,
+     "serwis": 750,
+     "trwalosc": 18,
+     "pom_kwh": 150,
+     "zr": "cennik",
+     "uwagi": "Z kominem spalinowym (8 mb, czapa, fundament) – w projekcie go nie ma. Potrzebna kotłownia i miejsce na opał; serwis z kominiarzem."
+    },
+    {
+     "id": "EL",
+     "tyg": 0,
+     "nazwa": "Grzejniki elektryczne + bojler",
+     "nosnik": "prad",
+     "eta_H": 1.0,
+     "eta_W": 0.98,
+     "wodne": false,
+     "urzadzenie": 7200,
+     "inne": 3500,
+     "serwis": 0,
+     "trwalosc": 20,
+     "pom_kwh": 0,
+     "zr": "założenie",
+     "uwagi": "Najtańsze w budowie, najdroższe w użytkowaniu; zwykle nie spełnia EP."
+    }
+   ]
+  },
+  "wentylacja": {
+   "nazwa": "Wentylacja",
+   "j": "kpl",
+   "opcje": [
+    {
+     "id": "GRAW",
+     "tyg": 1,
+     "nazwa": "Grawitacyjna + komin wentylacyjny",
+     "eta_rec": 0,
+     "n50": 3.0,
+     "sfp": 0,
+     "koszt": 14160,
+     "serwis": 150,
+     "trwalosc": 50,
+     "zr": "cennik + założenie",
+     "uwagi": "Wymaga komina wentylacyjnego (rzut, dach). Komin 3-kanałowy 8 mb z pustaków wentylacyjnych + część ponad dachem z czapą i obróbką 2500 zł + fundament 800 zł (założenie); przegląd kominiarski 150 zł/rok."
+    },
+    {
+     "id": "WYW",
+     "tyg": 0.5,
+     "nazwa": "Mechaniczna wywiewna higro",
+     "eta_rec": 0,
+     "n50": 2.0,
+     "sfp": 0.25,
+     "koszt": 5680,
+     "serwis": 60,
+     "trwalosc": 15,
+     "zr": "cennik + założenie",
+     "uwagi": "Kanały wywiewne 2500 zł – założenie."
+    },
+    {
+     "id": "REKU",
+     "tyg": 1,
+     "nazwa": "Rekuperacja",
+     "eta_rec": 0.8,
+     "n50": 1.0,
+     "sfp": 0.45,
+     "koszt": 30000,
+     "serwis": 350,
+     "trwalosc": 20,
+     "zr": "cennik",
+     "uwagi": "Cena dla domu do 150 m², dla większych przeliczona proporcjonalnie do powierzchni. Wymaga szczelności n50 ≤ 1,0 (test)."
+    }
+   ]
+  },
+  "pv": {
+   "nazwa": "Fotowoltaika",
+   "j": "kpl",
+   "opcje": [
+    {
+     "id": "PV0",
+     "tyg": 0,
+     "nazwa": "Brak",
+     "kwp": 0,
+     "koszt": 0,
+     "zr": "—"
+    },
+    {
+     "id": "PV3",
+     "tyg": 0,
+     "nazwa": "PV 3 kWp",
+     "kwp": 3,
+     "koszt": 11400,
+     "trwalosc": 25,
+     "zr": "cennik"
+    },
+    {
+     "id": "PV5",
+     "tyg": 0,
+     "nazwa": "PV 5 kWp",
+     "kwp": 5,
+     "koszt": 19000,
+     "trwalosc": 25,
+     "zr": "cennik"
+    }
+   ]
+  }
+ },
+ "parametry": {
+  "cena_prad": 0.97,
+  "cena_gaz": 0.34,
+  "gaz_stale_rok": 1060,
+  "cena_pellet_t": 2100,
+  "pellet_kwh_kg": 4.8,
+  "cena_sprzedaz_pv": 0.3,
+  "autokonsumpcja_pv": 0.35,
+  "lata": 30,
+  "q_int": 6.8,
+  "dU_mostki": 0.05
+ },
+ "zrodla": [
+  "Ilości: model BIM projektu (eksport IFC z Revita), obrys i przegrody liczone automatycznie",
+  "Przegrody (U, Rw, reakcja na ogień): baza przegród pracowni, U wg PN-EN ISO 6946",
+  "Koszty robót: cennik robót budowlanych, ceny netto 2026; pozycje oznaczone „założenie” – szacunek do potwierdzenia ofertą",
+  "Ceny energii brutto, grudzień 2026: prąd ok. 0,97 zł/kWh, gaz ok. 0,34 zł/kWh + opłaty stałe, pellet ok. 2100 zł/t",
+  "Charakterystyka energetyczna: metodologia wg rozporządzenia (Dz.U. 2015 poz. 376 z późn. zm.), bilans miesięczny, klimat Katowice; wi: prąd 2,5, gaz 1,1, biomasa 0,2",
+  "Wymagania: WT 2021 – EP ≤ 70 kWh/(m²·rok) dla domu jednorodzinnego, Umax przegród",
+  "Czas budowy: szacunek do stanu deweloperskiego, etapy kolejno po sobie"
+ ]
+}

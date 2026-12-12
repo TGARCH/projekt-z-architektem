@@ -113,6 +113,7 @@ class handler(BaseHTTPRequestHandler):
                     traceback.print_exc()
                     meta['konstrukcja_wynik'] = dict(blad=str(e))
             if stary.get('zalozenia'): meta['zalozenia'] = stary['zalozenia']
+            if stary.get('warianty'): meta['warianty'] = stary['warianty']   # warianty i koszty liczą się same z nowego modelu
             indeks[numer] = meta
             blob.put_blob(INDEKS, json.dumps(indeks, ensure_ascii=False, indent=1).encode(), access='private',
                           content_type='application/json', allow_overwrite=True, cache_control_max_age=60)

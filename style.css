@@ -362,3 +362,11 @@ body.prez #scena{position:fixed;inset:0;height:100vh;z-index:60;border-radius:0;
 .cn .cnUs{border:0;background:none;color:var(--mut);cursor:pointer;font-size:16px}.cn .cnUs:hover{color:#dc2626}
 .cn .cnRaz{white-space:nowrap;text-align:right}
 .cn .cnKatW{cursor:pointer}
+/* projekt: grupy nawigacji – branże / analizy i obliczenia */
+.grLab { min-width: 150px; align-self: center; }
+.chip.an.wyl { opacity: .6; border-style: dashed; }
+.anH { margin: 22px 0 8px; font-size: 15px; }
+.wk-auto { margin: 6px 0 4px; color: var(--mut, #5c5c5c); line-height: 1.45; }
+.wk-auto .zal { margin-top: 2px; }
+@media (max-width: 640px) { .grLab { min-width: 100%; } }
+.chipy{flex-direction:column;align-items:stretch}

@@ -7,6 +7,8 @@ import crypto from 'crypto';
 import fs from 'fs/promises';
 import path from 'path';
 import { get, put } from '@vercel/blob';
+import zlib from 'zlib';
+import { wariantyZModelu } from './_warianty.js';
 
 const KORZEN = path.join(process.cwd(), 'api', '_dane');
 const DEMO = { 'META-M1': { nazwa: 'Dom przykładowy M1', temat: 'Dom parterowy ok. 54 m² – przykład porównania technologii, ogrzewania i wentylacji',
@@ -61,7 +63,16 @@ function zIfc(p, idx) {
   const branze = { ...(p.branze || {}), architektura: { ...(p.branze?.architektura || {}), model: arch, status: statusIfc(m) } };
   if (m.konstrukcja) branze.konstrukcja = { ...kon, model: kon.model || arch, obliczenia: `data/${p.numer}/konstrukcja/obliczenia.json`,
     status: m.konstrukcja_wynik?.blad ? 'Obliczenia wstępne – błąd: ' + m.konstrukcja_wynik.blad : `Obliczenia wstępne włączone${m.konstrukcja_wynik ? ` – ${m.konstrukcja_wynik.pozycje} poz., przeciążone elementy: ${m.konstrukcja_wynik.przeciazone}` : ''}` };
-  return { ...p, ifc: { plik: m.plik, data: m.data, konstrukcja: !!m.konstrukcja }, branze };
+  const war = m.warianty ? { warianty: `data/${p.numer}/warianty.json` } : {};
+  return { ...p, ...war, ifc: { plik: m.plik, data: m.data, konstrukcja: !!m.konstrukcja, warianty: !!m.warianty }, branze };
+}
+// warianty i koszty z najnowszego modelu IFC – liczone na żądanie, w pamięci do zmiany modelu
+const WAR = new Map();
+async function wariantyProjektu(numer, m) {
+  const c = WAR.get(numer); if (c && c.data === m.data) return c.D;
+  const gz = await blobBuf(`ifc/${numer}/model.json.gz`); if (!gz) throw new Error('brak modelu');
+  const D = wariantyZModelu(JSON.parse(zlib.gunzipSync(gz).toString('utf8')), await czytaj('data/warianty_szablon.json'));
+  D.model_data = m.data; WAR.set(numer, { data: m.data, D }); return D;
 }
 const czytaj = async rel => JSON.parse(await fs.readFile(path.join(KORZEN, rel.replace(/^data\//, '')), 'utf8'));
 
@@ -80,6 +91,22 @@ export default async function handler(req, res) {
     await put('cennik/cennik.json', JSON.stringify({ zmieniono, pozycje: ok }), { access: 'private', allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 });
     CEN = { t: Date.now(), v: ok, zmieniono };
     return res.json({ ok: true, pozycje: ok.length, zmieniono });
+  }
+  if (req.method === 'POST' && req.body?.akcja === 'warianty') {   // administrator: włącz / wyłącz warianty i koszty (+ przedmiar) dla projektu z modelem IFC
+    const P = await prawa(req);
+    if (!P.admin) return res.status(403).json({ blad: 'Tylko administrator' });
+    const numer = String(req.body.numer || ''), idx = { ...(await indeksIfc(true)) };
+    if (!idx[numer]) return res.status(404).json({ blad: 'Ten projekt nie ma jeszcze modelu z eksportu IFC.' });
+    const wlacz = req.body.wlacz !== false;
+    if (wlacz) {                                      // od razu sprawdź, czy z modelu da się policzyć ilości
+      try { const D = await wariantyProjektu(numer, idx[numer]); idx[numer] = { ...idx[numer], warianty: new Date().toISOString() };
+        await put('ifc/indeks.json', JSON.stringify(idx, null, 1), { access: 'private', allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 });
+        IDX = { t: Date.now(), v: idx }; return res.json({ ok: true, wlaczone: true, ilosci: D.ilosci, uwagi: D.uwagi }); }
+      catch (e) { return res.status(422).json({ blad: 'Nie da się policzyć wariantów z modelu: ' + e.message }); }
+    }
+    idx[numer] = { ...idx[numer], warianty: null };
+    await put('ifc/indeks.json', JSON.stringify(idx, null, 1), { access: 'private', allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 });
+    IDX = { t: Date.now(), v: idx }; return res.json({ ok: true, wlaczone: false });
   }
   if (req.method === 'POST' && ['konstrukcja', 'zalozenia', 'zmiana'].includes(req.body?.akcja)) {   // administrator: włącz / wyłącz / przelicz obliczenia konstrukcji, zmień założenia
     const P = await prawa(req);
@@ -161,6 +188,8 @@ export default async function handler(req, res) {
       const gz = await blobBuf(`ifc/${mIfc[1]}/model.json.gz`);
       if (gz) { res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Content-Encoding', 'gzip'); return res.end(gz); }
     }
+    const mWar = rel.match(/^data\/([^/]+)\/warianty\.json$/);
+    if (mWar) { const m = (await indeksIfc())[mWar[1]]; if (m?.warianty) return res.json(await wariantyProjektu(mWar[1], m)); }
     if (rel === 'data/cennik.json') {             // cennik z edycji administratora, a gdy brak – bazowy z repo
       if (Date.now() - (CEN.t || 0) > 60000) {
         const b = await blobBuf('cennik/cennik.json'); let v = null, z = null;
