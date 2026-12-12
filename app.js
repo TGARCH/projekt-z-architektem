@@ -492,7 +492,7 @@ async function pokazObliczenia(p, b) {
       <div class="poz ${q.stan ? 'st-' + q.stan : ''}"><h3>${esc(q.nr)} ${esc(plTxt(q.nazwa))}${q.wyk != null ? ` <span class="wyk">${q.wyk >= 999 ? 'przekrój za mały' : pl(q.wyk, 0) + '%'}</span>` : ''}</h3>
       ${q.obciazenia ? tab(q.obciazenia) : ''}${q.schemat ? sch(q.schemat) : ''}
       ${q.wyniki?.length ? `<div class="lab">Wyniki i wymiarowanie</div><ul>${q.wyniki.map(x => `<li class="${/ > |za mały|nie spełniony/.test(x) ? 'zle' : ''}">${esc(plTxt(x))}</li>`).join('')}</ul>` : ''}
-      <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p>${q.plyta ? `<div class="sysStr" data-nr="${esc(q.nr)}"></div>` : ''}${q.mur ? `<div class="sysStr sysMur" data-nr="${esc(q.nr)}"></div>` : ''}${q.belka?.rodz === 'N' ? `<div class="sysStr sysNad" data-nr="${esc(q.nr)}"></div>` : ''}</div>`).join('')).join('')}`;
+      <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p>${q.plyta ? `<div class="sysStr" data-nr="${esc(q.nr)}"></div>` : ''}${q.mur ? `<div class="sysStr sysMur" data-nr="${esc(q.nr)}"></div>` : ''}${q.belka?.rodz === 'N' ? `<div class="sysStr sysNad" data-nr="${esc(q.nr)}"></div>` : ''}${q.krokiew ? `<div class="sysStr sysKr" data-nr="${esc(q.nr)}"></div>` : ''}</div>`).join('')).join('')}`;
   document.getElementById('oblPdf').onclick = () => { document.body.classList.add('drukObl'); document.querySelectorAll('#oTresc details').forEach(d => d.open = !d.classList.contains('zalForm') && !d.closest('.sysStr')); print(); };
   addEventListener('afterprint', () => document.body.classList.remove('drukObl'), { once: true });
   const fz = t.querySelector('.zf');
@@ -507,6 +507,8 @@ async function pokazObliczenia(p, b) {
   const C = await dane('data/cennik.json').catch(() => []);
   const nadp = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.belka?.rodz === 'N').map(q => [q.nr, q.belka]));
   document.querySelectorAll('.sysNad').forEach(el => porownajNadproza(el, nadp[el.dataset.nr], C));
+  const krok = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.krokiew).map(q => [q.nr, q.krokiew]));
+  document.querySelectorAll('.sysKr').forEach(el => porownajWiezbe(el, krok[el.dataset.nr], C));
   const plyty = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.plyta).map(q => [q.nr, q.plyta]));
   document.querySelectorAll('.sysStr:not(.sysMur)').forEach(el => porownajStropy(el, plyty[el.dataset.nr], C));
   const mury = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.mur).map(q => [q.nr, q.mur]));
@@ -640,6 +642,55 @@ function porownajNadproza(el, B, C) {
     el.querySelector('.sWyn').insertAdjacentHTML('afterbegin', `<div class="sm"><b>${b.textContent[0].toUpperCase() + b.textContent.slice(1)}:</b> ${esc(best.S.nazwa)}, ${esc(best.o.et)}</div>`);
   });
   nSys.value = B.mat === 'beton' ? 'zel' : 'ipe'; opcje(B.h); rysuj();
+}
+// ---------- porównanie więźby dachowej (krokwie z modelu, układ nieokreślony) – wstępne ----------
+const KROKWIE_PRZ = [[6, 14], [6, 16], [8, 14], [8, 16], [8, 18], [8, 20], [10, 20], [10, 22], [12, 22], [12, 24], [14, 24]];
+const WIEZBY = C => { const c = cena(C, /Więźba dachowa/i) ?? 190, mat = (C.find(x => /Więźba dachowa/i.test(x.nazwa))?.mat ?? 110) / c;
+  return [
+    { id: 'kr', nazwa: 'Krokwiowa (bez podpór pośrednich)', l: K => K.lcal, dop: [1, 1], uw: 'krokwie oparte tylko na murłacie i w kalenicy – duży rozpór, wieniec/ściągi' },
+    { id: 'je', nazwa: 'Jętkowa', l: K => 0.6 * K.lcal, dop: [1.15, 1.1], uw: 'jętka w ok. 2/3 wysokości – przęsło krokwi ok. 0,6 długości (uproszczenie)' },
+    { id: 'pk', nazwa: 'Płatwiowo-kleszczowa', l: K => 0.55 * K.lcal, dop: [1.3, 1.25], uw: 'płatwie ze słupkami i mieczami, kleszcze – przęsło krokwi ok. połowy; płatwie liczone osobno' },
+    { id: 'wi', nazwa: 'Wiązary prefabrykowane', wiazar: true, l: K => 0.5 * K.lcal, dop: [1, 1], uw: 'dobór i obliczenia producenta; montaż dźwigiem, poddasze praktycznie nieużytkowe – cena założenie' },
+  ].map(S => ({ ...S, cena: (b, h, a) => S.wiazar ? 170 : c * (mat * S.dop[0] * (b * h / a) / (0.08 * 0.18 / 0.9) + (1 - mat) * S.dop[1]) })); };
+function krokiewWyk(K, l, b, h, a) {
+  const ca = Math.cos(K.alfa * Math.PI / 180), gp = K.pokr * a / ca, gw = 5 * b * h / ca, sh = K.mu * K.sk * a;
+  const qd = (1.35 * (gp + gw) + 1.5 * sh) * ca * ca + 0.9 * K.w * a, qk = (gp + gw + sh) * ca * ca + 0.6 * K.w * a, Ls = l / ca;
+  const W = b * h * h / 6, I = b * h ** 3 / 12, M = qd * Ls * Ls / 8, V = qd * Ls / 2;
+  const sig = M / W / 1000, tau = 1.5 * V / (b * h) / 1000, u = 5 * qk * Ls ** 4 / (384 * 11e6 * I) * 1.6 * 1000;
+  return Math.max(sig / (24 * 0.8 / 1.3), tau / (4 * 0.8 / 1.3), u / (Ls * 1000 / 200)) * 100;
+}
+function porownajWiezbe(el, K, C) {
+  if (!K) return;
+  const sys = WIEZBY(C), kol = w => w > 100 ? 'czerwony' : w >= 70 ? 'zolty' : 'zielony', ROZ = [0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2];
+  const pow = K.n * K.a * (K.lcal + K.wsp) / Math.cos(K.alfa * Math.PI / 180);     // połać objęta krokwiami z modelu
+  const policz = (S, a, p) => { const [b, h] = p.map(x => x / 100), wyk = S.wiazar ? 60 : krokiewWyk(K, S.l(K), b, h, a);
+    return { S, a, p, b, h, wyk, koszt: S.cena(b, h, a) * pow, kg: S.wiazar ? 18 : 500 * b * h / a * S.dop[0] / Math.cos(K.alfa * Math.PI / 180) }; };
+  const najm = (S, a) => policz(S, a, S.wiazar ? [5, 15] : KROKWIE_PRZ.find(p => policz(S, a, p).wyk <= 100) || KROKWIE_PRZ.at(-1));
+  const rysuj = () => {
+    const S = sys.find(x => x.id === el.querySelector('.kSys').value), a = +el.querySelector('.kRoz').value, R = policz(S, a, el.querySelector('.kPrz').value.split('x').map(Number));
+    el.querySelector('.sWyn').innerHTML = `<span class="wyk st-${kol(R.wyk)}">${S.wiazar ? 'producent' : pl(R.wyk, 0) + '%'}</span> ${S.wiazar ? 'wiązary – przekroje wg producenta' : `krokwie ${R.p[0]}×${R.p[1]} cm co ${pl(a)} m, przęsło w rzucie ${pl(S.l(K))} m`} · drewno ok. ${pl(R.kg, 0)} kg/m² · koszt ok. <b>${Math.round(R.koszt).toLocaleString('pl-PL')} zł</b> netto (${Math.round(R.koszt / pow)} zł/m² × ${pl(pow, 0)} m² połaci)<br><span class="mut sm">${esc(S.uw)}</span>`;
+    el.querySelector('.sTab').innerHTML = `<table class="obc"><thead><tr><th>Układ więźby</th><th>Najmniejsza krokiew co ${pl(a)} m</th><th>Wykorzystanie</th><th>Drewno</th><th>Koszt</th></tr></thead><tbody>${sys.map(X => { const k = najm(X, a);
+      return `<tr class="${X.id === S.id ? 'akt' : ''}"><td>${esc(X.nazwa)}</td><td>${X.wiazar ? 'wg producenta' : k.wyk <= 100 ? `${k.p[0]}×${k.p[1]} cm` : '<span class="zle">poza zakresem</span>'}</td><td>${X.wiazar ? '–' : `<span class="wyk st-${kol(k.wyk)}">${pl(k.wyk, 0)}%</span>`}</td><td>${pl(k.kg, 0)} kg/m²</td><td>${Math.round(k.koszt).toLocaleString('pl-PL')} zł</td></tr>`; }).join('')}</tbody></table>`;
+  };
+  el.innerHTML = `<details open><summary>Porównaj więźbę dachową – na żywo</summary>
+    <div class="row sRow"><label class="sm">Układ <select class="kSys">${sys.map(S => `<option value="${S.id}">${esc(S.nazwa)}</option>`).join('')}</select></label>
+    <label class="sm">Rozstaw <select class="kRoz">${ROZ.map(a => `<option value="${a}">${pl(a)} m</option>`).join('')}</select></label>
+    <label class="sm">Krokiew <select class="kPrz">${KROKWIE_PRZ.map(p => `<option value="${p.join('x')}">${p[0]}×${p[1]} cm</option>`).join('')}</select></label></div>
+    <div class="row sCel"><span class="sm mut">Wybierz za mnie:</span><button class="chip" data-cel="koszt">najtańsza</button><button class="chip" data-cel="kg">najlżejsza</button><button class="chip" data-cel="h">najniższa krokiew</button></div>
+    <div class="sWyn"></div><div class="lab">Wszystkie układy – α = ${pl(K.alfa, 0)}°, krokiew od podpory do kalenicy ${pl(K.lcal)} m w rzucie</div><div class="scroll sTab"></div>
+    <p class="mut sm">Model nie mówi, jaki to układ więźby – porównanie pokazuje, jakie krokwie wyjdą w każdym z nich. Pokrycie, śnieg i wiatr jak w zestawieniu powyżej. Ceny netto wg cennika więźby (m² połaci), przeliczone na ilość drewna; dopłaty za płatwie, słupki i jętki – założenie. Wstępnie – do weryfikacji przez konstruktora.</p></details>`;
+  const kSys = el.querySelector('.kSys'), kRoz = el.querySelector('.kRoz'), kPrz = el.querySelector('.kPrz');
+  const bez = () => el.querySelectorAll('[data-cel]').forEach(x => x.classList.remove('on'));
+  const ustaw = R => { kSys.value = R.S.id; kRoz.value = String(R.a); kPrz.value = R.p.join('x'); kPrz.disabled = !!R.S.wiazar; rysuj(); };
+  kSys.onchange = kRoz.onchange = () => { bez(); ustaw(najm(sys.find(x => x.id === kSys.value), +kRoz.value)); };
+  kPrz.onchange = () => { bez(); rysuj(); };
+  el.querySelectorAll('[data-cel]').forEach(b => b.onclick = () => {
+    const pole = b.dataset.cel, kand = sys.filter(X => !(pole === 'h' && X.wiazar)).flatMap(X => ROZ.map(a => najm(X, a))).filter(k => k.wyk <= 100);
+    const best = kand.reduce((x, k) => k[pole] < x[pole] - 1e-9 || (Math.abs(k[pole] - x[pole]) < 1e-9 && k.koszt < x.koszt) ? k : x);
+    ustaw(best); el.querySelectorAll('[data-cel]').forEach(x => x.classList.toggle('on', x === b));
+    el.querySelector('.sWyn').insertAdjacentHTML('afterbegin', `<div class="sm"><b>${b.textContent[0].toUpperCase() + b.textContent.slice(1)}:</b> ${esc(best.S.nazwa)}${best.S.wiazar ? '' : `, krokwie ${best.p[0]}×${best.p[1]} cm`} co ${pl(best.a)} m</div>`);
+  });
+  ustaw({ S: sys[0], a: ROZ.reduce((x, r) => Math.abs(r - K.a) < Math.abs(x - K.a) ? r : x), p: KROKWIE_PRZ.reduce((x, p) => Math.abs(p[0] - K.b * 100) + Math.abs(p[1] - K.h * 100) < Math.abs(x[0] - K.b * 100) + Math.abs(x[1] - K.h * 100) ? p : x) });
 }
 function hcWyk(t, leff, qk) {                      // kanałowe: rozpiętość graniczna ok. 40·h przy lekkim stropie, maleje z obciążeniem
   const lmax = t * 40 * Math.min(1, 5 / Math.max(qk, 1)) ** 0.25;
@@ -845,11 +896,12 @@ function zaznacz(o) {
     const stEl = OBL.W.stany?.[e.id] || q.stan;
     d.insertAdjacentHTML('afterbegin', `<div class="poz elPoz ${stEl ? 'st-' + stEl : ''}"><h3>${esc(q.nr)} ${esc(plTxt(q.nazwa))}${q.wyk != null ? ` <span class="wyk">${q.wyk >= 999 ? 'przekrój za mały' : pl(q.wyk, 0) + '%'}</span>` : ''}</h3>
       ${q.wyniki?.length ? `<ul>${q.wyniki.map(x => `<li class="${/ > |za mały|nie spełniony/.test(x) ? 'zle' : ''}">${esc(plTxt(x))}</li>`).join('')}</ul>` : ''}
-      <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p>${q.plyta ? '<div class="sysStr"></div>' : ''}${q.mur ? '<div class="sysStr sysMur"></div>' : ''}${q.belka?.rodz === 'N' ? '<div class="sysStr sysNad"></div>' : ''}
+      <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p>${q.plyta ? '<div class="sysStr"></div>' : ''}${q.mur ? '<div class="sysStr sysMur"></div>' : ''}${q.belka?.rodz === 'N' ? '<div class="sysStr sysNad"></div>' : ''}${q.krokiew ? '<div class="sysStr sysKr"></div>' : ''}
       <a class="chip" href="#/projekt/${encodeURIComponent(OBL.nr)}/konstrukcja/obliczenia">Pełne obliczenia →</a></div>`);
     if (q.plyta) porownajStropy(d.querySelector('.sysStr'), q.plyta, OBL.C || []);
     if (q.mur) porownajSciany(d.querySelector('.sysMur'), q.mur, OBL.C || []);
     if (q.belka?.rodz === 'N') porownajNadproza(d.querySelector('.sysNad'), q.belka, OBL.C || []);
+    if (q.krokiew) porownajWiezbe(d.querySelector('.sysKr'), q.krokiew, OBL.C || []);
   }
 }
 

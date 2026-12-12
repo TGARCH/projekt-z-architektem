@@ -21,6 +21,7 @@ ZALOZENIA = dict(
     uzytkowe=2.0,               # kat. A – mieszkalne [kN/m²]
     warstwy_stropodachu=1.2,    # ocieplenie + pokrycie + tynk [kN/m²]
     warstwy_dachu=0.6,          # pokrycie dachu na belkach/krokwiach [kN/m²]
+    wiatr_qp=0.45,              # szczytowe ciśnienie prędkości wiatru qp [kN/m²] – strefa 1, teren kat. III, do ok. 10 m (założenie)
     szer_zbierania=2.5,         # szerokość zbierania obciążenia ze stropu na belkę/nadproże [m]
     gamma_G=1.35, gamma_Q=1.5,
     stal='B500SP', fyk=500, fyd=420, cnom=0.025,
@@ -54,7 +55,8 @@ def przekroj(e):
     return Lg, Bg, Hg
 
 def ustal_skale(belki):
-    ilorazy = sorted((b['wymiary'].get('Długość') or 0) / wymiary(b)[0] for b in belki
+    dl = lambda b: math.hypot(wymiary(b)[0], max(0.0, wymiary(b)[2] - 0.5))     # belki skośne (krokwie) – długość po skosie
+    ilorazy = sorted((b['wymiary'].get('Długość') or 0) / dl(b) for b in belki
                      if (b.get('wymiary') or {}).get('Długość') and wymiary(b)[0] > 0.3)
     if not ilorazy: return None
     m = ilorazy[len(ilorazy) // 2]
@@ -131,14 +133,14 @@ def material_belki(e):
     return 'beton'
 
 
-def belka_drewniana(b, h, leff, qd, qk, Z=ZALOZENIA):
+def belka_drewniana(b, h, leff, qd, qk, Z=ZALOZENIA, ugiecie=250):
     """C24, klasa użytkowania 1, kmod = 0,8, γM = 1,3; ugięcie z kdef = 0,6, alim = l/250."""
     fmd = 24 * 0.8 / 1.3; fvd = 4.0 * 0.8 / 1.3
     M = qd * leff ** 2 / 8; V = qd * leff / 2
     W = b * h ** 2 / 6; I = b * h ** 3 / 12
     sig = M / W / 1000; tau = 1.5 * V / (b * h) / 1000
     a = 5 * qk * 1000 * leff ** 4 / (384 * 11e9 * I) * 1000 * 1.6
-    alim = leff * 1000 / 250
+    alim = leff * 1000 / ugiecie
     return dict(M=r(M), V=r(V), sig=r(sig), fmd=r(fmd), tau=r(tau), fvd=r(fvd), a=r(a, 1), alim=r(alim, 1),
                 wyk_M=r(sig / fmd * 100, 1), wyk_V=r(tau / fvd * 100, 1), wyk_a=r(a / alim * 100, 1), ok=sig <= fmd and tau <= fvd and a <= alim)
 
@@ -344,6 +346,150 @@ def opis_konstrukcji(model, Z, pozycje, uwagi):
     return [dict(tytul=t, tekst=x) for t, x in sek]
 
 
+def mi_sniegu(alfa):
+    """Współczynnik kształtu dachu μ1 wg PN-EN 1991-1-3 tabl. 5.2."""
+    return 0.8 if alfa <= 30 else 0.8 * (60 - alfa) / 30 if alfa < 60 else 0.0
+
+
+def cpe_polaci(alfa):
+    """Uproszczony współczynnik ciśnienia zewnętrznego na połaci nawietrznej (parcie) – założenie."""
+    return 0.2 if alfa < 15 else 0.5 if alfa < 30 else 0.7
+
+
+def nazwa_wiezby(e):
+    """Element więźby opisany w modelu (nazwa typu albo Komentarze): murłata / płatew / kalenica / jętka / kleszcze / słupek."""
+    t = ((e.get('typ') or '') + ' ' + (e.get('komentarz') or '')).lower()
+    for k, n in (('murł', 'murłata'), ('murl', 'murłata'), ('kalenic', 'płatew kalenicowa'), ('płatw', 'płatew'), ('platw', 'płatew'), ('płatew', 'płatew'), ('platew', 'płatew'),
+                 ('jętk', 'jętka'), ('jetk', 'jętka'), ('klesz', 'kleszcze'), ('miecz', 'miecz'), ('słupek', 'słupek'), ('slupek', 'słupek')):
+        if k in t: return n
+    return None
+
+
+def jest_krokwia(e):
+    if e['kat'] != 'belka' or rodzaj_belki(e) in ('W', 'N'): return False
+    t = (e.get('typ') or '').lower()
+    if 'krokw' in t or 'krokiew' in t: return True
+    if nazwa_wiezby(e): return False
+    _, a = geom_krokwi(e)
+    return material_belki(e) == 'drewno' and 8 <= a <= 70
+
+
+def geom_krokwi(e):
+    """(oś pozioma 0/1, rzędna osi niskiego końca s_lo, wysokiego s_hi), kąt α [°] – z bbox i wierzchołków."""
+    (x0, y0, z0), (x1, y1, z1) = e['bbox']
+    ax = 0 if (x1 - x0) >= (y1 - y0) else 1
+    lo, hi = (x0, x1) if ax == 0 else (y0, y1)
+    lx, dz = hi - lo, z1 - z0
+    h = przekroj(e)[2]
+    if lx < 0.5 or dz < 0.25: return (ax, lo, hi), 0.0
+    v = e.get('v') or []
+    pts = [(v[i + ax], v[i + 2]) for i in range(0, len(v) - 2, 3)]
+    if pts:
+        zl = [z for s_, z in pts if s_ < lo + 0.3 * lx] or [z0]; zh = [z for s_, z in pts if s_ > hi - 0.3 * lx] or [z1]
+        if sum(zl) / len(zl) > sum(zh) / len(zh): lo, hi = hi, lo          # niski koniec po stronie większej współrzędnej
+    a = math.atan2(max(0.0, dz - h), lx)
+    for _ in range(4): a = math.atan2(max(0.0, dz - h / max(0.2, math.cos(a))), lx)
+    return (ax, lo, hi), math.degrees(a)
+
+
+ZBIOR = defaultdict(list)          # podpora krokwi → szerokości zbierania z kolejnych krokwi
+
+
+def policz_krokwie(krokwie, inne, Z, uwagi):
+    """Krokwie wstawione pojedynczo w modelu: kąt, rozstaw, podpory (ściany, belki poziome) z geometrii; śnieg + wiatr + pokrycie."""
+    dane = {}; ZBIOR.clear()
+    for k in krokwie:
+        (ax, lo, hi), alfa = geom_krokwi(k)
+        L, B, H = przekroj(k)
+        (x0, y0, z0), (x1, y1, z1) = k['bbox']
+        c = (y0 + y1) / 2 if ax == 0 else (x0 + x1) / 2
+        ca = math.cos(math.radians(alfa)); lx = abs(hi - lo)
+        z_u = lambda s_, lo=lo, lx=lx, z0=z0, alfa=alfa: z0 + abs(s_ - lo) * math.tan(math.radians(alfa))   # spód krokwi nad punktem
+        podp = []
+        for e in inne:
+            (a0, b0, c0), (a1, b1, c1) = e['bbox']
+            p0, p1, q0, q1 = (a0, a1, b0, b1) if ax == 0 else (b0, b1, a0, a1)
+            if not (q0 - 0.05 <= c <= q1 + 0.05) or (p1 - p0) > 0.8: continue          # musi przecinać krokiew poprzecznie
+            sm = (p0 + p1) / 2
+            if not (min(lo, hi) - 0.05 <= sm <= max(lo, hi) + 0.05): continue
+            tol = 0.6 if nazwa_wiezby(e) else 0.35
+            if -tol - 0.15 <= z_u(sm) - c1 <= tol: podp.append((round(abs(sm - lo), 2), e['id']))
+        ids_p = {}
+        for p_, i_ in podp: ids_p.setdefault(p_, i_)
+        podp = sorted(ids_p)
+        uwaga_p = None
+        if not podp or podp[0] > 0.45 * lx:
+            podp = [0.0] + podp; uwaga_p = 'brak murłaty/ściany pod dolnym końcem w modelu – przyjęto podparcie na końcu'
+        if lx - podp[-1] > 0.3: podp.append(round(lx, 2))      # kalenica – podparcie (krokiew przeciwległa / płatew kalenicowa)
+        przesla = [b_ - a_ for a_, b_ in zip(podp, podp[1:])]
+        for j_, p_ in enumerate(podp):                          # szerokość zbierania (w rzucie) na płatwie/belki podpierające – po pół przęsła
+            if p_ in ids_p:
+                szer = (przesla[j_ - 1] / 2 if j_ > 0 else p_) + (przesla[j_] / 2 if j_ < len(przesla) else 0)
+                ZBIOR[ids_p[p_]].append(szer)
+        wsp = podp[0]                                          # okap – wspornik w rzucie
+        # rozstaw: najbliższe równoległe krokwie
+        sas = []
+        for o in krokwie:
+            if o is k: continue
+            (oa, ol, oh), _ = geom_krokwi(o)
+            if oa != ax: continue
+            (u0, v0, _), (u1, v1, _) = o['bbox']
+            if min(max(lo, hi), max(ol, oh)) - max(min(lo, hi), min(ol, oh)) < 0.5 * lx: continue
+            co = (v0 + v1) / 2 if ax == 0 else (u0 + u1) / 2
+            if 0.2 < abs(co - c) < 2.0: sas.append(abs(co - c))
+        a_r = min(sas) if sas else 0.9
+        dane[k['id']] = dict(alfa=alfa, ca=ca, L=L, B=B, H=H, lpoz=max(przesla) if przesla else lx, lcal=lx - wsp, wsp=wsp, a=a_r, podp=podp, uwaga=uwaga_p, z_mod=bool(sas))
+
+    def licz(d):
+        ca = d['ca']; sk = Z['sk']; mu = mi_sniegu(d['alfa']); w = Z['wiatr_qp'] * cpe_polaci(d['alfa'])
+        g_p = Z['warstwy_dachu'] * d['a'] / ca                       # pokrycie [kN/m w rzucie]
+        g_w = CIEZAR['drewno'] * d['B'] * d['H'] / ca
+        s_h = mu * sk * d['a']
+        T = tabela([(f'Pokrycie dachu [{Z["warstwy_dachu"]}·{d["a"]:.2f}/cos{d["alfa"]:.0f}°]', g_p, 1.35),
+                    (f'Ciężar własny krokwi [{d["B"]:.2f}·{d["H"]:.2f}·{CIEZAR["drewno"]:.0f}/cos{d["alfa"]:.0f}°]', g_w, 1.35),
+                    (f'Śnieg [μ1 = {mu:.2f} · sk = {sk} · {d["a"]:.2f}] – w rzucie', s_h, 1.5),
+                    (f'Wiatr – parcie na połać [qp = {Z["wiatr_qp"]} · cpe = {cpe_polaci(d["alfa"])} · {d["a"]:.2f}] · ψ0 = 0,6, prostopadle do połaci', w * d['a'] * 0.6, 1.5)])
+        Ls = d['lpoz'] / ca
+        qd = ((1.35 * (g_p + g_w) + 1.5 * s_h) * ca ** 2 + 1.5 * 0.6 * w * d['a'])        # prostopadle do połaci, na m krokwi
+        qk = ((g_p + g_w + s_h) * ca ** 2 + 0.6 * w * d['a'])
+        wyn = belka_drewniana(d['B'], d['H'], Ls, qd, qk, Z, ugiecie=200)
+        u = max(wyn['wyk_M'], wyn['wyk_V'], wyn['wyk_a'])
+        if d['wsp'] > 0.3:                                             # okap – wspornik
+            c_s = d['wsp'] / ca; Mw = qd * c_s ** 2 / 2; Ww = d['B'] * d['H'] ** 2 / 6
+            wyn['wyk_wsp'] = r(Mw / Ww / 1000 / wyn['fmd'] * 100, 1); wyn['Mw'] = r(Mw); u = max(u, wyn['wyk_wsp'])
+        return T, Ls, qd, qk, wyn, u, mu, w
+
+    grupy = defaultdict(list)
+    for k in krokwie: grupy[(round(dane[k['id']]['B'], 3), round(dane[k['id']]['H'], 3))].append(k)
+    pod = []
+    for (B, H), gr in sorted(grupy.items(), key=lambda x: -x[0][1]):
+        wyniki = {k['id']: licz(dane[k['id']]) for k in gr}
+        mid = max(gr, key=lambda k: wyniki[k['id']][5]); d = dane[mid['id']]
+        T, Ls, qd, qk, wyn, u, mu, w = wyniki[mid['id']]
+        stan = 'czerwony' if u > 100 else 'zolty' if u >= 70 else 'zielony'
+        linie = [f'Krokwie wstawione w modelu pojedynczo: {len(gr)} szt. {B*100:.0f}×{H*100:.0f} cm, drewno C24 (klasa użytkowania 1–2)',
+                 f'Kąt nachylenia α = {d["alfa"]:.0f}° (z geometrii), rozstaw {d["a"]:.2f} m ' + ('(z modelu – najbliższa krokiew)' if d['z_mod'] else '(brak sąsiedniej krokwi – założenie 0,90 m)'),
+                 f'Podpory w rzucie (od okapu): ' + ', '.join(f'{p_:.2f} m' for p_ in d['podp']) + ' – ściany i belki poziome pod krokwią z modelu; górny koniec – kalenica' + (f'; {d["uwaga"]}' if d['uwaga'] else ''),
+                 f'Miarodajne przęsło w rzucie {d["lpoz"]:.2f} m, po skosie Ls = {Ls:.2f} m' + (f'; okap (wspornik) {d["wsp"]:.2f} m w rzucie' if d['wsp'] > 0.3 else ''),
+                 f'Obciążenie prostopadłe do połaci: qd = {qd:.2f} kN/m, qk = {qk:.2f} kN/m (śnieg wiodący, wiatr towarzyszący)',
+                 f'Zginanie: σm,d = {wyn["sig"]} MPa ' + ('<' if wyn['sig'] <= wyn['fmd'] else '>') + f' fm,d = {wyn["fmd"]} MPa ({wyn["wyk_M"]}%)',
+                 f'Ścinanie: τd = {wyn["tau"]} MPa ' + ('<' if wyn['tau'] <= wyn['fvd'] else '>') + f' fv,d = {wyn["fvd"]} MPa ({wyn["wyk_V"]}%)',
+                 f'Ugięcie końcowe u = {wyn["a"]} mm ' + ('<' if wyn['a'] <= wyn['alim'] else '>') + f' L/200 = {wyn["alim"]} mm ({wyn["wyk_a"]}%)']
+        if 'wyk_wsp' in wyn: linie.append(f'Okap – wspornik: M = {wyn["Mw"]} kNm ({wyn["wyk_wsp"]}%)')
+        linie.append('Siła osiowa w krokwi i stężenia pominięte – układ więźby (krokwiowa, jętkowa, płatwiowo-kleszczowa) nieokreślony w modelu, porównanie systemów poniżej.')
+        przyj = f'Krokwie {B*100:.0f}×{H*100:.0f} cm, drewno C24, rozstaw {d["a"]:.2f} m.' if u <= 100 else \
+                f'Krokwie {B*100:.0f}×{H*100:.0f} cm niewystarczające przy przęśle {d["lpoz"]:.2f} m – większy przekrój, mniejszy rozstaw albo podparcie pośrednie (płatew, jętka).'
+        if u > 100: uwagi.append(f'Krokwie {B*100:.0f}×{H*100:.0f} cm – element przeciążony (wykorzystanie {u:.0f}%).')
+        pod.append(dict(nazwa=f'Krokwie {B*100:.0f}×{H*100:.0f} cm, α = {d["alfa"]:.0f}°, l = {Ls:.2f} m' + (f' ({len(gr)} szt., miarodajna)' if len(gr) > 1 else ''),
+                        elementy=[k['id'] for k in gr], obciazenia=T, ok=u <= 100, wyk=r(u, 0), stan=stan,
+                        stany={i: ('czerwony' if v[5] > 100 else 'zolty' if v[5] >= 70 else 'zielony') for i, v in wyniki.items()},
+                        wyki={i: r(v[5], 0) for i, v in wyniki.items()},
+                        schemat=dict(typ='belka swobodnie podparta', leff=r(Ls), qd=r(qd)), wymiarowanie=wyn, wyniki=linie, przyjeto=przyj,
+                        krokiew=dict(alfa=r(d['alfa'], 1), a=r(d['a']), lcal=r(d['lcal']), lpoz=r(d['lpoz']), wsp=r(d['wsp']), b=B, h=H,
+                                     pokr=Z['warstwy_dachu'], sk=Z['sk'], mu=r(mu), w=r(w, 3), n=len(gr))))
+    return pod
+
+
 def tabela(wiersze):
     """wiersze: [(opis, char, γ)] → wiersze z wartością obliczeniową + suma."""
     out = [dict(opis=o, char=r(c), gf=g, obl=r(c * g)) for o, c, g in wiersze]
@@ -376,6 +522,9 @@ def oblicz(model, zalozenia=None):
     sciany = [e for e in E if e['kat'] == 'sciana' and e.get('bbox')]
     uwagi, uzyte, uzyte_w = [], set(), set()
     SKALA_WYM[0] = ustal_skale(belki)
+    krokwie = [b for b in belki if jest_krokwia(b)]
+    belki = [b for b in belki if b not in krokwie]
+    podk = policz_krokwie(krokwie, [e for e in sciany + belki], Z, uwagi) if krokwie else []   # przed belkami dachu – płatwie zbierają z krokwi
     przyciete = [b for b in belki if SKALA_WYM[0] and (b.get('wymiary') or {}).get('Długość') and wymiary(b)[0] < 0.9 * b['wymiary']['Długość'] * SKALA_WYM[0]]
     if przyciete: uwagi.append(f'{len(przyciete)} belek ma w modelu geometrię przyciętą przez połączenie ze ścianą (np. nadproże w murze) – wymiary wzięto z parametrów typu (b, h, Długość).')
     bez_nosnych = sciany and not any(w.get('nosna') for w in sciany)
@@ -560,7 +709,9 @@ def oblicz(model, zalozenia=None):
         pozycje.append(poz)
 
     # belki nad najwyższym stropem / bez stropu nad sobą – obciążone dachem (pokrycie + śnieg)
-    reszta = [b for b in belki if rodzaj_belki(b) != 'W' and b['id'] not in uzyte]
+    murlaty = [b for b in belki if nazwa_wiezby(b) == 'murłata' and b['id'] not in uzyte]
+    if murlaty: uwagi.append(f'{len(murlaty)} murłat – oparte na ścianie na całej długości, nie liczone na zginanie; kotwić do wieńca (np. co 1,0–1,5 m).')
+    reszta = [b for b in belki if rodzaj_belki(b) != 'W' and b['id'] not in uzyte and b not in murlaty]
     if reszta:
         nr += 1
         sn = Z['mi'] * Z['sk']
@@ -571,21 +722,31 @@ def oblicz(model, zalozenia=None):
         def obc_dach(B, H, mat, szer, nad, Td=Td):
             return tabela([(f'Z dachu [{Td["suma_char"]}·{szer:.2f}]', Td['suma_char'] * szer, Td['gf_sr']),
                            (f'Ciężar własny belki [{B:.2f}·{H:.2f}·{CIEZAR[mat]:.0f}]', B * H * CIEZAR[mat], 1.35)])
-        policz_belki(reszta, nr, podp, uwagi, Z, obc_dach, None, belki, start=1)
+        def szer_dach(b):
+            if ZBIOR.get(b['id']):                         # płatew / belka pod krokwiami – pół przęseł krokwi z obu stron
+                v = sorted(ZBIOR[b['id']])[len(ZBIOR[b['id']]) // 2]
+                return v, f'z krokwi w modelu: {v:.2f} m w rzucie (po połowie przęseł krokwi opartych na {nazwa_wiezby(b) or "belce"})'
+            return szer_zbierania(b, belki, Z)
+        policz_belki(reszta, nr, podp, uwagi, Z, obc_dach, None, belki, start=1, szer_fn=szer_dach)
         pozycje.insert(0, dict(nr=f'POZ.{nr}', nazwa='Belki dachu / ponad stropami', kondygnacja=reszta[0].get('kondygnacja'),
                                poziom=r(max(b['bbox'][1][2] for b in reszta)), elementy=[b['id'] for b in reszta], pod=podp))
-        mapa = {}
-        for i, P in enumerate(pozycje):                          # numeracja od góry
-            stary, nowy = P['nr'], f'POZ.{i+1}'
-            mapa[stary] = nowy; P['nr'] = nowy
-            for q in P['pod']: q['nr'] = nowy + q['nr'][len(stary):]
-        import re as _re
-        uwagi[:] = [_re.sub(r'POZ\.(\d+)(?=\.)', lambda m: mapa.get('POZ.' + m.group(1), m.group(0)), u) for u in uwagi]
-    if not poziomy and not belki: uwagi.append('W modelu nie znaleziono stropów (kategoria Stropy) ani belek – nie ma czego liczyć.')
+    if krokwie:
+        nr += 1
+        for q_i, q in enumerate(podk): q['nr'] = f'POZ.{nr}.{q_i + 1}'
+        pozycje.insert(0, dict(nr=f'POZ.{nr}', nazwa='Dach – krokwie', kondygnacja=krokwie[0].get('kondygnacja'),
+                               poziom=r(max(k['bbox'][1][2] for k in krokwie)), elementy=[k['id'] for k in krokwie], pod=podk))
+    mapa = {}
+    for i, P in enumerate(pozycje):                          # numeracja od góry
+        stary, nowy = P['nr'], f'POZ.{i+1}'
+        mapa[stary] = nowy; P['nr'] = nowy
+        for q in P['pod']: q['nr'] = nowy + q['nr'][len(stary):]
+    import re as _re
+    uwagi[:] = [_re.sub(r'POZ\.(\d+)(?=\.)', lambda m: mapa.get('POZ.' + m.group(1), m.group(0)), u) for u in uwagi]
+    if not poziomy and not belki and not krokwie: uwagi.append('W modelu nie znaleziono stropów (kategoria Stropy) ani belek – nie ma czego liczyć.')
     elif not poziomy: uwagi.append('W modelu nie znaleziono stropu opartego na ścianach – policzono tylko belki.')
     if bez_nosnych: uwagi.append('Ściany w modelu nie mają zaznaczonego „Konstrukcyjna” – przyjęto jako nośne ściany grubości ≥ 18 cm. Zaznacz to w typie ścian nośnych, wtedy wybór będzie dokładny.')
     if any(material_belki(b) == 'stal' for b in belki): uwagi.append('Belki stalowe pominięte – wymiarowanie stali w następnym etapie.')
-    if dach_skosny: uwagi.append('Dach skośny – więźba dachowa liczona osobno (następny etap).')
+    if dach_skosny and not krokwie: uwagi.append('Dach skośny bez krokwi w modelu – wstaw krokwie jako ramę konstrukcyjną (drewno), wtedy policzę więźbę.')
     nieozn = [b for b in belki if rodzaj_belki(b) == 'B' and not b.get('konstr')]
     if nieozn: uwagi.append(f'{len(nieozn)} belek bez oznaczenia – policzono jako belki; nadproża oznacz „KONSTR: N” albo nazwą typu „Nadproże…”.')
     opis = opis_konstrukcji(model, Z, pozycje, uwagi)

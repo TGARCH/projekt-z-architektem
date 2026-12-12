@@ -37,6 +37,11 @@ Numeracji pozycji nie nadajesz – robi się sama.
 - **Pomieszczenia** – nazwy pomieszczeń decydują o obciążeniu użytkowym stropu pod nimi: garaż 2,5 · taras/balkon 4,0 ·
   schody/klatka 3,0 · biuro/gabinet/pracownia 3,0 · sklep/usługi 4,0 · sala 4,0 · strych/nieużytkowe 1,0 · pozostałe – mieszkalne 2,0 kN/m²
   (PN-EN 1991-1-1, do potwierdzenia z konstruktorem). Na stropie liczy się najbardziej obciążone pomieszczenie. Eksportuj pomieszczenia.
+- **Krokwie** – wstawiane pojedynczo jako rama konstrukcyjna z drewna (skopiowane, obrócone – nie trzeba rusztu). Rozpoznaję je
+  po „krokiew” w nazwie typu albo po pochyleniu drewnianej belki. Kąt, rozstaw, przekrój i podpory (ściany, belki poziome pod krokwią)
+  biorę z geometrii. Układu więźby nie trzeba opisywać – raport porównuje krokwiową, jętkową, płatwiowo-kleszczową i wiązary.
+- **Murłata, płatew, płatew kalenicowa, jętka, kleszcze, słupek** – wystarczy to słowo w nazwie typu albo w Komentarzach
+  (bez „KONSTR:”). Murłata – oparta na ścianie, nie liczę jej na zginanie; płatew – zbiera obciążenie po połowie przęseł krokwi.
 - **Słupy** – dociągnij podstawę i wierzch do elementów, na których stoją (przyda się przy obciążeniach punktowych).
 
 ## Układ obliczeń (wzór: Statyk, proj. 250207)
