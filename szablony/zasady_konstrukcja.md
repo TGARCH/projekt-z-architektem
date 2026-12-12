@@ -78,6 +78,8 @@ Numeracji pozycji nie nadajesz – robi się sama.
 - **Dach w kilku warstwach** (poszycie na całej połaci, ocieplenie tylko w obrysie): pole dachu w wariantach z największej warstwy połaci.
 - Stropy bez warstwy nośnej, które na niczym nie leżą (np. drewniane – belki nie są w modelu, suche jastrychy na legarach), nie są liczone jako płyty –
   belki stropu drewnianego modeluj jako ramy konstrukcyjne.
+- **Belki i nadproża stalowe**: profil wpisz w nazwie typu (np. „IPE 200”, „2×UPN 160”, „HEB 140”). Gdy go nie ma, strona przyjmuje roboczo
+  profil z wysokości typu i prosi o wybór: kliknij belkę w 3D → lista (IPE, 2×IPE, 2×UPN skręcane, HEA, HEB, żelbet, L19) → „Zastosuj w projekcie”.
 - Kleszcze, jętki, miecze, słupki więźby, policzki schodów i szprosy fasad nie są liczone jako belki zginane.
 
 ## Analizy projektu: konstrukcja, warianty i koszty, przedmiar i kosztorys
