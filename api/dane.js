@@ -46,6 +46,7 @@ async function blobBuf(p) {
   } catch { return null; }
 }
 let IDX = { t: 0, v: {} };
+let CEN = { t: 0 };                                  // cennik z edycji administratora (Blob), odświeżany co minutę
 async function indeksIfc(swiezy = false) {
   if (!swiezy && Date.now() - IDX.t < 5000) return IDX.v;
   const b = await blobBuf('ifc/indeks.json');
@@ -67,6 +68,19 @@ const czytaj = async rel => JSON.parse(await fs.readFile(path.join(KORZEN, rel.r
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   const q = req.query || {};
+  if (req.method === 'POST' && req.body?.akcja === 'cennik') {   // administrator: własny cennik robót (zapis w Blob, bazowy zostaje w repo)
+    const P = await prawa(req);
+    if (!P.admin) return res.status(403).json({ blad: 'Tylko administrator' });
+    if (req.body.reset) { await put('cennik/cennik.json', '[]', { access: 'private', allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 }); CEN = { t: 0 }; return res.json({ ok: true }); }
+    const C = req.body.cennik;
+    if (!Array.isArray(C) || !C.length || C.length > 2000) return res.status(400).json({ blad: 'Zły cennik' });
+    const ok = C.map(c => ({ kat: String(c.kat || '').slice(0, 80), nazwa: String(c.nazwa || '').slice(0, 200), j: String(c.j || '').slice(0, 10),
+      mat: Math.max(0, +c.mat || 0), rob: Math.max(0, +c.rob || 0), uw: String(c.uw || '').slice(0, 300) })).filter(c => c.nazwa);
+    const zmieniono = new Date().toISOString();
+    await put('cennik/cennik.json', JSON.stringify({ zmieniono, pozycje: ok }), { access: 'private', allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 });
+    CEN = { t: Date.now(), v: ok, zmieniono };
+    return res.json({ ok: true, pozycje: ok.length, zmieniono });
+  }
   if (req.method === 'POST' && ['konstrukcja', 'zalozenia', 'zmiana'].includes(req.body?.akcja)) {   // administrator: włącz / wyłącz / przelicz obliczenia konstrukcji, zmień założenia
     const P = await prawa(req);
     if (!P.admin) return res.status(403).json({ blad: 'Tylko administrator' });
@@ -146,6 +160,14 @@ export default async function handler(req, res) {
     if (mIfc && (await indeksIfc())[mIfc[1]]) {
       const gz = await blobBuf(`ifc/${mIfc[1]}/model.json.gz`);
       if (gz) { res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Content-Encoding', 'gzip'); return res.end(gz); }
+    }
+    if (rel === 'data/cennik.json') {             // cennik z edycji administratora, a gdy brak – bazowy z repo
+      if (Date.now() - (CEN.t || 0) > 60000) {
+        const b = await blobBuf('cennik/cennik.json'); let v = null, z = null;
+        try { const j = b && JSON.parse(b.toString()); if (j?.pozycje?.length) { v = j.pozycje; z = j.zmieniono; } } catch { }
+        CEN = { t: Date.now(), v, zmieniono: z };
+      }
+      if (CEN.v) return res.json(CEN.v);
     }
     if (rel.endsWith('.pdf')) { res.setHeader('Content-Type', 'application/pdf'); return res.send(await fs.readFile(path.join(KORZEN, rel.replace(/^data\//, '')))); }
     return res.json(await czytaj(rel));

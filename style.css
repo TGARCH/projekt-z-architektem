@@ -350,3 +350,15 @@ body.prez #scena{position:fixed;inset:0;height:100vh;z-index:60;border-radius:0;
 .sysStr ul.wplyw{margin:4px 0 0;padding-left:18px;max-height:220px;overflow:auto}
 .wk-kafle>.wk-razem{grid-column:1/-1}
 .sysStr .zast{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 2px}.sysStr .zast .btn{min-height:30px;padding:0 12px;font-size:13px}
+
+/* cennik – edycja */
+.cn .cnPas{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0}
+.cn .cnSzuk{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;min-width:220px}
+.cn .cnT input{font:inherit;font-size:13px;border:1px solid transparent;background:transparent;width:100%;padding:3px 4px;border-radius:4px}
+.cn .cnT input:hover,.cn .cnT input:focus{border-color:var(--line);background:#fff}
+.cn .cnT input[type=number]{width:80px;text-align:right}.cn .cnT .cnJ{width:44px}
+.cn .cnT td:first-child{min-width:280px}.cn .cnT td:nth-child(6){min-width:200px}
+.cn .cnKatW td{font-weight:600;background:var(--soft);font-size:13px}
+.cn .cnUs{border:0;background:none;color:var(--mut);cursor:pointer;font-size:16px}.cn .cnUs:hover{color:#dc2626}
+.cn .cnRaz{white-space:nowrap;text-align:right}
+.cn .cnKatW{cursor:pointer}

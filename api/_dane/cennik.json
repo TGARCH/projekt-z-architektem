@@ -1512,6 +1512,30 @@
 "uw": ""
 },
 {
+"kat": "05 Stropy i schody",
+"nazwa": "Strop Smart – panele strunobetonowe 15 cm (z montażem HDS)",
+"j": "m2",
+"mat": 300,
+"rob": 60,
+"uw": "Płyty 250–350 zł/m² (Murator 02.2026) + montaż, zamki; do potwierdzenia ofertą"
+},
+{
+"kat": "05 Stropy i schody",
+"nazwa": "Strop kanałowy HC/SP 20 cm (z montażem i dźwigiem)",
+"j": "m2",
+"mat": 300,
+"rob": 80,
+"uw": "Płyty 220–450 zł/m² + dźwig 250–500 zł/h; do potwierdzenia ofertą"
+},
+{
+"kat": "05 Stropy i schody",
+"nazwa": "Strop Rector (Rectolight) 20 cm z nadbetonem",
+"j": "m2",
+"mat": 200,
+"rob": 110,
+"uw": "Założenie jak gęstożebrowy z robocizną (280–340 zł/m²); do potwierdzenia ofertą"
+},
+{
 "kat": "06 Dach",
 "nazwa": "Deskowanie pełne połaci dachowej",
 "j": "m2",

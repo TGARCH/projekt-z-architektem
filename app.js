@@ -161,6 +161,45 @@ async function rysujStart() {
     catch (e) { info.textContent = 'Nie utworzono linku: ' + e.message; } });
 }
 // ---------- przedmiar i kosztorys: liczone dopiero po kliknięciu ----------
+// ---------- cennik robót: edycja przez administratora (zapis na serwerze, bez zmiany kodu) ----------
+async function edytujCennik(el) {
+  el.innerHTML = '<p class="mut sm">Wczytuję cennik…</p>';
+  let C = await dane('data/cennik.json'); C = C.map(c => ({ ...c }));
+  const kat = [...new Set(C.map(c => c.kat))].sort();
+  let filtr = '', zmienione = false; const otwarte = new Set();
+  const zl = v => Math.round(v).toLocaleString('pl-PL') + ' zł';
+  const rysuj = () => {
+    const f = filtr.toLowerCase(), wiersze = C.map((c, i) => [c, i]).filter(([c]) => (!f ? otwarte.has(c.kat) : (c.nazwa + ' ' + c.kat + ' ' + (c.uw || '')).toLowerCase().includes(f)) || !f)
+      .sort((a, b) => a[0].kat.localeCompare(b[0].kat) || a[1] - b[1]);
+    el.innerHTML = `<div class="row cnPas"><input class="cnSzuk" placeholder="Szukaj pozycji…" value="${esc(filtr)}">
+      <label class="sm">Dodaj w <select class="cnKat">${kat.map(k => `<option>${esc(k)}</option>`).join('')}</select></label><button class="btn ghost" data-cn="dodaj">+ Pozycja</button>
+      <button class="btn" data-cn="zapisz"${zmienione ? '' : ' disabled'}>Zapisz cennik</button><button class="btn ghost" data-cn="baza">Przywróć cennik bazowy</button><span class="sm mut cnMsg">${C._zmieniono ? 'Zapisany ' + esc(new Date(C._zmieniono).toLocaleString('pl-PL')) : ''}</span></div>
+      <div class="scroll"><table class="obc cnT"><thead><tr><th>Pozycja</th><th>j.</th><th>Materiał</th><th>Robocizna</th><th>Razem</th><th>Uwagi</th><th></th></tr></thead><tbody>
+      ${(() => { let ost = ''; return wiersze.map(([c, i]) => (c.kat !== ost ? `<tr class="cnKatW" data-kat="${esc(c.kat)}"><td colspan="7">${f ? '' : otwarte.has(c.kat) ? '▾ ' : '▸ '}${esc(ost = c.kat)} <span class="mut">(${C.filter(x => x.kat === c.kat).length})</span></td></tr>` : '') +
+        (!f && !otwarte.has(c.kat) ? '' : `<tr data-i="${i}"><td><input data-f="nazwa" value="${esc(c.nazwa)}"></td><td><input data-f="j" value="${esc(c.j)}" class="cnJ"></td>
+        <td><input data-f="mat" type="number" step="1" value="${c.mat}"></td><td><input data-f="rob" type="number" step="1" value="${c.rob}"></td>
+        <td class="cnRaz">${zl((+c.mat || 0) + (+c.rob || 0))}</td><td><input data-f="uw" value="${esc(c.uw || '')}"></td><td><button class="cnUs" title="Usuń pozycję">×</button></td></tr>`)).join(''); })()}
+      </tbody></table></div><p class="sm mut">Zmiana nazwy pozycji może odłączyć ją od porównań konstrukcji (szukają m.in. „monolityczny gr”, „gęstożebrowy”, „Filigran”, „Strop Smart”, „Strop kanałowy”, „Strop Rector”, „pustaków ceramicznych”, „silikatowe”, „betonu komórkowego”, „Wieńce żelbetowe”, „Konstrukcje stalowe”, „L19”, „Więźba dachowa”) – ceny zmieniaj śmiało.</p>`;
+    el.querySelector('.cnSzuk').oninput = e => { filtr = e.target.value; const p = e.target.selectionStart; rysuj(); const s = el.querySelector('.cnSzuk'); s.focus(); s.setSelectionRange(p, p); };
+    el.querySelectorAll('tr[data-i] input').forEach(inp => inp.oninput = () => {
+      const tr = inp.closest('tr'), c = C[+tr.dataset.i]; c[inp.dataset.f] = inp.type === 'number' ? +inp.value : inp.value;
+      tr.querySelector('.cnRaz').textContent = zl((+c.mat || 0) + (+c.rob || 0));
+      if (!zmienione) { zmienione = true; el.querySelector('[data-cn=zapisz]').disabled = false; }
+    });
+    el.querySelectorAll('.cnKatW').forEach(t => t.onclick = () => { const k = t.dataset.kat; otwarte.has(k) ? otwarte.delete(k) : otwarte.add(k); rysuj(); });
+    el.querySelectorAll('.cnUs').forEach(b => b.onclick = () => { C.splice(+b.closest('tr').dataset.i, 1); zmienione = true; rysuj(); });
+    el.querySelector('[data-cn=dodaj]').onclick = () => { const k = el.querySelector('.cnKat').value, i = C.map(c => c.kat).lastIndexOf(k) + 1;
+      C.splice(i, 0, { kat: k, nazwa: 'Nowa pozycja', j: 'm2', mat: 0, rob: 0, uw: '' }); zmienione = true; filtr = ''; otwarte.add(k); rysuj(); };
+    const wyslij = async body => {
+      const m = el.querySelector('.cnMsg'); m.textContent = 'Zapisuję…';
+      try { const r = await fetch('/api/dane', { method: 'POST', headers: { 'content-type': 'application/json', 'x-dostep': xDostep() }, body: JSON.stringify({ akcja: 'cennik', ...body }) });
+        const j = await r.json(); if (!r.ok) throw new Error(j.blad || 'Błąd'); return j; } catch (e) { m.textContent = e.message; return null; }
+    };
+    el.querySelector('[data-cn=zapisz]').onclick = async () => { const j = await wyslij({ cennik: C }); if (j) { zmienione = false; C._zmieniono = j.zmieniono; rysuj(); } };
+    el.querySelector('[data-cn=baza]').onclick = async () => { if (await wyslij({ reset: true })) edytujCennik(el); };
+  };
+  rysuj();
+}
 function rysujKosztorys(proj) {
   if (!proj.length) { zamknieta('<h2>Przedmiar i kosztorys</h2><p class="mut">Brak projektu z przygotowanym modelem i wariantami.</p>'); return; }
   const p0 = proj.find(p => p.numer === aktNr) || proj[0];
@@ -170,7 +209,9 @@ function rysujKosztorys(proj) {
       <label class="ks-pole">Projekt<select id="ksProj">${proj.map(p => `<option value="${esc(p.numer)}"${p === p0 ? ' selected' : ''}>${esc(p.numer)} · ${esc(p.nazwa)}</option>`).join('')}</select></label>
       <label class="ks-pole">Wariant<select id="ksWar"></select></label>
       <button class="btn" id="ksLicz">Policz przedmiar i kosztorys</button></div></div>
-    <div id="ksWynik"></div>`);
+    <div id="ksWynik"></div>
+    <div class="card cn"><div class="row" style="align-items:center;gap:12px"><b>Cennik robót</b><span class="sm mut">ceny netto (materiał + robocizna), z nich liczą się kosztorys i porównania konstrukcji</span><button class="btn ghost" id="cnOtworz">Edytuj ceny</button></div><div id="cnTab"></div></div>`);
+  document.getElementById('cnOtworz').onclick = () => edytujCennik(document.getElementById('cnTab'));
   const sp = document.getElementById('ksProj'), sw = document.getElementById('ksWar');
   let D = null;
   const warianty = async () => {
@@ -597,13 +638,13 @@ const SYSTEMY = C => [
   { id: 'teriva', nazwa: 'Gęstożebrowy (np. Teriva)', grub: [0.24, 0.30, 0.34], ciez: t => ({ 0.24: 2.85, 0.30: 3.45, 0.34: 3.9 })[t] ?? t * 12, zebrowa: true,
     cena: t => (cena(C, /gęstożebrowy/i) ?? 280) * (t > 0.3 ? 1.15 : t > 0.24 ? 1.08 : 1), uw: 'ciężar i nośność orientacyjne – sprawdzić w tablicy producenta' },
   { id: 'hc', nazwa: 'Kanałowy (HC / SP)', grub: [0.15, 0.20, 0.265, 0.32], ciez: t => ({ 0.15: 2.4, 0.2: 2.75, 0.265: 3.7, 0.32: 4.2 })[t] ?? t * 13, hc: true,
-    cena: t => 380 * (t > 0.25 ? 1.2 : 1), uw: 'cena – założenie (brak w cenniku): płyty żelbetowe prefabrykowane ok. 220–450 zł/m² (Murator, 02.2026) + dźwig 250–500 zł/h; dobór z tablic producenta, montaż dźwigiem' },
+    cena: t => (cena(C, /Strop kanałowy/i) ?? 380) * (t > 0.25 ? 1.2 : 1), uw: 'cena wg cennika (z dźwigiem); dobór z tablic producenta, montaż dźwigiem' },
   { id: 'smart', nazwa: 'Smart (panele strunobetonowe 60 cm)', grub: [0.15, 0.20], ciez: t => ({ 0.15: 2.5, 0.2: 3.0 })[t] ?? t * 15,
     lmax: t => ({ 0.15: 8.1, 0.2: 9.3 })[t] ?? t * 46,
-    cena: t => 360 * (t > 0.16 ? 1.1 : 1), uw: 'rozpiętość maks. i ciężar wg danych producenta (np. Konbet 15/60 – 8,1 m, 20/60 – 9,3 m) przy lekkim obciążeniu; bez stemplowania i nadbetonu, montaż HDS ok. 2 h/100 m²; cena: płyty ok. 250–350 zł/m² (Murator, 02.2026) + montaż, dźwig/HDS i zalanie zamków – ok. 360 zł/m², do potwierdzenia ofertą' },
+    cena: t => (cena(C, /Strop Smart/i) ?? 360) * (t > 0.16 ? 1.1 : 1), uw: 'rozpiętość maks. i ciężar wg danych producenta (np. Konbet 15/60 – 8,1 m, 20/60 – 9,3 m) przy lekkim obciążeniu; bez stemplowania i nadbetonu, montaż HDS ok. 2 h/100 m²; cena wg cennika (15 cm), do potwierdzenia ofertą' },
   { id: 'rector', nazwa: 'Rector (Rectolight – belki sprężone + lekkie pustaki)', grub: [0.16, 0.20, 0.24, 0.28, 0.32], ciez: t => 1.9 + (t - 0.16) * 7.5,
     lmax: t => ({ 0.16: 5.0, 0.2: 6.3, 0.24: 7.4, 0.28: 8.4, 0.32: 9.5 })[t] ?? t * 30,
-    cena: t => 310 * (0.85 + 0.15 * t / 0.2), uw: 'gęstożebrowy z belkami sprężonymi, nadbeton ok. 4 cm, zwykle 0–1 podpora montażowa; rozpiętości i ciężar orientacyjne (system do ok. 10 m) – dobór z tablic Rector; cena – założenie jak strop gęstożebrowy (ok. 280–340 zł/m² z robocizną, kb.pl 2025), do potwierdzenia ofertą' },
+    cena: t => (cena(C, /Strop Rector/i) ?? 310) * (0.85 + 0.15 * t / 0.2), uw: 'gęstożebrowy z belkami sprężonymi, nadbeton ok. 4 cm, zwykle 0–1 podpora montażowa; rozpiętości i ciężar orientacyjne (system do ok. 10 m) – dobór z tablic Rector; cena wg cennika (20 cm), do potwierdzenia ofertą' },
 ];
 function prefWyk(S, t, leff, qk) {                // systemy prefabrykowane: rozpiętość graniczna z tablic producenta, maleje z obciążeniem
   const lmax = S.lmax(t) * Math.min(1, 3 / Math.max(qk, 1)) ** 0.25;   // tablice podają maks. rozpiętość przy lekkim obciążeniu (~3 kN/m²)
