@@ -27,7 +27,7 @@ export function przedmiar(D, model, sel, par, C) {
   const Af = parter.reduce((s, p) => s + p.powierzchnia, 0) || Q.A_f_projekt_m2;
   const otw = [...Q.okna, ...Q.drzwi_zew], obwOkien = Q.okna.reduce((s, x) => s + 2 * (x.szer_m + x.wys_m), 0), szerOkien = Q.okna.reduce((s, x) => s + x.szer_m, 0);
   const mur = o.sciany_zew.murowana, f = (v, d = 2) => (+v).toLocaleString('pl-PL', { maximumFractionDigits: d });
-  const drzwiWew = Math.max(0, E.filter(e => e.kat === 'drzwi' && !/wyburz|rozbi/i.test(e.etap_nazwa || '')).length - Q.drzwi_zew.length);
+  const drzwiWew = Math.max(0, E.filter(e => e.kat === 'drzwi' && e.etap !== 'wyburzony').length - Q.drzwi_zew.length);
   const szt = re => typ(re).length;
 
   // 01–02

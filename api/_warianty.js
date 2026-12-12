@@ -6,7 +6,7 @@
 const KR = 0.1;                                            // krok siatki [m]
 const r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000;
 const tekst = e => `${e.typ || ''} ${e.material || ''} ${(e.warstwy || []).map(w => w[0]).join(' ')} ${e.komentarz || ''}`.toLowerCase();
-const wyburzony = e => /wyburz|rozbi/i.test(e.etap_nazwa || '');
+const wyburzony = e => e.etap === 'wyburzony';
 const dlug = e => Math.max(e.bbox[1][0] - e.bbox[0][0], e.bbox[1][1] - e.bbox[0][1]);
 const grub = e => Math.min(e.bbox[1][0] - e.bbox[0][0], e.bbox[1][1] - e.bbox[0][1]);
 const wys = e => e.bbox[1][2] - e.bbox[0][2];
@@ -72,9 +72,17 @@ export function ilosciZModelu(model) {
   const grupy = new Map();
   for (const e of sciany) { const k = e.kondygnacja || 'z' + Math.round(e.bbox[0][2]); if (!grupy.has(k)) grupy.set(k, []); grupy.get(k).push(e); }
   const kond = [...grupy.values()].map(L => ({ L, o: obrys(L) || obrysProst(L), z0: Math.min(...L.map(e => e.bbox[0][2])) })).sort((a, b) => a.z0 - b.z0);
-  if (kond.some(k => k.o.prost)) uw.push('Obrys części kondygnacji nie zamyka się (szczelina między ścianami w modelu) – przyjęto prostokąt otaczający.');
-  const zew = new Set(kond.flatMap(k => [...k.o.zew]));
-  const glowna = kond.reduce((a, k) => k.o.A > a.o.A ? k : a);
+
+  // „Funkcja” typu ściany z Revita (Zewnętrzna / Wewnętrzna …) – gdy jest w modelu, ma pierwszeństwo przed obrysem z siatki
+  const zFunkcja = sciany.filter(e => e.funkcja);
+  const zew = zFunkcja.length >= 0.6 * sciany.length
+    ? new Set(sciany.filter(e => /zewn|exterior/i.test(e.funkcja || '')).map(e => e.id))
+    : new Set(kond.flatMap(k => [...k.o.zew]));
+  // obrys główny: największy zamknięty obrys kondygnacji z pomieszczeniami (murki, przyziemie, komin się nie liczą)
+  const zPom = new Set((model.pomieszczenia || []).map(p => p.kondygnacja).filter(Boolean));
+  const kand = [kond.filter(k => !k.o.prost && zPom.has(k.L[0].kondygnacja)), kond.filter(k => !k.o.prost), kond].find(L => L.length);
+  const glowna = kand.reduce((a, k) => k.o.A > a.o.A ? k : a);
+  if (glowna.o.prost) uw.push(`Obrys kondygnacji ${glowna.L[0].kondygnacja || ''} nie zamyka się (szczelina między ścianami w modelu) – przyjęto prostokąt otaczający.`);
   const { A, P } = glowna.o;
   // prostokąt zastępczy o tym samym polu i obwodzie co obrys (kalkulator liczy na prostokącie)
   const s = P / 2, del = Math.max(0, s * s / 4 - A), X = s / 2 + Math.sqrt(del), Y = s / 2 - Math.sqrt(del);
@@ -90,8 +98,10 @@ export function ilosciZModelu(model) {
     zhi = nad ? nad.bbox[1][2] : top + 0.3;
   }
   const wysZ = e => Math.max(0, Math.min(e.bbox[1][2], zhi) - Math.max(e.bbox[0][2], zlo));
-  const Abrutto = scZ.reduce((t, e) => t + dlug(e) * wysZ(e), 0);
-  const tZew = scZ.map(grub).sort((a, b) => a - b), t0 = tZew.length ? tZew[Math.floor(tZew.length / 2)] : 0.4;
+  const warstwa = e => /\b(eps|xps|wełn|welna|styropian|ocieplen|izolac|tynk|okładz|okladz)/i.test(e.typ || '') && grub(e) < 0.26;
+  const Abrutto = scZ.filter(e => !warstwa(e)).reduce((t, e) => t + dlug(e) * wysZ(e), 0);
+  // grubość ściany zewn.: bez osobno modelowanych warstw ocieplenia / okładzin (EPS, wełna, XPS, tynk)
+  const tZew = scZ.filter(e => !warstwa(e)).map(grub).sort((a, b) => a - b), t0 = tZew.length ? tZew[Math.floor(tZew.length / 2)] : 0.4;
   const h = Abrutto / P;
   const [cx, cy] = glowna.o.srodek, [RX, RY] = glowna.o.rozp;
   const strona = e => { const px = (e.bbox[0][0] + e.bbox[1][0]) / 2, py = (e.bbox[0][1] + e.bbox[1][1]) / 2, dx = (px - cx) / (RX / 2), dy = (py - cy) / (RY / 2);
@@ -107,10 +117,11 @@ export function ilosciZModelu(model) {
   if (!okna.length) uw.push('W modelu nie ma okien w ścianach zewnętrznych – zyski słoneczne i koszt okien pominięte.');
   if (!drzwi.length) uw.push('Nie rozpoznano drzwi zewnętrznych (drzwi w ścianie zewnętrznej albo „wejściowe” w nazwie typu).');
   // ściany działowe: wewnętrzne do 16 cm; nośne wewnętrzne nie są wariantowane
-  const dz = scW.filter(e => grub(e) <= 0.16 && e.nosna !== true);
+  const dz = scW.filter(e => grub(e) <= 0.16 && e.nosna !== true && e.etap !== 'istniejący');   // przy przebudowie wariantowane tylko nowe działowe
   const Adz = dz.reduce((t, e) => t + (e.wymiary?.['Powierzchnia'] && e.wymiary['Powierzchnia'] < dlug(e) * wys(e) * 1.2 ? e.wymiary['Powierzchnia'] : dlug(e) * wys(e)), 0);
   // dach: warstwy tej samej połaci liczone raz (największa), inne połacie sumowane
-  const dachy = E.filter(e => e.kat === 'dach').map(e => ({ e, a: e.wymiary?.['Powierzchnia'] || polePolaci(e) })).filter(x => x.a > 1).sort((a, b) => b.a - a.a);
+  // pole z siatki: „Powierzchnia” połaci rozbitej w IFC na części jest powierzchnią całego dachu
+  const dachy = E.filter(e => e.kat === 'dach').map(e => ({ e, a: polePolaci(e) || e.wymiary?.['Powierzchnia'] || 0 })).filter(x => x.a > 1).sort((a, b) => b.a - a.a);
   const wziete = []; for (const d of dachy) if (!wziete.some(w => nakladaSie(w.e.bbox, d.e.bbox))) wziete.push(d);
   let Adach = wziete.reduce((t, d) => t + d.a, 0);
   if (!Adach) { Adach = A * 1.05; uw.push('W modelu nie ma dachu – przyjęto dach płaski o powierzchni obrysu.'); }

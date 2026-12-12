@@ -16,7 +16,10 @@ def kategoria(e, t, ps=None):
     if 'wood_core' in tl: return 'panel'
     if 'wiązar' in tl or 'wiazar' in tl: return 'wiazar'
     if c in ('IfcWall', 'IfcWallStandardCase'): return 'sciana'
-    if c == 'IfcSlab': return 'teren' if 'pzt' in tl else 'strop'
+    if c == 'IfcSlab':
+        # połać dachu z Revita: IfcRoof rozbity na płyty typu ROOF (albo „Dach …” w nazwie typu) – to dach, nie strop
+        if getattr(e, 'PredefinedType', None) == 'ROOF' or tl.startswith('dach ') or any(r.RelatingObject.is_a('IfcRoof') for r in (e.Decomposes or [])): return 'dach'
+        return 'teren' if 'pzt' in tl else 'strop'
     if c == 'IfcRoof': return 'dach'
     if c in ('IfcBeam', 'IfcMember'): return 'belka'
     if c == 'IfcColumn': return 'slup'
@@ -101,10 +104,13 @@ def konwertuj(src, nazwa=None):
         v, t = siatka(e)
         if v is None or not len(v): continue
         ps = ue.get_psets(e); ty = typ(e, ps)
+        rodzic = next((r.RelatingObject for r in (getattr(e, 'Decomposes', None) or []) if r.RelatingObject.is_a('IfcRoof')), None)
+        if rodzic is not None and not etap(ps)[1]: ps = {**ue.get_psets(rodzic), **ps}   # połać dachu: etap i właściwości z elementu „Dach”
         st = ue.get_container(e)
         items.append(dict(id=e.GlobalId, ifc=e.is_a(), typ=ty, kat=kategoria(e, ty, ps), obwod=ps.get('Elektryczność- obciążenia', {}).get('Numer obwodu') or None, panel=ps.get('Elektryczność- obciążenia', {}).get('Panel') or None, wys_montazu=round((ps.get('Wiązania', {}).get('Rzędna względem poziomu') or 0) / 100, 2) if 'Wiązania' in ps else None, pomieszczenie=getattr(st, 'Name', None) if getattr(st, 'is_a', lambda: '')() == 'IfcSpace' else None, komentarz=kom(ps) or ty,
                           kondygnacja=getattr((st.Decomposes[0].RelatingObject if st is not None and st.is_a() == 'IfcSpace' and st.Decomposes else st), 'Name', None),
                           material=material(e, ps), konstr=konstr(kom(ps)), nosna=nosna(ps), etap=etap(ps)[0], etap_nazwa=etap(ps)[1],
+                          funkcja=ps.get('Budowa', {}).get('Funkcja') or ps.get('Construction', {}).get('Function') or None,
                           warstwy=warstwy(e, sk) if e.is_a() in ('IfcWall', 'IfcWallStandardCase', 'IfcSlab', 'IfcRoof') else None,
                           wymiary={k: (round(x, 3) if isinstance(x, float) else x) for k, x in ps.get('Wymiary', {}).items() if k != 'id' and isinstance(x, (int, float))},
                           _v=v, _t=t))
@@ -121,6 +127,11 @@ def konwertuj(src, nazwa=None):
             items.append(dict(id=sp.GlobalId, ifc='IfcSpace', typ='Pomieszczenie', kat='pomieszczenie',
                               komentarz=f"{rooms[-1]['numer']} {rooms[-1]['nazwa']} – {rooms[-1]['powierzchnia']} m²", kondygnacja=rooms[-1]['kondygnacja'],
                               material=None, wymiary={'Powierzchnia': rooms[-1]['powierzchnia'], 'Objętość': rooms[-1]['objetosc']}, _v=v, _t=t))
+
+    # bez zestawu „Etapy” w IFC (zdarza się przy części elementów): typ oznaczony „IST” / „istniejący” = istniejący
+    for it in items:
+        if not it.get('etap') and it.get('kat') != 'pomieszczenie' and re.search(r'(^|[_\s:-])IST([_\s:-]|$)|istniej', it.get('typ') or ''):
+            it['etap'], it['etap_nazwa'] = 'istniejący', 'z nazwy typu'
 
     # obrót wg najdłuższej ściany
     ws = [i for i in items if i['kat'] == 'sciana'] or items
