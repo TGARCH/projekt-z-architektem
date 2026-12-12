@@ -767,8 +767,20 @@ function porownajSciany(el, M, C, ctx = {}) {
   mSys.value = start; opcje(M.t, M.fb); rysuj();
 }
 // ---------- porównanie nadproży: żelbet monolityczny / 2×IPE / prefabrykowane L19 (wstępne) ----------
-const IPE = [[100, 34.2, 171, 8.1], [120, 53.0, 318, 10.4], [140, 77.3, 541, 12.9], [160, 109, 869, 15.8], [180, 146, 1317, 18.8], [200, 194, 1943, 22.4], [220, 252, 2772, 26.2], [240, 324, 3892, 30.7]];
+// profile stalowe [h mm, Wel cm³, I cm⁴, masa kg/m] – oś mocna
+const IPE = [[80, 20.0, 80.1, 6.0], [100, 34.2, 171, 8.1], [120, 53.0, 318, 10.4], [140, 77.3, 541, 12.9], [160, 109, 869, 15.8], [180, 146, 1317, 18.8], [200, 194, 1943, 22.4], [220, 252, 2772, 26.2],
+  [240, 324, 3892, 30.7], [270, 429, 5790, 36.1], [300, 557, 8356, 42.2], [330, 713, 11770, 49.1], [360, 904, 16270, 57.1], [400, 1160, 23130, 66.3]];
 const UPN = [[80, 26.5, 106, 8.64], [100, 41.2, 206, 10.6], [120, 60.7, 364, 13.4], [140, 86.4, 605, 16.0], [160, 116, 925, 18.8], [180, 150, 1350, 22.0], [200, 191, 1910, 25.3], [220, 245, 2690, 29.4], [240, 300, 3600, 33.2], [260, 371, 4820, 37.9], [280, 448, 6280, 41.8], [300, 535, 8030, 46.2]];
+const HEA = [[100, 72.8, 349, 16.7], [120, 106, 606, 19.9], [140, 155, 1033, 24.7], [160, 220, 1673, 30.4], [180, 294, 2510, 35.5], [200, 389, 3692, 42.3], [220, 515, 5410, 50.5], [240, 675, 7763, 60.3], [260, 836, 10450, 68.2], [280, 1013, 13670, 76.4], [300, 1260, 18260, 88.3]];
+const HEB = [[100, 89.9, 450, 20.4], [120, 144, 864, 26.7], [140, 216, 1509, 33.7], [160, 311, 2492, 42.6], [180, 426, 3831, 51.2], [200, 570, 5696, 61.3], [220, 736, 8091, 71.5], [240, 938, 11260, 83.2], [260, 1148, 14920, 93.0], [280, 1376, 19270, 103], [300, 1678, 25170, 117]];
+// belka stalowa S235 z n profili: zginanie σ = M/(n·W) ≤ 235 MPa, ugięcie ≤ L/250 (zwichrzenie pominięte – pas ściskany stężony murem/stropem)
+const stalWyk = (B, o) => { const g = o.n * o.m * 0.00981, M = (B.qd + 1.35 * g) * B.leff ** 2 / 8;
+  const sig = M / (o.n * o.W * 1e-6) / 1e3, f = 5 * (B.qk + g) * B.leff ** 4 / (384 * 210e6 * o.n * o.I * 1e-8);
+  return Math.max(sig / 235, f / (B.leff / 250)) * 100; };
+const stalSys = (C, id, nazwa, tab, rodz, n, uw, extra = () => ({})) => ({ id, nazwa, uw,
+  opcje: tab.map(([h, W, I, m]) => ({ h: h / 1000, W, I, m, n, et: `${n > 1 ? n + '×' : ''}${rodz} ${h}` })),
+  policz: (B, o) => { const e = extra(B, o);
+    return { wyk: stalWyk(B, o), koszt: (cena(C, /Konstrukcje stalowe/i) ?? 12000) / 1000 * o.n * o.m * (B.L + 0.5) + (e.koszt || 0), dni: e.dni ?? 1, ns: e.ns, co2: co2Nadproze.stal(o.n * o.m, B.L + 0.5) + (e.co2 || 0) }; } });
 const NADPROZA = C => [
   { id: 'zel', nazwa: 'Żelbetowe monolityczne C25/30', opcje: [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5].map(h => ({ h, et: `h = ${pl(h * 100, 0)} cm` })),
     policz: (B, o) => { const b = B.rodz === 'N' ? B.b : Math.max(B.b, 0.2);          // belka żelbetowa min. 20 cm szerokości
@@ -776,17 +788,13 @@ const NADPROZA = C => [
       const a = 5 * (B.qk + g) * B.leff ** 4 / (384 * 31e6 / 3.5 * 0.5 * b * o.h ** 3 / 12), wz = mi >= 0.37 ? 999 : (1 - Math.sqrt(1 - 2 * mi)) / (1 - Math.sqrt(1 - 2 * 0.3)) * 100;   // ugięcie jak w obliczeniach: 0,5·EI, φ = 2,5, L/200
       return { wyk: Math.max(wz, a / (B.leff / 200) * 100), koszt: (cena(C, /Wieńce żelbetowe/i) ?? 2000) * b * o.h * (B.L + 0.5), dni: 14, co2: co2Nadproze.zel(b, o.h, B.L + 0.5) }; },
     uw: 'cena wg cennika wieńców (m³, deskowanie + zbrojenie); obciążać po ok. 14 dniach (stemple)' },
-  { id: 'ipe', nazwa: 'Stalowe 2×IPE S235 + obmurowanie', opcje: IPE.map(([h, W, I, m]) => ({ h: h / 1000, W, I, m, et: `2×IPE ${h}` })),
-    policz: (B, o) => { const qd = B.qd + 1.35 * 2 * o.m * 0.00981, qk = B.qk + 2 * o.m * 0.00981, M = qd * B.leff ** 2 / 8;
-      const sig = M / (2 * o.W * 1e-6) / 1e3, f = 5 * qk * B.leff ** 4 / (384 * 210e6 * 2 * o.I * 1e-8);
-      return { wyk: Math.max(sig / 235, f / (B.leff / 250)) * 100, koszt: (cena(C, /Konstrukcje stalowe/i) ?? 12000) / 1000 * 2 * o.m * (B.L + 0.5), dni: 1, co2: co2Nadproze.stal(2 * o.m, B.L + 0.5) }; },
-    uw: 'cena wg cennika konstrukcji stalowych (t); oparcie min. 20 cm na podkładkach betonowych, ugięcie ≤ L/250' },
-  { id: 'upn', nazwa: 'Stalowe 2×UPN – ceowniki skręcane (np. z obu stron muru)', opcje: UPN.map(([h, W, I, m]) => ({ h: h / 1000, W, I, m, et: `2×UPN ${h}` })),
-    policz: (B, o) => { const qd = B.qd + 1.35 * 2 * o.m * 0.00981, qk = B.qk + 2 * o.m * 0.00981, M = qd * B.leff ** 2 / 8;
-      const sig = M / (2 * o.W * 1e-6) / 1e3, f = 5 * qk * B.leff ** 4 / (384 * 210e6 * 2 * o.I * 1e-8);
-      const ns = Math.max(3, Math.ceil((B.L + 0.5) / 0.6) + 1);                       // śruby M12–M16 co ok. 60 cm przez mur
-      return { wyk: Math.max(sig / 235, f / (B.leff / 250)) * 100, koszt: (cena(C, /Konstrukcje stalowe/i) ?? 12000) / 1000 * 2 * o.m * (B.L + 0.5) + ns * 35 + 150 * (B.L + 0.5) + 300, dni: 1.5, ns, co2: co2Nadproze.stal(2 * o.m, B.L + 0.5) + ns * 1.5 }; },
-    uw: 'przebudowa bez rozbiórki muru nad otworem: bruzdy i ceowniki kolejno z obu stron, skręcane śrubami M12–M16 co ok. 60 cm przez mur, oparcie min. 20–25 cm na poduszkach betonowych + podlewka; zwichrzenie pominięte (ceowniki trzymane przez mur i śruby); cena – stal z cennika + śruby, bruzdy i podlewka (założenie)' },
+  stalSys(C, 'ipe1', 'Stalowe IPE (pojedynczy dwuteownik)', IPE, 'IPE', 1, 'cena wg cennika konstrukcji stalowych (t); oparcie min. 20 cm na podkładkach betonowych, ugięcie ≤ L/250; jako belka w stropie lub nadproże w murze ≥ szerokości stopki'),
+  stalSys(C, 'ipe', 'Stalowe 2×IPE S235 + obmurowanie', IPE, 'IPE', 2, 'cena wg cennika konstrukcji stalowych (t); oparcie min. 20 cm na podkładkach betonowych, ugięcie ≤ L/250'),
+  stalSys(C, 'upn', 'Stalowe 2×UPN – ceowniki skręcane (np. z obu stron muru)', UPN, 'UPN', 2,
+    'przebudowa bez rozbiórki muru nad otworem: bruzdy i ceowniki kolejno z obu stron, skręcane śrubami M12–M16 co ok. 60 cm przez mur, oparcie min. 20–25 cm na poduszkach betonowych + podlewka; zwichrzenie pominięte (ceowniki trzymane przez mur i śruby); cena – stal z cennika + śruby, bruzdy i podlewka (założenie)',
+    B => { const ns = Math.max(3, Math.ceil((B.L + 0.5) / 0.6) + 1); return { ns, koszt: ns * 35 + 150 * (B.L + 0.5) + 300, dni: 1.5, co2: ns * 1.5 }; }),
+  stalSys(C, 'hea', 'Stalowe HEA (szeroka stopka, niska belka)', HEA, 'HEA', 1, 'gdy liczy się wysokość belki – niższa niż IPE przy tej samej nośności, cięższa; oparcie na podkładkach betonowych'),
+  stalSys(C, 'heb', 'Stalowe HEB (szeroka stopka, ciężka)', HEB, 'HEB', 1, 'duże obciążenia przy małej wysokości – np. podciąg pod ścianą; oparcie na podkładkach / słupach'),
   { id: 'l19', nazwa: 'Prefabrykowane L19 (belki 9×19 cm)', opcje: [{ h: 0.19, et: 'L19' }],
     policz: (B, o) => { const n = Math.max(2, Math.round(B.b / 0.09)), lp = Math.ceil((B.L + 0.25) * 4) / 4, dop = B.leff <= 1.8 && B.qd <= 25 ? 0 : B.leff <= 3.0 && B.qd <= 40 ? 1 : 2;
       return { wyk: [60, 90, 999][dop], koszt: (cena(C, /Nadproża prefabrykowane L19/i) ?? 70) * n * lp, dni: 0.5, n, lp, co2: co2Nadproze.l19(n, lp) }; },
@@ -801,7 +809,7 @@ function porownajNadproza(el, B, C, ctx = {}) {
     const S = sys.find(x => x.id === el.querySelector('.nSys').value), o = S.opcje[+el.querySelector('.nOp').value], R = S.policz(B, o);
     podgladKoloru(ctx, R.wyk);
     el.querySelector('.sWyn').innerHTML = `<span class="wyk st-${kol(R.wyk)}">${R.wyk >= 999 ? 'poza zakresem' : pl(R.wyk, 0) + '%'}</span> ${esc(o.et)}${R.n ? ` · ${R.n} belki ${pl(R.lp)} m` : ''}${R.ns ? ` · ${R.ns} śrub` : ''} · koszt ok. <b>${Math.round(R.koszt).toLocaleString('pl-PL')} zł</b> netto · gotowe do obciążenia po ok. <b>${pl(R.dni, R.dni < 1 ? 1 : 0)} dn.</b> · ślad ok. <b>${Math.round(R.co2)} kg CO₂e</b><br><span class="mut sm">${esc(S.uw)}</span>`;
-    przyciskZastosuj(el, ctx, B.klucz, () => ({ sys: S.id, h: o.h, m: o.m, W: o.W, I: o.I, et: o.et }), !!B.sys);
+    przyciskZastosuj(el, ctx, B.klucz, () => ({ sys: S.id, h: o.h, m: o.m, W: o.W, I: o.I, n: o.n, et: o.et }), !!B.sys);
     el.querySelector('.sTab').innerHTML = `<table class="obc"><thead><tr><th>Rozwiązanie</th><th>Najniższe, które przenosi</th><th>Wykorzystanie</th><th>Czas</th><th>Koszt</th><th>CO₂e</th></tr></thead><tbody>${sys.map(X => { const k = naj(X);
       return `<tr class="${X.id === S.id ? 'akt' : ''}"><td>${esc(X.nazwa)}</td><td>${k ? esc(k.o.et) : '<span class="zle">poza zakresem</span>'}</td><td>${k ? `<span class="wyk st-${kol(k.r.wyk)}">${pl(k.r.wyk, 0)}%</span>` : '–'}</td><td>${k ? pl(k.r.dni, k.r.dni < 1 ? 1 : 0) + ' dn.' : '–'}</td><td>${k ? Math.round(k.r.koszt).toLocaleString('pl-PL') + ' zł' : '–'}</td><td>${k ? Math.round(k.r.co2) + ' kg' : '–'}</td></tr>`; }).join('')}</tbody></table>`;
   };
@@ -822,7 +830,10 @@ function porownajNadproza(el, B, C, ctx = {}) {
     nSys.value = best.S.id; opcje(best.o.h); rysuj(); el.querySelectorAll('[data-cel]').forEach(x => x.classList.toggle('on', x === b));
     el.querySelector('.sWyn').insertAdjacentHTML('afterbegin', `<div class="sm"><b>${b.textContent[0].toUpperCase() + b.textContent.slice(1)}:</b> ${esc(best.S.nazwa)}, ${esc(best.o.et)}</div>`);
   });
-  nSys.value = B.sys || (B.mat === 'beton' ? 'zel' : 'ipe'); opcje(B.h); rysuj();
+  nSys.value = B.sys || B.sys_m || (B.mat === 'beton' ? 'zel' : B.mat === 'stal' ? 'ipe1' : 'ipe'); opcje(B.h); rysuj();
+  if (B.mat === 'stal' && !B.sys) el.querySelector('.sRow').insertAdjacentHTML('beforebegin', `<p class="sm ${B.zgad ? 'zle' : 'mut'}">${B.zgad
+    ? `Profil tej belki nie jest określony w modelu – do obliczeń przyjęto ${esc(B.prof || '')}. Wybierz profil z listy (rozwiązanie + przekrój) i kliknij „Zastosuj w projekcie” – zostanie w obliczeniach do następnego eksportu.`
+    : `Profil z modelu: ${esc(B.prof || '')}. Możesz porównać inne profile z listy i zastosować wybrany.`}</p>`);
 }
 // ---------- porównanie więźby dachowej (krokwie z modelu, układ nieokreślony) – wstępne ----------
 const KROKWIE_PRZ = [[6, 14], [6, 16], [8, 14], [8, 16], [8, 18], [8, 20], [10, 20], [10, 22], [12, 22], [12, 24], [14, 24]];
@@ -892,7 +903,7 @@ function wplywStropu(W, nr, dq, C) {
       const dNsl = k === 0 ? dq * pl_.leff / 2 * (q.mur.wewn ? 2 : 1) : 0; if (k === 0) dN = dNsl;
       const r = murN(q.mur, k ? dN : 0, dNsl) / murN(q.mur, 0, 0); wyn.push({ q, r });
     } else if (k === 0 && q.belka && q.wyk != null && q.wyk < 999) {
-      const B = q.belka, gw = 1.35 * (B.mat === 'drewno' ? 5 : 25) * B.b * B.h, base = B.qd + gw;
+      const B = q.belka, gw = 1.35 * (B.mat === 'stal' ? (B.g || 0.5) : (B.mat === 'drewno' ? 5 : 25) * B.b * B.h), base = B.qd + gw;
       wyn.push({ q, r: base > 0 ? (base + dq * (B.szer || 0)) / base : 1 });
     }
   }));
@@ -1128,6 +1139,8 @@ function zaznacz(o) {
     if (q.mur) porownajSciany(d.querySelector('.sysMur'), q.mur, OBL.C || [], ctx3d(d.querySelector('.sysMur'), q));
     if (q.belka) porownajNadproza(d.querySelector('.sysNad'), q.belka, OBL.C || [], ctx3d(d.querySelector('.sysNad'), q));
     if (q.krokiew) porownajWiezbe(d.querySelector('.sysKr'), q.krokiew, OBL.C || [], ctx3d(d.querySelector('.sysKr'), q));
+  } else if (OBL.W?.pominiete?.[e.id]) {
+    d.insertAdjacentHTML('afterbegin', `<div class="poz elPoz"><h3>Nie liczony w obliczeniach</h3><p class="sm">${esc(OBL.W.pominiete[e.id])}</p></div>`);
   }
 }
 
