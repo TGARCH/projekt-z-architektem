@@ -12,12 +12,12 @@ from urllib.parse import urlparse, parse_qs
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 
-def przelicz(numer, model=None, zalozenia=None):
+def przelicz(numer, model=None, zalozenia=None, zmiany=None):
     from vercel.blob import sync as blob
     from _konstrukcja import oblicz
     if model is None:
         model = json.loads(gzip.decompress(blob.get_blob(f'ifc/{numer}/model.json.gz', access='private').body))
-    wynik = oblicz(model, zalozenia)
+    wynik = oblicz(model, zalozenia, zmiany)
     blob.put_blob(f'ifc/{numer}/konstrukcja.json', json.dumps(wynik, ensure_ascii=False).encode(), access='private',
                   content_type='application/json', allow_overwrite=True, cache_control_max_age=60)
     return wynik
@@ -41,9 +41,9 @@ class handler(BaseHTTPRequestHandler):
             return self._odp(400, {'blad': 'Zły numer projektu'})
         try:
             dl = int(self.headers.get('Content-Length') or 0)
-            zal = json.loads(self.rfile.read(dl) or b'{}').get('zalozenia') if dl else None
-            w = przelicz(numer, zalozenia=zal)
+            body = json.loads(self.rfile.read(dl) or b'{}') if dl else {}
+            w = przelicz(numer, zalozenia=body.get('zalozenia'), zmiany=body.get('zmiany'))
         except Exception as e:
             traceback.print_exc()
             return self._odp(500, {'blad': f'Obliczenia nie powiodły się: {e}'})
-        return self._odp(200, {'ok': True, 'pozycje': len(w['pozycje']), 'przeciazone': len(w['przeciazone']), 'uwagi': w['uwagi']})
+        return self._odp(200, {'ok': True, 'pozycje': len(w['pozycje']), 'przeciazone': len(w['przeciazone']), 'uwagi': w['uwagi'], 'wynik': w})

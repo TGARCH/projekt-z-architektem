@@ -66,6 +66,9 @@ Numeracji pozycji nie nadajesz – robi się sama.
 - Porównania na żywo: strop (monolit / Filigran / gęstożebrowy / kanałowy), ściana (ceramika / silikat / beton komórkowy / żelbet),
   nadproże (żelbet monolityczny / 2×IPE / prefabrykowane L19) – przyciski najtańsze, najniższe/najcieńsze, najszybsze.
 - Kliknięcie elementu w modelu 3D pokazuje jego pozycję obliczeń i porównanie.
+- **Zastosuj w projekcie** (administrator): wybrany zamiennik stropu, ściany, nadproża/belki albo więźby zapisuje się przy
+  projekcie i wchodzi do obliczeń – zmienia też obciążenia elementów pod nim. „Cofnij zamiennik” wraca do modelu.
+  Nowy eksport modelu kasuje zamienniki (liczy się już poprawiony model).
 
 ## Założenia domyślne
 Katowice: śnieg strefa 2, sk = 0,9 kN/m², μ = 0,8; wykończenie stropu 1,5; ścianki działowe 0,8; użytkowe 2,0 kN/m² (kat. A);
