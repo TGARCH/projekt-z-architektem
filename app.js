@@ -431,7 +431,7 @@ async function trasa() {
   OBL.W = null;
   if (br === 'konstrukcja' && b.obliczenia) {
     const [W, C] = await Promise.all([dane(b.obliczenia).catch(() => null), dane('data/cennik.json').catch(() => [])]);
-    Object.assign(OBL, { W, C, nr: p.numer }); kolorujWykorzystanie(W);
+    Object.assign(OBL, { W, C, nr: p.numer, sciezka: b.obliczenia }); kolorujWykorzystanie(W);
   }
 }
 // ---------- obliczenia wstępne konstrukcji: kolory wykorzystania jak w grze z kratownicami ----------
@@ -562,14 +562,15 @@ async function pokazObliczenia(p, b) {
     } catch (e) { m.textContent = e.message; }
   };
   const C = await dane('data/cennik.json').catch(() => []);
+  const ctxR = nr => ({ W, nr, numer: p.numer, poZmianie: () => pokazObliczenia(p, b) });
   const nadp = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.belka).map(q => [q.nr, q.belka]));
-  document.querySelectorAll('.sysNad').forEach(el => porownajNadproza(el, nadp[el.dataset.nr], C));
+  document.querySelectorAll('.sysNad').forEach(el => porownajNadproza(el, nadp[el.dataset.nr], C, ctxR(el.dataset.nr)));
   const krok = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.krokiew).map(q => [q.nr, q.krokiew]));
-  document.querySelectorAll('.sysKr').forEach(el => porownajWiezbe(el, krok[el.dataset.nr], C));
+  document.querySelectorAll('.sysKr').forEach(el => porownajWiezbe(el, krok[el.dataset.nr], C, ctxR(el.dataset.nr)));
   const plyty = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.plyta).map(q => [q.nr, q.plyta]));
-  document.querySelectorAll('.sysStr:not(.sysMur)').forEach(el => porownajStropy(el, plyty[el.dataset.nr], C, { W, nr: el.dataset.nr }));
+  document.querySelectorAll('.sysStr:not(.sysMur)').forEach(el => porownajStropy(el, plyty[el.dataset.nr], C, ctxR(el.dataset.nr)));
   const mury = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.mur).map(q => [q.nr, q.mur]));
-  document.querySelectorAll('.sysMur').forEach(el => porownajSciany(el, mury[el.dataset.nr], C));
+  document.querySelectorAll('.sysMur').forEach(el => porownajSciany(el, mury[el.dataset.nr], C, ctxR(el.dataset.nr)));
 }
 
 // ---------- porównanie systemów stropu na żywo (wstępne, do weryfikacji z katalogiem producenta) ----------
@@ -619,6 +620,23 @@ const MURY = C => [
   { id: 'zel', nazwa: 'Żelbet monolityczny C25/30', grub: [0.15, 0.18, 0.20, 0.25], klasy: [25], ro: 25, fk: () => 0.85 * 16.7 * 2.2 / 1.0, zel: true,
     cena: t => (cena(C, /Słupy i podciągi/i) ?? 2300) * t * 1.15, rbh: t => 2.6, uw: 'cena wg cennika słupów i podciągów (m³) + deskowanie' },
 ];
+// „Zastosuj”: zamiennik z porównania zapisuje się przy projekcie i wchodzi do obliczeń (do następnego eksportu modelu)
+function przyciskZastosuj(el, ctx, klucz, wartosc, zastosowany) {
+  if (!jestAdmin || !ctx?.numer || !klucz) return;
+  const box = el.querySelector('.sWyn'), bx = document.createElement('div'); bx.className = 'zast';
+  bx.innerHTML = `<button class="btn" data-z>Zastosuj w projekcie</button>${zastosowany ? '<button class="btn ghost" data-zc>Cofnij zamiennik</button>' : ''}<span class="sm mut zMsg">${zastosowany ? 'Zamiennik jest zastosowany – ' : ''}zostaje do następnego eksportu modelu</span>`;
+  box.appendChild(bx);
+  const wyslij = async w => {
+    const m = bx.querySelector('.zMsg'); m.textContent = 'Przeliczam projekt…'; bx.querySelectorAll('button').forEach(x => x.disabled = true);
+    try {
+      const r = await fetch('/api/dane', { method: 'POST', headers: { 'content-type': 'application/json', 'x-dostep': xDostep() }, body: JSON.stringify({ akcja: 'zmiana', numer: ctx.numer, wlacz: true, klucz, wartosc: w }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.blad || 'Błąd');
+      await ctx.poZmianie?.(j.wynik);
+    } catch (e) { m.textContent = e.message; bx.querySelectorAll('button').forEach(x => x.disabled = false); }
+  };
+  bx.querySelector('[data-z]').onclick = () => wyslij(wartosc());
+  bx.querySelector('[data-zc]')?.addEventListener('click', () => wyslij(null));
+}
 // podgląd w 3D: kliknięty element dostaje kolor wybranego zamiennika (tylko na ekranie, model się nie zmienia)
 function podgladKoloru(ctx, wyk) {
   if (!ctx?.kolory3d || !ctx.zmiana || !ctx.W || OBL.W !== ctx.W || wyk == null) return;   // dopiero po wyborze innego rozwiązania
@@ -627,7 +645,8 @@ function podgladKoloru(ctx, wyk) {
   kolorujWykorzystanie({ ...ctx.W, stany, wyki });
 }
 function ctx3d(el, q) {                          // kontekst porównania w panelu elementu 3D: kolor zmienia się po pierwszym wyborze
-  const c = { W: OBL.W, kolory3d: true, ids: q.elementy };
+  const c = { W: OBL.W, kolory3d: true, ids: q.elementy, numer: OBL.nr, poZmianie: async W => {
+    OBL.W = W || await dane(OBL.sciezka); const o = wybrany; kolorujWykorzystanie(OBL.W); zaznacz(o); } };
   el?.addEventListener('change', () => c.zmiana = true, true);
   el?.addEventListener('click', e => { if (e.target.closest('[data-cel]')) c.zmiana = true; }, true);
   return c;
@@ -646,6 +665,7 @@ function porownajSciany(el, M, C, ctx = {}) {
     const S = sys.find(x => x.id === el.querySelector('.mSys').value), R = policz(S, +el.querySelector('.mGr').value, +el.querySelector('.mKl').value);
     podgladKoloru(ctx, R.wyk);
     el.querySelector('.sWyn').innerHTML = (R.waska ? `<div class="zle sm">Za wąska pod wieniec i oparcie stropu: wieniec 4ø12 + strzemiona ø8 z otuliną 2,5 cm i oparcie stropu (min. ok. 8–10 cm${M.wewn ? ' z każdej strony' : ''}) wymagają ściany min. 18 cm. Sama nośność muru: ${pl(R.nosnosc, 0)}%.</div>` : '') + `<span class="wyk st-${kol(R.wyk)}">${R.wyk > 300 ? '> 300' : pl(R.wyk, 0)}%</span> NEd u podstawy ${pl(R.N2)} kN/m · koszt ok. <b>${Math.round(R.koszt).toLocaleString('pl-PL')} zł</b> netto (${pl(M.pow, 1)} m²) · czas ok. <b>${pl(R.dni, 1)} dnia</b> pracy ekipy 2-osobowej · ślad ok. <b>${tCo2(R.co2)} CO₂e</b><br><span class="mut sm">${esc(S.uw)}; wydajność robót – założenie</span>`;
+    przyciskZastosuj(el, ctx, M.klucz, () => ({ sys: S.id, t: R.t, fb: R.fb }), !!M.sys);
     el.querySelector('.sTab').innerHTML = `<table class="obc"><thead><tr><th>System</th><th>Najcieńszy, który przenosi</th><th>Wykorzystanie</th><th>Czas</th><th>Koszt</th><th>CO₂e</th></tr></thead><tbody>${sys.map(X => {
       const ok = najlepszy(X);
       return `<tr class="${X.id === S.id ? 'akt' : ''}"><td>${esc(X.nazwa)}</td><td>${ok ? `${pl(ok.t * 100, 1).replace(',0', '')} cm, ${X.zel ? 'C25/30' : 'fb ' + ok.fb + ' MPa'}` : '<span class="zle">poza zakresem</span>'}</td><td>${ok ? `<span class="wyk st-${kol(ok.wyk)}">${pl(ok.wyk, 0)}%</span>` : '–'}</td><td>${ok ? pl(ok.dni, 1) + ' dnia' : '–'}</td><td>${ok ? Math.round(ok.koszt).toLocaleString('pl-PL') + ' zł' : '–'}</td><td>${ok ? tCo2(ok.co2) : '–'}</td></tr>`; }).join('')}</tbody></table>`;
@@ -673,7 +693,7 @@ function porownajSciany(el, M, C, ctx = {}) {
     el.querySelectorAll('[data-cel]').forEach(x => x.classList.toggle('on', x === b));
     el.querySelector('.sWyn').insertAdjacentHTML('afterbegin', `<div class="sm"><b>${b.textContent[0].toUpperCase() + b.textContent.slice(1)}:</b> ${esc(best.X.nazwa)} ${pl(best.r.t * 100, 1).replace(',0', '')} cm${best.X.zel ? '' : ', fb ' + best.r.fb + ' MPa'}</div>`);
   });
-  const start = { 'ceramiczny': 'cer', 'silikatowy': 'sil', 'z betonu komórkowego': 'bk' }[M.rodzaj] || 'cer';
+  const start = M.sys || { 'ceramiczny': 'cer', 'silikatowy': 'sil', 'z betonu komórkowego': 'bk', 'żelbetowy': 'zel' }[M.rodzaj] || 'cer';
   mSys.value = start; opcje(M.t, M.fb); rysuj();
 }
 // ---------- porównanie nadproży: żelbet monolityczny / 2×IPE / prefabrykowane L19 (wstępne) ----------
@@ -711,6 +731,7 @@ function porownajNadproza(el, B, C, ctx = {}) {
     const S = sys.find(x => x.id === el.querySelector('.nSys').value), o = S.opcje[+el.querySelector('.nOp').value], R = S.policz(B, o);
     podgladKoloru(ctx, R.wyk);
     el.querySelector('.sWyn').innerHTML = `<span class="wyk st-${kol(R.wyk)}">${R.wyk >= 999 ? 'poza zakresem' : pl(R.wyk, 0) + '%'}</span> ${esc(o.et)}${R.n ? ` · ${R.n} belki ${pl(R.lp)} m` : ''}${R.ns ? ` · ${R.ns} śrub` : ''} · koszt ok. <b>${Math.round(R.koszt).toLocaleString('pl-PL')} zł</b> netto · gotowe do obciążenia po ok. <b>${pl(R.dni, R.dni < 1 ? 1 : 0)} dn.</b> · ślad ok. <b>${Math.round(R.co2)} kg CO₂e</b><br><span class="mut sm">${esc(S.uw)}</span>`;
+    przyciskZastosuj(el, ctx, B.klucz, () => ({ sys: S.id, h: o.h, m: o.m, W: o.W, I: o.I, et: o.et }), !!B.sys);
     el.querySelector('.sTab').innerHTML = `<table class="obc"><thead><tr><th>Rozwiązanie</th><th>Najniższe, które przenosi</th><th>Wykorzystanie</th><th>Czas</th><th>Koszt</th><th>CO₂e</th></tr></thead><tbody>${sys.map(X => { const k = naj(X);
       return `<tr class="${X.id === S.id ? 'akt' : ''}"><td>${esc(X.nazwa)}</td><td>${k ? esc(k.o.et) : '<span class="zle">poza zakresem</span>'}</td><td>${k ? `<span class="wyk st-${kol(k.r.wyk)}">${pl(k.r.wyk, 0)}%</span>` : '–'}</td><td>${k ? pl(k.r.dni, k.r.dni < 1 ? 1 : 0) + ' dn.' : '–'}</td><td>${k ? Math.round(k.r.koszt).toLocaleString('pl-PL') + ' zł' : '–'}</td><td>${k ? Math.round(k.r.co2) + ' kg' : '–'}</td></tr>`; }).join('')}</tbody></table>`;
   };
@@ -731,7 +752,7 @@ function porownajNadproza(el, B, C, ctx = {}) {
     nSys.value = best.S.id; opcje(best.o.h); rysuj(); el.querySelectorAll('[data-cel]').forEach(x => x.classList.toggle('on', x === b));
     el.querySelector('.sWyn').insertAdjacentHTML('afterbegin', `<div class="sm"><b>${b.textContent[0].toUpperCase() + b.textContent.slice(1)}:</b> ${esc(best.S.nazwa)}, ${esc(best.o.et)}</div>`);
   });
-  nSys.value = B.mat === 'beton' ? 'zel' : 'ipe'; opcje(B.h); rysuj();
+  nSys.value = B.sys || (B.mat === 'beton' ? 'zel' : 'ipe'); opcje(B.h); rysuj();
 }
 // ---------- porównanie więźby dachowej (krokwie z modelu, układ nieokreślony) – wstępne ----------
 const KROKWIE_PRZ = [[6, 14], [6, 16], [8, 14], [8, 16], [8, 18], [8, 20], [10, 20], [10, 22], [12, 22], [12, 24], [14, 24]];
@@ -761,6 +782,7 @@ function porownajWiezbe(el, K, C, ctx = {}) {
     const S = sys.find(x => x.id === el.querySelector('.kSys').value), a = +el.querySelector('.kRoz').value, R = policzC(S, a, el.querySelector('.kPrz').value.split('x').map(Number));
     podgladKoloru(ctx, R.wyk);
     el.querySelector('.sWyn').innerHTML = `<span class="wyk st-${kol(R.wyk)}">${S.wiazar ? 'producent' : pl(R.wyk, 0) + '%'}</span> ${S.wiazar ? 'wiązary – przekroje wg producenta' : `krokwie ${R.p[0]}×${R.p[1]} cm co ${pl(a)} m, przęsło w rzucie ${pl(S.l(K))} m`} · drewno ok. ${pl(R.kg, 0)} kg/m² · koszt ok. <b>${Math.round(R.koszt).toLocaleString('pl-PL')} zł</b> netto (${Math.round(R.koszt / pow)} zł/m² × ${pl(pow, 0)} m² połaci) · ślad ok. <b>${tCo2(R.co2)} CO₂e</b><br><span class="mut sm">${esc(S.uw)}</span>`;
+    przyciskZastosuj(el, ctx, K.klucz, () => ({ uklad: S.id, a, b: R.b, h: R.h }), !!K.uklad);
     el.querySelector('.sTab').innerHTML = `<table class="obc"><thead><tr><th>Układ więźby</th><th>Najmniejsza krokiew co ${pl(a)} m</th><th>Wykorzystanie</th><th>Drewno</th><th>Koszt</th><th>CO₂e</th></tr></thead><tbody>${sys.map(X => { const k = najm(X, a);
       return `<tr class="${X.id === S.id ? 'akt' : ''}"><td>${esc(X.nazwa)}</td><td>${X.wiazar ? 'wg producenta' : k.wyk <= 100 ? `${k.p[0]}×${k.p[1]} cm` : '<span class="zle">poza zakresem</span>'}</td><td>${X.wiazar ? '–' : `<span class="wyk st-${kol(k.wyk)}">${pl(k.wyk, 0)}%</span>`}</td><td>${pl(k.kg, 0)} kg/m²</td><td>${Math.round(k.koszt).toLocaleString('pl-PL')} zł</td><td>${tCo2(k.co2)}</td></tr>`; }).join('')}</tbody></table>`;
   };
@@ -782,7 +804,7 @@ function porownajWiezbe(el, K, C, ctx = {}) {
     ustaw(best); el.querySelectorAll('[data-cel]').forEach(x => x.classList.toggle('on', x === b));
     el.querySelector('.sWyn').insertAdjacentHTML('afterbegin', `<div class="sm"><b>${b.textContent[0].toUpperCase() + b.textContent.slice(1)}:</b> ${esc(best.S.nazwa)}${best.S.wiazar ? '' : `, krokwie ${best.p[0]}×${best.p[1]} cm`} co ${pl(best.a)} m</div>`);
   });
-  ustaw({ S: sys[0], a: ROZ.reduce((x, r) => Math.abs(r - K.a) < Math.abs(x - K.a) ? r : x), p: KROKWIE_PRZ.reduce((x, p) => Math.abs(p[0] - K.b * 100) + Math.abs(p[1] - K.h * 100) < Math.abs(x[0] - K.b * 100) + Math.abs(x[1] - K.h * 100) ? p : x) });
+  ustaw({ S: sys.find(x => x.id === K.uklad) || sys[0], a: ROZ.reduce((x, r) => Math.abs(r - K.a) < Math.abs(x - K.a) ? r : x), p: KROKWIE_PRZ.reduce((x, p) => Math.abs(p[0] - K.b * 100) + Math.abs(p[1] - K.h * 100) < Math.abs(x[0] - K.b * 100) + Math.abs(x[1] - K.h * 100) ? p : x) });
 }
 function hcWyk(t, leff, qk) {                      // kanałowe: rozpiętość graniczna ok. 40·h przy lekkim stropie, maleje z obciążeniem
   const lmax = t * 40 * Math.min(1, 5 / Math.max(qk, 1)) ** 0.25;
@@ -820,7 +842,7 @@ function porownajStropy(el, P, C, ctx = {}) {
     const R = policz(S, t, leff);
     el.querySelector('.sWyn').innerHTML = `<span class="wyk st-${kol(R.wyk)}">${R.wyk > 300 ? '> 300' : pl(R.wyk, 0)}%</span> ciężar własny ${pl(R.g)} kN/m² · qd = ${pl(R.qd)} kN/m² · koszt ok. <b>${Math.round(R.koszt).toLocaleString('pl-PL')} zł</b> netto (${Math.round(S.cena(t)).toLocaleString('pl-PL')} zł/m² × ${pl(P.pow, 1)} m²) · ślad ok. <b>${tCo2(R.co2)} CO₂e</b><br><span class="mut sm">${esc(S.uw)}</span>`;
     if (ctx.W) {                                     // wpływ na ściany i belki – w tekście i w kolorach modelu 3D
-      const dq = 1.35 * (R.g - 25 * P.t), lista = wplywStropu(ctx.W, ctx.nr, dq, C), kolS = w => w > 100 ? 'czerwony' : w >= 70 ? 'zolty' : 'zielony';
+      const dq = 1.35 * (R.g - (P.sys ? P.g0 : 25 * P.t)), lista = wplywStropu(ctx.W, ctx.nr, dq, C), kolS = w => w > 100 ? 'czerwony' : w >= 70 ? 'zolty' : 'zielony';
       if (lista.length) el.querySelector('.sWyn').insertAdjacentHTML('beforeend', `<div class="lab">Wpływ na elementy pod stropem (ciężar ${dq >= 0 ? '+' : ''}${pl(dq / 1.35)} kN/m²)</div><ul class="sm wplyw">${lista.map(x => `<li>${esc(x.q.nr)} ${esc(plTxt(x.q.nazwa))}: ${pl(x.przed, 0)}% → <span class="wyk st-${kolS(x.po)}">${pl(x.po, 0)}%</span></li>`).join('')}</ul>`);
       if (ctx.kolory3d && ctx.zmiana && OBL.W === ctx.W) {
         const stany = { ...ctx.W.stany }, wyki = { ...ctx.W.wyki };
@@ -829,6 +851,7 @@ function porownajStropy(el, P, C, ctx = {}) {
         kolorujWykorzystanie({ ...ctx.W, stany, wyki });
       }
     }
+    przyciskZastosuj(el, ctx, P.klucz, () => ({ sys: S.id, t, g: +R.g.toFixed(3), wyk: Math.round(R.wyk), nazwa: S.nazwa }), !!P.sys);
     el.querySelector('.sTab').innerHTML = `<table class="obc"><thead><tr><th>System</th><th>Najcieńszy, który przenosi</th><th>Wykorzystanie</th><th>Ciężar</th><th>Koszt</th><th>CO₂e</th></tr></thead><tbody>${sys.map(X => {
       const ok = X.grub.map(g => policz(X, g, leff)).find(r => r.wyk <= 100);
       return `<tr class="${X.id === sel ? 'akt' : ''}"><td>${esc(X.nazwa)}</td><td>${ok ? pl(ok.t * 100, 1).replace(',0', '') + ' cm' : '<span class="zle">poza zakresem</span>'}</td><td>${ok ? `<span class="wyk st-${kol(ok.wyk)}">${pl(ok.wyk, 0)}%</span>` : '–'}</td><td>${ok ? pl(ok.g) + ' kN/m²' : '–'}</td><td>${ok ? Math.round(ok.koszt).toLocaleString('pl-PL') + ' zł' : '–'}</td><td>${ok ? tCo2(ok.co2) : '–'}</td></tr>`; }).join('')}</tbody></table>`;
@@ -855,7 +878,7 @@ function porownajStropy(el, P, C, ctx = {}) {
     el.querySelector('.sWyn').insertAdjacentHTML('afterbegin', `<div class="sm"><b>${b.textContent[0].toUpperCase() + b.textContent.slice(1)}:</b> ${esc(best.X.nazwa)} ${pl(best.r.t * 100, 1).replace(',0', '')} cm</div>`);
   });
   sL.oninput = () => { el.querySelector('.sLv').textContent = pl(+sL.value) + ' m'; rysuj(); };
-  sGr.innerHTML = ''; grubosci(); sL.oninput();
+  sGr.innerHTML = ''; if (P.sys) sSys.value = P.sys; grubosci(); sL.oninput();
 }
 async function pokazOpis(p, br, b, et) {
   pokaz('opisWidok');

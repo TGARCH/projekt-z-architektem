@@ -164,6 +164,34 @@ def szer_zbierania(b, belki, Z):
     return min(Z['szer_zbierania'] * 2, sum(v / 2 for v in zn) + (zn[0] / 2 if len(zn) == 1 else 0)), True
 
 
+ZM = {}          # zamienniki zastosowane na stronie: klucz 'strop:<id>' / 'mur:<id>' / 'belka:<id>' / 'krokiew:<id>' → wybór (reset przy nowym eksporcie)
+UKLAD_F = dict(kr=1.0, je=0.6, pk=0.55, wi=0.5)
+
+
+def zamiennik_belki(zm, B, leff, qd0, qk0, rodz, Z):
+    """Zamiennik nadproża / belki wybrany w porównaniu: (wyk, linie, przyjęto, nazwa)."""
+    s_ = zm.get('sys'); co = 'Nadproże' if rodz == 'N' else 'Belka'
+    if s_ == 'zel':
+        b = B if rodz == 'N' else max(B, 0.2); h = zm['h']
+        w = belka_zelbetowa(b, h, leff, qd0 + 1.35 * 25 * b * h, qk0 + 25 * b * h, 'C25/30', Z)
+        if 'uwaga' in w: return 999.0, [w['uwaga']], f'{co} żelbetowe {b*100:.0f}/{h*100:.0f} cm – za małe.', f'{co} żelbetowe {b*100:.0f}/{h*100:.0f} cm'
+        wyk = max(w['wyk_M'], w['wyk_a'])
+        return wyk, [f'Zamiennik: żelbet C25/30 {b*100:.0f}/{h*100:.0f} cm – MEd = {w["M"]} kNm, MRd = {w["MRd"]} kNm ({w["wyk_M"]}%), ugięcie {w["a"]} mm / {w["alim"]} mm ({w["wyk_a"]}%)'], \
+            f'{co} żelbetowe {b*100:.0f}/{h*100:.0f} cm. Beton C25/30. Zbrojenie dolne {w["n"]}ø{w["fi"]} {Z["stal"]}. Strzemiona ø8 co {w["s"]:.0f} cm.', f'{co} żelbetowe {b*100:.0f}/{h*100:.0f} cm'
+    if s_ in ('ipe', 'upn'):
+        m, W, I = zm['m'], zm['W'], zm['I']; g = 2 * m * 0.00981
+        M = (qd0 + 1.35 * g) * leff ** 2 / 8; sig = M / (2 * W * 1e-6) / 1e3; f = 5 * (qk0 + g) * leff ** 4 / (384 * 210e6 * 2 * I * 1e-8) * 1000
+        wyk = max(sig / 235, f / (leff * 1000 / 250)) * 100
+        opis = zm.get('et', '2×' + s_.upper())
+        return wyk, [f'Zamiennik: {opis}, stal S235 – MEd = {M:.2f} kNm, σ = {sig:.0f} MPa / 235 MPa, ugięcie {f:.1f} mm / L/250 = {leff*1000/250:.1f} mm ({wyk:.0f}%)'] + \
+            (['Ceowniki z obu stron muru skręcane śrubami M12–M16 co ok. 60 cm, oparcie min. 20–25 cm na poduszkach betonowych + podlewka.'] if s_ == 'upn' else []), \
+            f'{co} stalowe {opis}, stal S235' + (', skręcane śrubami przez mur.' if s_ == 'upn' else ', obmurowane, oparcie na podkładkach betonowych.'), f'{co} stalowe {opis}'
+    if s_ == 'l19':
+        wyk = 60 if leff <= 1.8 and qd0 <= 25 else 90 if leff <= 3.0 and qd0 <= 40 else 999.0
+        return wyk, ['Zamiennik: nadproże prefabrykowane L19 – nośność orientacyjna, do sprawdzenia w tablicy producenta.'], 'Nadproże prefabrykowane L19 (liczba belek wg szerokości muru, dobór z tablicy producenta).', 'Nadproże L19'
+    return None
+
+
 def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=None, szer_fn=None):
     grupy = defaultdict(list)
     for b in pb:
@@ -222,9 +250,17 @@ def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=No
             linie.append('Sugestia: ' + sug + ('.' if sug.startswith('żelbet') else '. Dobór prefabrykatu: z tablicy producenta dla qd = ' + f'{q:.2f} kN/m i światła ok. {max(0.5, L - 0.5):.2f} m.'))
         if stan == 'czerwony': uwagi.append(f'POZ.{nr}.{k}: {nz} {B*100:.0f}/{H*100:.0f} cm – element przeciążony, wykorzystanie {"ponad 100" if wyk >= 999 else round(wyk)}%.')
         bez_wl = [w for w in Tb['wiersze'] if not w['opis'].startswith('Ciężar własny')]
-        belka = dict(L=r(L), leff=r(leff), b=r(B, 3), h=r(H, 3), mat=mat, rodz=rodz, szer=r(szer),
+        klucz_z = 'belka:' + gr[0]['id']; zm = ZM.get(klucz_z); zam = None
+        if zm:
+            zr = zamiennik_belki(zm, B, leff, sum(w['obl'] for w in bez_wl), sum(w['char'] for w in bez_wl), rodz, Z)
+            if zr:
+                wyk, lz, przyj, nz_z = zr; wyk = r(wyk, 1); linie = linie[:2] + lz; tytul = f'{nz_z}, l = {L:.2f} m – zamiennik' + (f' ({len(gr)} szt.)' if len(gr) > 1 else '')
+                stan = 'czerwony' if wyk > 100 else 'zolty' if wyk >= 70 else 'zielony'
+                stany_el = {i: stan for i in wyniki}; wyniki = {i: v[:6] + (wyk,) for i, v in wyniki.items()}
+                zam = dict(klucz=klucz_z, opis=nz_z); wyn = dict(ok=wyk <= 100)
+        belka = dict(L=r(L), leff=r(leff), b=r(B, 3), h=r(zm.get('h', H) if zm else H, 3), mat=mat, rodz=rodz, szer=r(szer), klucz=klucz_z, sys=(zm or {}).get('sys'),
                      qd=r(sum(w['obl'] for w in bez_wl)), qk=r(sum(w['char'] for w in bez_wl))) if mat in ('beton', 'drewno') else None
-        podp.append(dict(nr=f'POZ.{nr}.{k}', nazwa=tytul, elementy=[b['id'] for b in gr], obciazenia=Tb, ok=bool(wyn.get('ok')), wyk=wyk, stan=stan, stany=stany_el, wyki={i: r(v[6], 0) for i, v in wyniki.items()}, belka=belka,
+        podp.append(dict(nr=f'POZ.{nr}.{k}', nazwa=tytul, elementy=[b['id'] for b in gr], obciazenia=Tb, ok=bool(wyn.get('ok')), wyk=wyk, stan=stan, stany=stany_el, wyki={i: r(v[6], 0) for i, v in wyniki.items()}, belka=belka, zamiennik=zam,
                          schemat=dict(typ='belka swobodnie podparta', leff=r(leff), qd=Tb['suma_obl']), wymiarowanie=wyn, wyniki=linie, przyjeto=przyj))
 
 
@@ -274,13 +310,19 @@ def zelbet_sciana(w):
     return ('beton' in m and 'komórk' not in m and 'komork' not in m) or 'żelbet' in m or 'zelbet' in m
 
 
-def mur_nosnosc(w, t, h, N1, N2):
-    """Uproszczone sprawdzenie muru wg PN-EN 1996-1-1 (pasmo 1 m): fk = K·fb^0,7·fm^0,3, γM = 2,2."""
+def mur_nosnosc(w, t, h, N1, N2, zm=None):
+    """Uproszczone sprawdzenie muru wg PN-EN 1996-1-1 (pasmo 1 m): fk = K·fb^0,7·fm^0,3, γM = 2,2. zm – zamiennik z porównania."""
     nazwy = ' '.join([str(w.get('material') or ''), w.get('typ') or ''] + [str(x[0]) for x in (w.get('warstwy') or [])]).lower()
     ws = w.get('warstwy') or []
     tm = max([g for m, g in ws if any(k in m.lower() for k in ('pustak', 'cerami', 'cegł', 'silika', 'komórk', 'komork', 'ytong', 'bloczek', 'mur'))] or [t])
     m = re.search(r'(\d{1,2})\s*mpa', nazwy); fb_model = float(m.group(1)) if m else None
-    if 'komórk' in nazwy or 'komork' in nazwy or 'ytong' in nazwy or 'gazobet' in nazwy or 'aac' in nazwy:
+    if zm:
+        tm, fb_model = zm['t'], zm.get('fb')
+        nazwy = {'cer': 'cerami', 'sil': 'silika', 'bk': 'komórk', 'zel': 'żelbet'}[zm['sys']]
+    if 'żelbet' in nazwy:
+        rodzaj, zapr, klasy, K = 'żelbetowy', 'beton C25/30', [25], 1
+        fk_f = lambda fb: 0.85 * 16.7 * 2.2
+    elif 'komórk' in nazwy or 'komork' in nazwy or 'ytong' in nazwy or 'gazobet' in nazwy or 'aac' in nazwy:
         rodzaj, zapr, klasy, K = 'z betonu komórkowego', 'do cienkich spoin', [2, 3, 4, 5, 6, 7], 0.8
         fk_f = lambda fb: K * fb ** 0.85
     elif 'silika' in nazwy:
@@ -487,6 +529,8 @@ def policz_krokwie(krokwie, inne, Z, uwagi):
         dane[k['id']] = dict(alfa=alfa, ca=ca, L=L, B=B, H=H, lpoz=max(przesla) if przesla else lx, lcal=lx - wsp, wsp=wsp, a=a_r, podp=podp, uwaga=uwaga_p, z_mod=bool(sas))
 
     def licz(d):
+        if d.get('zm'):
+            z_ = d['zm']; d = {**d, 'a': z_['a'], 'B': z_['b'], 'H': z_['h'], 'lpoz': UKLAD_F.get(z_['uklad'], 1) * d['lcal']}
         ca = d['ca']; sk = Z['sk']; mu = mi_sniegu(d['alfa']); w = Z['wiatr_qp'] * cpe_polaci(d['alfa'])
         g_p = Z['warstwy_dachu'] * d['a'] / ca                       # pokrycie [kN/m w rzucie]
         g_w = CIEZAR['drewno'] * d['B'] * d['H'] / ca
@@ -509,9 +553,17 @@ def policz_krokwie(krokwie, inne, Z, uwagi):
     for k in krokwie: grupy[(round(dane[k['id']]['B'], 3), round(dane[k['id']]['H'], 3))].append(k)
     pod = []
     for (B, H), gr in sorted(grupy.items(), key=lambda x: -x[0][1]):
+        klucz_k = 'krokiew:' + gr[0]['id']; zm_k = ZM.get(klucz_k)
+        if zm_k:
+            for k in gr: dane[k['id']]['zm'] = zm_k
+            B, H = zm_k['b'], zm_k['h']
         wyniki = {k['id']: licz(dane[k['id']]) for k in gr}
         mid = max(gr, key=lambda k: wyniki[k['id']][5]); d = dane[mid['id']]
         T, Ls, qd, qk, wyn, u, mu, w = wyniki[mid['id']]
+        NAZWY_UK = dict(kr='krokwiowa', je='jętkowa', pk='płatwiowo-kleszczowa', wi='wiązary prefabrykowane')
+        if zm_k:
+            lcal0 = d['lcal']; d = {**d, 'a': zm_k['a'], 'lpoz': UKLAD_F.get(zm_k['uklad'], 1) * lcal0}
+            if zm_k['uklad'] == 'wi': u = 60.0; wyniki = {i: v[:5] + (60.0,) + v[6:] for i, v in wyniki.items()}
         stan = 'czerwony' if u > 100 else 'zolty' if u >= 70 else 'zielony'
         linie = [f'Krokwie wstawione w modelu pojedynczo: {len(gr)} szt. {B*100:.0f}×{H*100:.0f} cm, drewno C24 (klasa użytkowania 1–2)',
                  f'Kąt nachylenia α = {d["alfa"]:.0f}° (z geometrii), rozstaw {d["a"]:.2f} m ' + ('(z modelu – najbliższa krokiew)' if d['z_mod'] else '(brak sąsiedniej krokwi – założenie 0,90 m)'),
@@ -522,16 +574,21 @@ def policz_krokwie(krokwie, inne, Z, uwagi):
                  f'Ścinanie: τd = {wyn["tau"]} MPa ' + ('<' if wyn['tau'] <= wyn['fvd'] else '>') + f' fv,d = {wyn["fvd"]} MPa ({wyn["wyk_V"]}%)',
                  f'Ugięcie końcowe u = {wyn["a"]} mm ' + ('<' if wyn['a'] <= wyn['alim'] else '>') + f' L/200 = {wyn["alim"]} mm ({wyn["wyk_a"]}%)']
         if 'wyk_wsp' in wyn: linie.append(f'Okap – wspornik: M = {wyn["Mw"]} kNm ({wyn["wyk_wsp"]}%)')
-        linie.append('Siła osiowa w krokwi i stężenia pominięte – układ więźby (krokwiowa, jętkowa, płatwiowo-kleszczowa) nieokreślony w modelu, porównanie systemów poniżej.')
-        przyj = f'Krokwie {B*100:.0f}×{H*100:.0f} cm, drewno C24, rozstaw {d["a"]:.2f} m.' if u <= 100 else \
+        if zm_k: linie.insert(0, f'Zamiennik wybrany w porównaniu: więźba {NAZWY_UK.get(zm_k["uklad"])}, krokwie {B*100:.0f}×{H*100:.0f} cm co {zm_k["a"]:.2f} m (przęsło ok. {UKLAD_F.get(zm_k["uklad"], 1):.2f}·{lcal0:.2f} m w rzucie)')
+        if not zm_k: linie.append('Siła osiowa w krokwi i stężenia pominięte – układ więźby (krokwiowa, jętkowa, płatwiowo-kleszczowa) nieokreślony w modelu, porównanie systemów poniżej.')
+        if zm_k and zm_k['uklad'] == 'wi': linie = linie[:1] + ['Wiązary prefabrykowane – przekroje i połączenia wg obliczeń producenta.']
+        przyj = (f'Więźba z wiązarów prefabrykowanych (dobór producenta), rozstaw ok. {d["a"]:.2f} m.' if zm_k and zm_k['uklad'] == 'wi' else
+                 f'Więźba {NAZWY_UK.get(zm_k["uklad"])}: krokwie {B*100:.0f}×{H*100:.0f} cm, drewno C24, rozstaw {d["a"]:.2f} m.' if zm_k and u <= 100 else
+                 f'Krokwie {B*100:.0f}×{H*100:.0f} cm, drewno C24, rozstaw {d["a"]:.2f} m.') if u <= 100 else \
                 f'Krokwie {B*100:.0f}×{H*100:.0f} cm niewystarczające przy przęśle {d["lpoz"]:.2f} m – większy przekrój, mniejszy rozstaw albo podparcie pośrednie (płatew, jętka).'
         if u > 100: uwagi.append(f'Krokwie {B*100:.0f}×{H*100:.0f} cm – element przeciążony (wykorzystanie {u:.0f}%).')
-        pod.append(dict(nazwa=f'Krokwie {B*100:.0f}×{H*100:.0f} cm, α = {d["alfa"]:.0f}°, l = {Ls:.2f} m' + (f' ({len(gr)} szt., miarodajna)' if len(gr) > 1 else ''),
+        pod.append(dict(nazwa=(f'Wiązary prefabrykowane, α = {d["alfa"]:.0f}° – zamiennik' if zm_k and zm_k['uklad'] == 'wi' else f'Krokwie {B*100:.0f}×{H*100:.0f} cm, α = {d["alfa"]:.0f}°, l = {Ls:.2f} m' + (f' ({len(gr)} szt., miarodajna)' if len(gr) > 1 else '') + (' – zamiennik' if zm_k else '')),
+                        zamiennik=dict(klucz=klucz_k, opis=f'więźba {NAZWY_UK.get(zm_k["uklad"])}, {B*100:.0f}×{H*100:.0f} co {zm_k["a"]:.2f} m') if zm_k else None,
                         elementy=[k['id'] for k in gr], obciazenia=T, ok=u <= 100, wyk=r(u, 0), stan=stan,
                         stany={i: ('czerwony' if v[5] > 100 else 'zolty' if v[5] >= 70 else 'zielony') for i, v in wyniki.items()},
                         wyki={i: r(v[5], 0) for i, v in wyniki.items()},
                         schemat=dict(typ='belka swobodnie podparta', leff=r(Ls), qd=r(qd)), wymiarowanie=wyn, wyniki=linie, przyjeto=przyj,
-                        krokiew=dict(alfa=r(d['alfa'], 1), a=r(d['a']), lcal=r(d['lcal']), lpoz=r(d['lpoz']), wsp=r(d['wsp']), b=B, h=H,
+                        krokiew=dict(klucz=klucz_k, uklad=(zm_k or {}).get('uklad'), alfa=r(d['alfa'], 1), a=r(d['a']), lcal=r(dane[mid['id']]['lcal']), lpoz=r(d['lpoz']), wsp=r(d['wsp']), b=B, h=H,
                                      pokr=Z['warstwy_dachu'], sk=Z['sk'], mu=r(mu), w=r(w, 3), n=len(gr))))
     return pod
 
@@ -553,7 +610,8 @@ def sk_strefa(strefa, A):
     return round(max(2.0, 0.93 * math.exp(0.00134 * A)), 2)
 
 
-def oblicz(model, zalozenia=None):
+def oblicz(model, zalozenia=None, zmiany=None):
+    ZM.clear(); ZM.update(zmiany or {})
     zalozenia = dict(zalozenia or {})
     if 'sk' not in zalozenia and ('strefa_sniegu' in zalozenia or 'wysokosc_npm' in zalozenia):
         zalozenia['sk'] = sk_strefa(zalozenia.get('strefa_sniegu', ZALOZENIA['strefa_sniegu']), zalozenia.get('wysokosc_npm', ZALOZENIA['wysokosc_npm']))
@@ -630,6 +688,10 @@ def oblicz(model, zalozenia=None):
             g_wl = sum(g * ciezar_warstwy(m) for m, g in ws)
             opis_wl = 'Strop wg warstw typu: ' + ', '.join(f'{m} {g*100:.1f} cm' for m, g in ws if g > 0)
             if tk: t = tk
+        klucz_s = 'strop:' + glowna['id']; zm_s = ZM.get(klucz_s)
+        if zm_s:                                                         # zamiennik stropu z porównania: ciężar i grubość systemu
+            t = zm_s['t']; g_wl = zm_s['g']; z_warstw = False
+            opis_wl = f'{zm_s.get("nazwa", "Strop")} gr. {t*100:.0f} cm – zamiennik [{g_wl:.2f}]'
         uz = uzytkowe_pomieszczenia(E, P['z1'], glowna, Z) if Z.get('uzytkowe_z_pomieszczen', True) else None
         if najwyzszy:
             sn = Z['mi'] * Z['sk']
@@ -647,20 +709,28 @@ def oblicz(model, zalozenia=None):
                   [b for b in belki if abs(b['bbox'][1][2] - z_spod) < 0.3] + [c for c in E if c['kat'] == 'slup' and abs(c['bbox'][1][2] - z_spod) < 0.4]
         leff, kier, ile_kier, ciagla = rozpietosc(glowna, podpory)
         wp = plyta_zelbetowa(t, leff, T['suma_obl'], T['suma_char'], bet, Z, ciagla)
-        wyk_p = max(wp['wyk_M'], wp['wyk_ld']); stan_p = 'czerwony' if wyk_p > 100 else 'zolty' if wyk_p >= 70 else 'zielony'
+        wyk_p = max(wp['wyk_M'], wp['wyk_ld'])
+        prefab = zm_s and zm_s['sys'] not in ('mono', 'filigran')
+        if prefab: wyk_p = zm_s['wyk']                                  # systemy z tablic producenta – wynik z porównania
+        stan_p = 'czerwony' if wyk_p > 100 else 'zolty' if wyk_p >= 70 else 'zielony'
         linie_p = [f'Grubość płyty nośnej z modelu: {t*100:.0f} cm, powierzchnia ok. {pow_:.1f} m²',
                    f'Rozpiętość obliczeniowa leff = {leff:.2f} m – ' + (f'największy rozstaw podpór ({kier}) z modelu' if ile_kier else 'brak podpór pod płytą w modelu – przyjęto krótszy wymiar płyty') + ('; płyta krzyżowo zbrojona – liczona bezpiecznie jako jednokierunkowa' if ile_kier == 2 else ''),
                    f'Moment przęsłowy MEd = {wp["M"]} kNm/m (pasmo 1 m, ' + ('płyta ciągła – qd·l²/10' if ciagla else 'swobodnie podparta – qd·l²/8') + ')',
                    f'Zbrojenie dolne potrzebne As = {wp["As"]} cm²/m – przyjęto ø{wp["fi"]} co {wp["s"]:.0f} cm (As = {wp["As_prov"]} cm²/m)',
                    f'Nośność na zginanie: MEd = {wp["M"]} kNm < MRd = {wp["MRd"]} kNm ({wp["wyk_M"]}%)' if wp['M'] <= wp['MRd'] else f'Nośność na zginanie: MEd = {wp["M"]} kNm > MRd = {wp["MRd"]} kNm ({wp["wyk_M"]}%) – płyta za cienka',
                    f'Ugięcie (smukłość wg EC2 7.4.2): l/d = {wp["ld"]} {"<" if wp["ld"] <= wp["ld_lim"] else ">"} {wp["ld_lim"]} ({wp["wyk_ld"]}%)']
-        przyj_p = f'Płytę żelbetową gr. {t*100:.0f} cm, beton {bet}, zbrojenie dolne ø{wp["fi"]} co {wp["s"]:.0f} cm {Z["stal"]}.' if stan_p != 'czerwony' else \
+        if prefab:
+            linie_p = [linie_p[1], f'Zamiennik: {zm_s.get("nazwa")} gr. {t*100:.0f} cm, ciężar własny {g_wl:.2f} kN/m² – nośność orientacyjna z tablic producenta ({wyk_p:.0f}%); dobór belek/płyt i zbrojenia wg producenta']
+        elif zm_s: linie_p.insert(0, f'Zamiennik wybrany w porównaniu: {zm_s.get("nazwa")} gr. {t*100:.0f} cm')
+        przyj_p = f'Strop {zm_s.get("nazwa")} gr. {t*100:.0f} cm – dobór wg tablic producenta dla leff = {leff:.2f} m i obciążeń jak w zestawieniu.' if prefab else \
+                  f'Płytę żelbetową gr. {t*100:.0f} cm, beton {bet}, zbrojenie dolne ø{wp["fi"]} co {wp["s"]:.0f} cm {Z["stal"]}.' if stan_p != 'czerwony' else \
                   f'Płyta gr. {t*100:.0f} cm niewystarczająca przy leff = {leff:.2f} m – pogrubić do ok. {wp["t_min"]*100:.0f} cm, dodać podciąg albo zmienić system stropu (np. gęstożebrowy, kanałowy).'
         if stan_p == 'czerwony': uwagi.append(f'POZ.{nr}.1: płyta stropowa – element przeciążony (wykorzystanie {round(wyk_p)}%).')
-        podp.append(dict(nr=f'POZ.{nr}.1', nazwa=f'Płyta stropowa gr. {t*100:.0f} cm, leff = {leff:.2f} m', elementy=[s['id'] for s in P['el']], obciazenia=T,
+        podp.append(dict(nr=f'POZ.{nr}.1', nazwa=(f'Strop {zm_s.get("nazwa")} gr. {t*100:.0f} cm, leff = {leff:.2f} m – zamiennik' if zm_s else f'Płyta stropowa gr. {t*100:.0f} cm, leff = {leff:.2f} m'),
+                         zamiennik=dict(klucz=klucz_s, opis=f'{zm_s.get("nazwa")} {t*100:.0f} cm') if zm_s else None, elementy=[s['id'] for s in P['el']], obciazenia=T,
                          ok=stan_p != 'czerwony', wyk=wyk_p, stan=stan_p, stany={s_['id']: stan_p for s_ in plyty},
                          schemat=dict(typ='płyta jednokierunkowa, pasmo 1 m', leff=r(leff), qd=T['suma_obl']), wymiarowanie=wp,
-                         plyta=dict(leff=r(leff), pow=r(pow_, 1), ciagla=ciagla, beton=bet, t=r(t, 3), najwyzszy=najwyzszy,
+                         plyta=dict(leff=r(leff), pow=r(pow_, 1), ciagla=ciagla, beton=bet, t=r(t, 3), najwyzszy=najwyzszy, klucz=klucz_s, sys=(zm_s or {}).get('sys'), g0=r(g_wl, 3),
                                     obc=[w for w in T['wiersze'] if w['opis'] != opis_wl and not w['opis'].startswith('Strop wg warstw')],
                                     warstwy_bez_nosnej=r(sum(g * ciezar_warstwy(m) for m, g in ws if ciezar_warstwy(m) < 20), 2) if z_warstw else None),
                          wyniki=linie_p, przyjeto=przyj_p))
@@ -695,7 +765,11 @@ def oblicz(model, zalozenia=None):
             Nsl = R + g_wien * 1.35
             N1 = N_powyzej + Nsl; N2 = N1 + g_sc * 1.35
             N_powyzej = N2
-            wm = mur_nosnosc(w0, tw, hw_, N1, N2)
+            klucz_m = 'mur:' + w0['id']; zm_m = ZM.get(klucz_m)
+            if zm_m:                                                       # zamiennik ściany – inny ciężar i nośność
+                g_sc = {'cer': 9.5, 'sil': 18, 'bk': 6, 'zel': 25}[zm_m['sys']] * zm_m['t'] * hw_
+                N2 = N1 + g_sc * 1.35; N_powyzej = N2
+            wm = mur_nosnosc(w0, tw, hw_, N1, N2, zm_m)
             wyk_m = wm['wyk']; stan_m = 'czerwony' if wyk_m > 100 else 'zolty' if wyk_m >= 70 else 'zielony'
             linie_m = [f'Ściana {"wewnętrzna – strop z obu stron" if wewn else "zewnętrzna – strop z jednej strony"}, pasmo 1 m, grubość muru {wm["t"]*100:.0f} cm, wysokość {hw_:.2f} m',
                        f'Obciążenie z wyższych kondygnacji N0d = {N1 - Nsl:.2f} kN/m; ze stropu i wieńca Nsl,d = {Nsl:.2f} kN/m (reakcja stropu {R:.2f} + wieniec {g_wien*1.35:.2f})',
@@ -707,12 +781,15 @@ def oblicz(model, zalozenia=None):
             if wm['t'] < 0.18:
                 linie_m.append(f'Grubość {wm["t"]*100:.0f} cm za mała pod wieniec i oparcie stropu – przyjąć min. 18 cm (wieniec 4ø12 + strzemiona ø8, otulina 2,5 cm, oparcie stropu ok. 8–10 cm' + (' z każdej strony)' if wewn else ')'))
                 uwagi.append(f'POZ.{nr}.{len(podp)+1}: ściana nośna {wm["t"]*100:.0f} cm – za wąska pod wieniec i oparcie stropu (min. 18 cm).')
-            przyj_m = f'Mur {wm["rodzaj"]} gr. {wm["t"]*100:.0f} cm z elementów klasy min. {uz} MPa na zaprawie {wm["zaprawa"]}.'
+            przyj_m = f'Mur {wm["rodzaj"]} gr. {wm["t"]*100:.0f} cm z elementów klasy min. {uz} MPa na zaprawie {wm["zaprawa"]}.' if wm['rodzaj'] != 'żelbetowy' else \
+                      f'Ściana żelbetowa gr. {wm["t"]*100:.0f} cm, beton C25/30, zbrojenie konstrukcyjne siatkami ø10 co 20 cm przy obu powierzchniach.'
+            if zm_m: linie_m.insert(0, f'Zamiennik wybrany w porównaniu: {wm["rodzaj"]} {wm["t"]*100:.0f} cm' + (f', fb {wm["fb_przyj"]} MPa' if wm['rodzaj'] != 'żelbetowy' else ''))
             if stan_m == 'czerwony': uwagi.append(f'POZ.{nr}.{len(podp)+1}: ściany murowane – za słaby element murowy, potrzebne fb ≥ {wm["fb_min"]} MPa.')
-            podp.append(dict(nr=f'POZ.{nr}.{len(podp)+1}', nazwa=f'Ściany murowane pod stropem – {wm["rodzaj"]} {wm["t"]*100:.0f} cm', elementy=[w['id'] for w in mur],
+            podp.append(dict(nr=f'POZ.{nr}.{len(podp)+1}', nazwa=f'Ściany {"żelbetowe" if wm["rodzaj"] == "żelbetowy" else "murowane"} pod stropem – {wm["rodzaj"]} {wm["t"]*100:.0f} cm' + (' – zamiennik' if zm_m else ''), elementy=[w['id'] for w in mur],
                              ok=stan_m != 'czerwony', wyk=wyk_m, stan=stan_m, stany={w['id']: stan_m for w in mur},
                              mur=dict(N0=r(N1 - Nsl), Nsl=r(Nsl), h=r(hw_), pow=r(sum(wymiary(w)[0] for w in mur) * hw_, 1), wewn=wewn,
-                                      t=r(wm['t'], 3), rodzaj=wm['rodzaj'], fb=wm['fb_przyj']),
+                                      t=r(wm['t'], 3), rodzaj=wm['rodzaj'], fb=wm['fb_przyj'], klucz=klucz_m, sys=(zm_m or {}).get('sys')),
+                             zamiennik=dict(klucz=klucz_m, opis=f'{wm["rodzaj"]} {wm["t"]*100:.0f} cm') if zm_m else None,
                              obciazenia=tabela([(f'Reakcja stropu [{T["suma_obl"]:.2f}·{leff:.2f}/2' + ('·2]' if wewn else ']'), R, 1.0), (f'Wieniec {bw*100:.0f}/{hw*100:.0f}', g_wien, 1.35),
                                                 (f'Ściana h = {hw_:.2f} m', g_sc, 1.35)] + ([('Z wyższych kondygnacji', N1 - Nsl, 1.0)] if N1 - Nsl > 0.01 else [])),
                              wyniki=linie_m, przyjeto=przyj_m))
@@ -814,6 +891,8 @@ def oblicz(model, zalozenia=None):
     przec = [i for i, st in stany.items() if st == 'czerwony']
     wyki = {i: w for P in pozycje for q in P['pod'] for i in (q.get('stany') or {})
             for w in [(q.get('wyki') or {}).get(i, q.get('wyk'))] if w is not None}
-    return dict(data=datetime.now(timezone.utc).isoformat(timespec='seconds'), zrodlo=model.get('zrodlo'),
+    zast = [q['zamiennik']['opis'] for P in pozycje for q in P['pod'] if q.get('zamiennik')]
+    if zast: uwagi.insert(0, f'Zastosowane zamienniki z porównań ({len(zast)}): ' + '; '.join(zast) + ' – obowiązują do następnego eksportu modelu (wtedy liczy się nowy model).')
+    return dict(zmiany=zmiany or {}, data=datetime.now(timezone.utc).isoformat(timespec='seconds'), zrodlo=model.get('zrodlo'),
                 zalozenia=Z, pozycje=pozycje, uwagi=uwagi, opis=opis, przeciazone=przec, stany=stany, wyki=wyki, co2=co2, progi=dict(zielony='< 70%', zolty='70–100%', czerwony='> 100% – przeciążony'),
                 zastrzezenie='Obliczenia wstępne, koncepcyjne – do weryfikacji przez konstruktora. Nie zastępują projektu konstrukcji.')

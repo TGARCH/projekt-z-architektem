@@ -67,13 +67,20 @@ const czytaj = async rel => JSON.parse(await fs.readFile(path.join(KORZEN, rel.r
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   const q = req.query || {};
-  if (req.method === 'POST' && ['konstrukcja', 'zalozenia'].includes(req.body?.akcja)) {   // administrator: włącz / wyłącz / przelicz obliczenia konstrukcji, zmień założenia
+  if (req.method === 'POST' && ['konstrukcja', 'zalozenia', 'zmiana'].includes(req.body?.akcja)) {   // administrator: włącz / wyłącz / przelicz obliczenia konstrukcji, zmień założenia
     const P = await prawa(req);
     if (!P.admin) return res.status(403).json({ blad: 'Tylko administrator' });
     const numer = String(req.body.numer || ''), wlacz = req.body.wlacz !== false;
     const idx = { ...(await indeksIfc(true)) };
     if (!idx[numer]) return res.status(404).json({ blad: 'Ten projekt nie ma jeszcze modelu z eksportu IFC.' });
     idx[numer] = { ...idx[numer], konstrukcja: wlacz ? new Date().toISOString() : null };
+    if (req.body.akcja === 'zmiana') {                // zamiennik z porównania (strop, ściana, nadproże, więźba) – do następnego eksportu
+      const k = String(req.body.klucz || ''), w = req.body.wartosc;
+      if (!/^(strop|mur|belka|krokiew):[\w$-]{10,40}$/.test(k)) return res.status(400).json({ blad: 'Zły klucz zamiennika' });
+      const zm = { ...(idx[numer].zmiany || {}) };
+      if (w && typeof w === 'object' && JSON.stringify(w).length < 600) zm[k] = w; else delete zm[k];
+      idx[numer].zmiany = Object.keys(zm).length ? zm : null;
+    }
     if (req.body.akcja === 'zalozenia') {             // tylko znane pola liczbowe (+ lokalizacja), reszta zostaje domyślna
       const z = req.body.zalozenia || {}, ok = {};
       for (const k of ['strefa_sniegu', 'wysokosc_npm', 'sk', 'mi', 'wykonczenie_stropu', 'sciany_dzialowe', 'uzytkowe', 'warstwy_stropodachu', 'warstwy_dachu', 'szer_zbierania'])
@@ -86,7 +93,7 @@ export default async function handler(req, res) {
     IDX = { t: Date.now(), v: idx };
     if (!wlacz) return res.json({ ok: true, wlaczona: false });
     try {
-      const r = await fetch(`https://${req.headers.host}/api/konstrukcja?numer=${encodeURIComponent(numer)}`, { method: 'POST', headers: { 'x-klucz': process.env.IFC_KLUCZ || '', 'content-type': 'application/json' }, body: JSON.stringify({ zalozenia: idx[numer].zalozenia || null }) });
+      const r = await fetch(`https://${req.headers.host}/api/konstrukcja?numer=${encodeURIComponent(numer)}`, { method: 'POST', headers: { 'x-klucz': process.env.IFC_KLUCZ || '', 'content-type': 'application/json' }, body: JSON.stringify({ zalozenia: idx[numer].zalozenia || null, zmiany: idx[numer].zmiany || null }) });
       const j = await r.json().catch(() => ({}));
       idx[numer].konstrukcja_wynik = r.ok ? { pozycje: j.pozycje, przeciazone: j.przeciazone, data: new Date().toISOString() } : { blad: j.blad || 'błąd obliczeń' };
       await put('ifc/indeks.json', JSON.stringify(idx, null, 1), { access: 'private', allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 });
