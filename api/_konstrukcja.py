@@ -133,6 +133,46 @@ def material_belki(e):
     return 'beton'
 
 
+# profile stalowe: h [mm] → (W [cm³], I [cm⁴], masa [kg/m]) – oś mocna
+UPN_T = {80: (26.5, 106, 8.64), 100: (41.2, 206, 10.6), 120: (60.7, 364, 13.4), 140: (86.4, 605, 16.0), 160: (116, 925, 18.8), 180: (150, 1350, 22.0),
+         200: (191, 1910, 25.3), 220: (245, 2690, 29.4), 240: (300, 3600, 33.2), 260: (371, 4820, 37.9), 280: (448, 6280, 41.8), 300: (535, 8030, 46.2)}
+IPE_T = {80: (20.0, 80.1, 6.0), 100: (34.2, 171, 8.1), 120: (53.0, 318, 10.4), 140: (77.3, 541, 12.9), 160: (109, 869, 15.8), 180: (146, 1317, 18.8),
+         200: (194, 1943, 22.4), 220: (252, 2772, 26.2), 240: (324, 3892, 30.7), 270: (429, 5790, 36.1), 300: (557, 8356, 42.2), 330: (713, 11770, 49.1),
+         360: (904, 16270, 57.1), 400: (1160, 23130, 66.3)}
+HEB_T = {100: (89.9, 450, 20.4), 120: (144, 864, 26.7), 140: (216, 1509, 33.7), 160: (311, 2492, 42.6), 180: (426, 3831, 51.2), 200: (570, 5696, 61.3),
+         220: (736, 8091, 71.5), 240: (938, 11260, 83.2), 260: (1148, 14920, 93.0), 280: (1376, 19270, 103), 300: (1678, 25170, 117)}
+
+def profil_stalowy(e):
+    """(nazwa, W [m³], I [m⁴], ciężar [kN/m], h [m]) belki stalowej: z nazwy typu (IPE/HEB/UPN/C, „2×”, nadproże skręcane = 2 ceowniki)
+    albo z właściwości przekroju Revita; None, gdy nie da się ustalić."""
+    t = (e.get('typ') or '') + ' ' + (e.get('komentarz') or ''); tl = t.lower(); P = e.get('profil') or {}
+    n = 2 if re.search(r'\b2\s*[x×]|podw|skręcan|skrecan', tl) else 1
+    m = re.search(r'\b(IPE|HEB|HEA|UPN|UPE|C)\s*(\d{2,3})\b', t, re.I)
+    if m:
+        rodz, hh = m.group(1).upper(), int(m.group(2))
+        tab = IPE_T if rodz == 'IPE' else HEB_T if rodz in ('HEB', 'HEA') else UPN_T
+        if hh in tab:
+            W, I, kg = tab[hh]; et = rodz if rodz != 'C' else 'UPN'
+            return (f'{n}×{et} {hh}' if n > 1 else f'{et} {hh}'), n * W * 1e-6, n * I * 1e-8, n * kg * 0.00981, hh / 1000
+    if 'skręcan' in tl or 'skrecan' in tl:                      # nadproże z dwóch ceowników skręcanych przez mur: wysokość z przekroju / nazwy typu
+        hh = (P.get('h') or 0) * 1000
+        mm = re.search(r'(\d{3})\s*[x×]\s*(\d{2,3})', t)
+        if not hh and mm: hh = int(mm.group(2))
+        if hh:
+            k = min(UPN_T, key=lambda x: abs(x - hh)); W, I, kg = UPN_T[k]
+            return f'2×UPN {k} (skręcane)', 2 * W * 1e-6, 2 * I * 1e-8, 2 * kg * 0.00981, k / 1000
+    if P.get('W') and P.get('h'):
+        W = P['W']; A = P.get('A') or 0
+        return (P.get('nazwa') or 'profil z modelu'), W, W * P['h'] / 2, (A * 78.5 if A else 0.4), P['h']
+    return None
+
+def belka_stalowa(prof, leff, qd, qk, fy=235):
+    """Belka swobodnie podparta, stal S235 (γM0 = 1,0), zwichrzenie pominięte (pas ściskany stężony murem/stropem), ugięcie L/250."""
+    nazwa, W, I, g, h = prof
+    M = qd * leff ** 2 / 8; V = qd * leff / 2
+    sig = M / W / 1000; f = 5 * qk * leff ** 4 / (384 * 210e6 * I) * 1000; flim = leff * 1000 / 250
+    return dict(M=r(M), V=r(V), sig=r(sig, 0), fy=fy, a=r(f, 1), alim=r(flim, 1), wyk_M=r(sig / fy * 100, 1), wyk_a=r(f / flim * 100, 1), ok=sig <= fy and f <= flim)
+
 def belka_drewniana(b, h, leff, qd, qk, Z=ZALOZENIA, ugiecie=250):
     """C24, klasa użytkowania 1, kmod = 0,8, γM = 1,3; ugięcie z kdef = 0,6, alim = l/250."""
     fmd = 24 * 0.8 / 1.3; fvd = 4.0 * 0.8 / 1.3
@@ -201,7 +241,8 @@ def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=No
     k = start if start is not None else len(podp)
     for klucz, gr in sorted(grupy.items(), key=lambda x: ('NPB'.index(x[0][0]), -x[0][3], -przekroj(x[1][0])[0])):
         rodz, mat, B, H = klucz[:4]
-        if mat == 'stal': continue
+        prof = profil_stalowy(gr[0]) if mat == 'stal' else None
+        if mat == 'stal' and not prof: continue                         # stal bez rozpoznanego przekroju – patrz uwaga niżej
         k += 1
         nz = {'N': 'Nadproże', 'P': 'Podciąg', 'B': 'Belka'}[rodz] + (' drewniane' if mat == 'drewno' and rodz == 'N' else ' drewniany' if mat == 'drewno' and rodz == 'P' else ' drewniana' if mat == 'drewno' else '')
         def licz(b):
@@ -210,6 +251,11 @@ def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=No
             else: szer, z_mod = (Z['szer_zbierania'], False) if rodz == 'N' else szer_zbierania(b, wszystkie, Z)
             nad = max(0.0, z_spod - b['bbox'][1][2]) if z_spod is not None else 0
             T = obciazenie(B, H, mat, szer, nad)
+            if mat == 'stal':                                            # ciężar własny z profilu, nie z obrysu
+                T = tabela([(w['opis'], w['char'], w['gf']) for w in T['wiersze'] if not w['opis'].startswith('Ciężar własny')] +
+                           [(f'Ciężar własny {prof[0]} [{prof[3]:.2f} kN/m]', prof[3], 1.35)])
+                wyn = belka_stalowa(prof, leff, T['suma_obl'], T['suma_char'])
+                return L, leff, szer, z_mod, T, wyn, max(wyn['wyk_M'], wyn['wyk_a'])
             wyn = belka_drewniana(B, H, leff, T['suma_obl'], T['suma_char'], Z) if mat == 'drewno' else belka_zelbetowa(B, H, leff, T['suma_obl'], T['suma_char'], klasa_betonu(b.get('material')), Z)
             u = 999.0 if 'uwaga' in wyn else max(wyn['wyk_M'], wyn['wyk_a'], wyn['wyk_V'] if mat == 'drewno' else 0)
             return L, leff, szer, z_mod, T, wyn, u
@@ -222,7 +268,15 @@ def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=No
         linie = [f'Rozpiętość obliczeniowa leff = {leff:.2f} m (belka swobodnie podparta)',
                  f'Szerokość zbierania {szer:.2f} m – ' + (z_mod if isinstance(z_mod, str) else 'z rozstawu belek w modelu' if z_mod else 'założona' + ('' if rodz == 'N' else ' (brak sąsiednich belek)')),
                  f'Moment przęsłowy MEd = {wyn["M"]} kNm, siła poprzeczna VEd = {wyn["V"]} kN']
-        if mat == 'drewno':
+        if mat == 'stal':
+            linie += [f'Przekrój: {prof[0]}, stal S235 – Wel = {prof[1]*1e6:.0f} cm³, I = {prof[2]*1e8:.0f} cm⁴',
+                      f'Zginanie: σ = MEd/Wel = {wyn["sig"]:.0f} MPa {"<" if wyn["sig"] <= wyn["fy"] else ">"} fy = {wyn["fy"]} MPa ({wyn["wyk_M"]}%) – zwichrzenie pominięte (pas ściskany stężony murem/stropem)',
+                      f'Ugięcie a = {wyn["a"]} mm {"<" if wyn["a"] <= wyn["alim"] else ">"} alim = leff/250 = {wyn["alim"]} mm ({wyn["wyk_a"]}%)']
+            if 'skręcan' in prof[0]: linie.append('Ceowniki z obu stron muru skręcane śrubami M12–M16 co ok. 60 cm, oparcie min. 20–25 cm na poduszkach betonowych + podlewka.')
+            przyj = f'{nz} stalowe {prof[0]}, stal S235' + (' – do powiększenia.' if not wyn['ok'] else '.')
+            nz = nz + ' stalowe' if rodz == 'N' else nz + ' stalowa' if rodz == 'B' else nz + ' stalowy'
+            tytul = f'{nz} {prof[0]}, l = {L:.2f} m' + (f' ({len(gr)} szt., miarodajna)' if len(gr) > 1 else '')
+        elif mat == 'drewno':
             linie += [f'Zginanie: σm,d = {wyn["sig"]} MPa {"<" if wyn["sig"] <= wyn["fmd"] else ">"} fm,d = {wyn["fmd"]} MPa ({wyn["wyk_M"]}%) – drewno C24',
                       f'Ścinanie: τd = {wyn["tau"]} MPa {"<" if wyn["tau"] <= wyn["fvd"] else ">"} fv,d = {wyn["fvd"]} MPa ({wyn["wyk_V"]}%)',
                       f'Ugięcie końcowe a = {wyn["a"]} mm {"<" if wyn["a"] <= wyn["alim"] else ">"} alim = leff/250 = {wyn["alim"]} mm ({wyn["wyk_a"]}%)']
@@ -259,7 +313,7 @@ def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=No
                 stany_el = {i: stan for i in wyniki}; wyniki = {i: v[:6] + (wyk,) for i, v in wyniki.items()}
                 zam = dict(klucz=klucz_z, opis=nz_z); wyn = dict(ok=wyk <= 100)
         belka = dict(L=r(L), leff=r(leff), b=r(B, 3), h=r(zm.get('h', H) if zm else H, 3), mat=mat, rodz=rodz, szer=r(szer), klucz=klucz_z, sys=(zm or {}).get('sys'),
-                     qd=r(sum(w['obl'] for w in bez_wl)), qk=r(sum(w['char'] for w in bez_wl))) if mat in ('beton', 'drewno') else None
+                     qd=r(sum(w['obl'] for w in bez_wl)), qk=r(sum(w['char'] for w in bez_wl)), g=r(prof[3], 3) if prof else None) if mat in ('beton', 'drewno', 'stal') else None
         podp.append(dict(nr=f'POZ.{nr}.{k}', nazwa=tytul, elementy=[b['id'] for b in gr], obciazenia=Tb, ok=bool(wyn.get('ok')), wyk=wyk, stan=stan, stany=stany_el, wyki={i: r(v[6], 0) for i, v in wyniki.items()}, belka=belka, zamiennik=zam,
                          schemat=dict(typ='belka swobodnie podparta', leff=r(leff), qd=Tb['suma_obl']), wymiarowanie=wyn, wyniki=linie, przyjeto=przyj))
 
@@ -628,6 +682,8 @@ def oblicz(model, zalozenia=None, zmiany=None):
     dachy = [e for e in E if e['kat'] == 'dach' and e.get('bbox')]
     belki = [e for e in E if e['kat'] == 'belka' and e.get('bbox')]
     uwagi, uzyte, uzyte_w = [], set(), set()
+    POM = {}                                                         # element → dlaczego nie jest liczony (pokazywane po kliknięciu w 3D)
+    for e in wyburzone: POM[e['id']] = 'Element wyburzany – nie przenosi obciążeń, pominięty w obliczeniach.'
     # ściany z samej izolacji (ocieplenie modelowane osobną ścianą przy murze istniejącym) – nie niosą niczego
     def izolacja(w):
         ws = w.get('warstwy') or []
@@ -635,6 +691,8 @@ def oblicz(model, zalozenia=None, zmiany=None):
         return bool(re.search(r'\b(eps|xps|wełn|welna|styropian|izolac|ocieplen)', (w.get('typ') or '').lower()))
     sciany_wszystkie = [e for e in E if e['kat'] == 'sciana' and e.get('bbox')]
     sciany = [w for w in sciany_wszystkie if not izolacja(w)]
+    for w in sciany_wszystkie:
+        if izolacja(w): POM[w['id']] = 'Warstwa izolacji (ocieplenie modelowane osobną ścianą) – nie przenosi obciążeń.'
     if len(sciany) < len(sciany_wszystkie):
         uwagi.append(f'{len(sciany_wszystkie) - len(sciany)} ścian z samej izolacji (ocieplenie modelowane osobno) pominięto w obliczeniach – nie przenoszą obciążeń.')
     # warstwy stropu modelowane osobno (np. nowa posadzka z ociepleniem na stropie istniejącym): bez warstwy nośnej,
@@ -653,7 +711,7 @@ def oblicz(model, zalozenia=None, zmiany=None):
         pa = (s_['bbox'][1][0] - s_['bbox'][0][0]) * (s_['bbox'][1][1] - s_['bbox'][0][1])
         if bazy and sum(pole_wsp(s_, b) for b in bazy) > 0.5 * pa:      # warstwa może leżeć na kilku płytach naraz
             for b in bazy: DOD[b['id']].append(s_)
-        else: bez_nosnej.append(s_)
+        else: bez_nosnej.append(s_); POM[s_['id']] = 'Strop bez warstwy nośnej w modelu (np. drewniany bez zamodelowanych belek, suchy jastrych) – nie liczony jako płyta. Belki stropu drewnianego zamodeluj jako ramy konstrukcyjne.'
     warstwy_ids = {s['id'] for L in DOD.values() for s in L}
     if warstwy_ids:
         uwagi.append(f'{len(warstwy_ids)} warstw stropu modelowanych osobno (np. nowa posadzka z ociepleniem, sufit) doliczono jako obciążenie stropów, na których leżą.')
@@ -668,6 +726,9 @@ def oblicz(model, zalozenia=None, zmiany=None):
     if nie_belki:
         uwagi.append(f'{len(nie_belki)} prętów pominięto jako belki (kleszcze, jętki, miecze, słupki więźby, elementy schodów i fasad) – pracują osiowo, nie na zginanie od stropu.')
         belki = [b for b in belki if b not in nie_belki]
+        for b in nie_belki:
+            POM[b['id']] = (f'{nazwa_wiezby(b).capitalize()} – pręt więźby pracujący osiowo, nie liczony jako belka zginana.' if nazwa_wiezby(b)
+                            else 'Element schodów lub fasady – nie liczony jako belka stropu.')
     krokwie = [b for b in belki if jest_krokwia(b)]
     belki = [b for b in belki if b not in krokwie]
     podk = policz_krokwie(krokwie, [e for e in sciany + belki], Z, uwagi) if krokwie else []   # przed belkami dachu – płatwie zbierają z krokwi
@@ -879,6 +940,7 @@ def oblicz(model, zalozenia=None, zmiany=None):
 
     # belki nad najwyższym stropem / bez stropu nad sobą – obciążone dachem (pokrycie + śnieg)
     murlaty = [b for b in belki if nazwa_wiezby(b) == 'murłata' and b['id'] not in uzyte]
+    for b in murlaty: POM[b['id']] = 'Murłata – oparta na ścianie na całej długości, nie liczona na zginanie; kotwić do wieńca co 1,0–1,5 m.'
     if murlaty: uwagi.append(f'{len(murlaty)} murłat – oparte na ścianie na całej długości, nie liczone na zginanie; kotwić do wieńca (np. co 1,0–1,5 m).')
     reszta = [b for b in belki if rodzaj_belki(b) != 'W' and b['id'] not in uzyte and b not in murlaty]
     if reszta:
@@ -914,7 +976,9 @@ def oblicz(model, zalozenia=None, zmiany=None):
     if not poziomy and not belki and not krokwie: uwagi.append('W modelu nie znaleziono stropów (kategoria Stropy) ani belek – nie ma czego liczyć.')
     elif not poziomy: uwagi.append('W modelu nie znaleziono stropu opartego na ścianach – policzono tylko belki.')
     if bez_nosnych: uwagi.append('Ściany w modelu nie mają zaznaczonego „Konstrukcyjna” – przyjęto jako nośne ściany grubości ≥ 18 cm. Zaznacz to w typie ścian nośnych, wtedy wybór będzie dokładny.')
-    if any(material_belki(b) == 'stal' for b in belki): uwagi.append('Belki stalowe pominięte – wymiarowanie stali w następnym etapie.')
+    st_bez = [b for b in belki if material_belki(b) == 'stal' and not profil_stalowy(b)]
+    for b in st_bez: POM[b['id']] = 'Belka stalowa bez rozpoznanego przekroju – wpisz profil w nazwie typu (np. „IPE 200”, „2×UPN 160”), wtedy zostanie policzona.'
+    if st_bez: uwagi.append(f'{len(st_bez)} belek stalowych bez rozpoznanego przekroju pominięto – wpisz profil w nazwie typu (np. „IPE 200”, „2×UPN 160”).')
     if dach_skosny and not krokwie: uwagi.append('Dach skośny bez krokwi w modelu – wstaw krokwie jako ramę konstrukcyjną (drewno), wtedy policzę więźbę.')
     nieozn = [b for b in belki if rodzaj_belki(b) == 'B' and not b.get('konstr')]
     if nieozn: uwagi.append(f'{len(nieozn)} belek bez oznaczenia – policzono jako belki; nadproża oznacz „KONSTR: N” albo nazwą typu „Nadproże…”.')
@@ -937,5 +1001,6 @@ def oblicz(model, zalozenia=None, zmiany=None):
     zast = [q['zamiennik']['opis'] for P in pozycje for q in P['pod'] if q.get('zamiennik')]
     if zast: uwagi.insert(0, f'Zastosowane zamienniki z porównań ({len(zast)}): ' + '; '.join(zast) + ' – obowiązują do następnego eksportu modelu (wtedy liczy się nowy model).')
     return dict(zmiany=zmiany or {}, data=datetime.now(timezone.utc).isoformat(timespec='seconds'), zrodlo=model.get('zrodlo'),
-                zalozenia=Z, pozycje=pozycje, uwagi=uwagi, opis=opis, przeciazone=przec, stany=stany, wyki=wyki, co2=co2, progi=dict(zielony='< 70%', zolty='70–100%', czerwony='> 100% – przeciążony'),
+                zalozenia=Z, pozycje=pozycje, uwagi=uwagi, opis=opis, przeciazone=przec, stany=stany, wyki=wyki, co2=co2,
+                pominiete={i: t for i, t in POM.items() if i not in stany}, progi=dict(zielony='< 70%', zolty='70–100%', czerwony='> 100% – przeciążony'),
                 zastrzezenie='Obliczenia wstępne, koncepcyjne – do weryfikacji przez konstruktora. Nie zastępują projektu konstrukcji.')

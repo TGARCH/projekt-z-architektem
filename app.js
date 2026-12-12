@@ -892,7 +892,7 @@ function wplywStropu(W, nr, dq, C) {
       const dNsl = k === 0 ? dq * pl_.leff / 2 * (q.mur.wewn ? 2 : 1) : 0; if (k === 0) dN = dNsl;
       const r = murN(q.mur, k ? dN : 0, dNsl) / murN(q.mur, 0, 0); wyn.push({ q, r });
     } else if (k === 0 && q.belka && q.wyk != null && q.wyk < 999) {
-      const B = q.belka, gw = 1.35 * (B.mat === 'drewno' ? 5 : 25) * B.b * B.h, base = B.qd + gw;
+      const B = q.belka, gw = 1.35 * (B.mat === 'stal' ? (B.g || 0.5) : (B.mat === 'drewno' ? 5 : 25) * B.b * B.h), base = B.qd + gw;
       wyn.push({ q, r: base > 0 ? (base + dq * (B.szer || 0)) / base : 1 });
     }
   }));
@@ -1128,6 +1128,8 @@ function zaznacz(o) {
     if (q.mur) porownajSciany(d.querySelector('.sysMur'), q.mur, OBL.C || [], ctx3d(d.querySelector('.sysMur'), q));
     if (q.belka) porownajNadproza(d.querySelector('.sysNad'), q.belka, OBL.C || [], ctx3d(d.querySelector('.sysNad'), q));
     if (q.krokiew) porownajWiezbe(d.querySelector('.sysKr'), q.krokiew, OBL.C || [], ctx3d(d.querySelector('.sysKr'), q));
+  } else if (OBL.W?.pominiete?.[e.id]) {
+    d.insertAdjacentHTML('afterbegin', `<div class="poz elPoz"><h3>Nie liczony w obliczeniach</h3><p class="sm">${esc(OBL.W.pominiete[e.id])}</p></div>`);
   }
 }
 
