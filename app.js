@@ -544,7 +544,7 @@ async function pokazObliczenia(p, b) {
       <div class="poz ${q.stan ? 'st-' + q.stan : ''}"><h3>${esc(q.nr)} ${esc(plTxt(q.nazwa))}${q.wyk != null ? ` <span class="wyk">${q.wyk >= 999 ? 'przekrój za mały' : pl(q.wyk, 0) + '%'}</span>` : ''}</h3>
       ${q.obciazenia ? tab(q.obciazenia) : ''}${q.schemat ? sch(q.schemat) : ''}
       ${q.wyniki?.length ? `<div class="lab">Wyniki i wymiarowanie</div><ul>${q.wyniki.map(x => `<li class="${/ > |za mały|nie spełniony/.test(x) ? 'zle' : ''}">${esc(plTxt(x))}</li>`).join('')}</ul>` : ''}
-      <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p>${q.plyta ? `<div class="sysStr" data-nr="${esc(q.nr)}"></div>` : ''}${q.mur ? `<div class="sysStr sysMur" data-nr="${esc(q.nr)}"></div>` : ''}${q.belka?.rodz === 'N' ? `<div class="sysStr sysNad" data-nr="${esc(q.nr)}"></div>` : ''}${q.krokiew ? `<div class="sysStr sysKr" data-nr="${esc(q.nr)}"></div>` : ''}</div>`).join('')).join('')}`;
+      <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p>${q.plyta ? `<div class="sysStr" data-nr="${esc(q.nr)}"></div>` : ''}${q.mur ? `<div class="sysStr sysMur" data-nr="${esc(q.nr)}"></div>` : ''}${q.belka ? `<div class="sysStr sysNad" data-nr="${esc(q.nr)}"></div>` : ''}${q.krokiew ? `<div class="sysStr sysKr" data-nr="${esc(q.nr)}"></div>` : ''}</div>`).join('')).join('')}`;
   document.getElementById('oblPdf').onclick = () => { document.body.classList.add('drukObl'); document.querySelectorAll('#oTresc details').forEach(d => d.open = !d.classList.contains('zalForm') && !d.closest('.sysStr')); print(); };
   addEventListener('afterprint', () => document.body.classList.remove('drukObl'), { once: true });
   const fz = t.querySelector('.zf');
@@ -557,7 +557,7 @@ async function pokazObliczenia(p, b) {
     } catch (e) { m.textContent = e.message; }
   };
   const C = await dane('data/cennik.json').catch(() => []);
-  const nadp = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.belka?.rodz === 'N').map(q => [q.nr, q.belka]));
+  const nadp = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.belka).map(q => [q.nr, q.belka]));
   document.querySelectorAll('.sysNad').forEach(el => porownajNadproza(el, nadp[el.dataset.nr], C));
   const krok = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.krokiew).map(q => [q.nr, q.krokiew]));
   document.querySelectorAll('.sysKr').forEach(el => porownajWiezbe(el, krok[el.dataset.nr], C));
@@ -659,17 +659,25 @@ function porownajSciany(el, M, C) {
 }
 // ---------- porównanie nadproży: żelbet monolityczny / 2×IPE / prefabrykowane L19 (wstępne) ----------
 const IPE = [[100, 34.2, 171, 8.1], [120, 53.0, 318, 10.4], [140, 77.3, 541, 12.9], [160, 109, 869, 15.8], [180, 146, 1317, 18.8], [200, 194, 1943, 22.4], [220, 252, 2772, 26.2], [240, 324, 3892, 30.7]];
+const UPN = [[80, 26.5, 106, 8.64], [100, 41.2, 206, 10.6], [120, 60.7, 364, 13.4], [140, 86.4, 605, 16.0], [160, 116, 925, 18.8], [180, 150, 1350, 22.0], [200, 191, 1910, 25.3], [220, 245, 2690, 29.4], [240, 300, 3600, 33.2], [260, 371, 4820, 37.9], [280, 448, 6280, 41.8], [300, 535, 8030, 46.2]];
 const NADPROZA = C => [
   { id: 'zel', nazwa: 'Żelbetowe monolityczne C25/30', opcje: [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5].map(h => ({ h, et: `h = ${pl(h * 100, 0)} cm` })),
-    policz: (B, o) => { const g = 25 * B.b * o.h, qd = B.qd + 1.35 * g, M = qd * B.leff ** 2 / 8, d = o.h - 0.039, mi = M / (B.b * d * d * 16.7e3);
-      const a = 5 * (B.qk + g) * B.leff ** 4 / (384 * 31e6 / 3.5 * 0.5 * B.b * o.h ** 3 / 12), wz = mi >= 0.37 ? 999 : (1 - Math.sqrt(1 - 2 * mi)) / (1 - Math.sqrt(1 - 2 * 0.3)) * 100;   // ugięcie jak w obliczeniach: 0,5·EI, φ = 2,5, L/200
-      return { wyk: Math.max(wz, a / (B.leff / 200) * 100), koszt: (cena(C, /Wieńce żelbetowe/i) ?? 2000) * B.b * o.h * (B.L + 0.5), dni: 14 }; },
+    policz: (B, o) => { const b = B.rodz === 'N' ? B.b : Math.max(B.b, 0.2);          // belka żelbetowa min. 20 cm szerokości
+      const g = 25 * b * o.h, qd = B.qd + 1.35 * g, M = qd * B.leff ** 2 / 8, d = o.h - 0.039, mi = M / (b * d * d * 16.7e3);
+      const a = 5 * (B.qk + g) * B.leff ** 4 / (384 * 31e6 / 3.5 * 0.5 * b * o.h ** 3 / 12), wz = mi >= 0.37 ? 999 : (1 - Math.sqrt(1 - 2 * mi)) / (1 - Math.sqrt(1 - 2 * 0.3)) * 100;   // ugięcie jak w obliczeniach: 0,5·EI, φ = 2,5, L/200
+      return { wyk: Math.max(wz, a / (B.leff / 200) * 100), koszt: (cena(C, /Wieńce żelbetowe/i) ?? 2000) * b * o.h * (B.L + 0.5), dni: 14 }; },
     uw: 'cena wg cennika wieńców (m³, deskowanie + zbrojenie); obciążać po ok. 14 dniach (stemple)' },
   { id: 'ipe', nazwa: 'Stalowe 2×IPE S235 + obmurowanie', opcje: IPE.map(([h, W, I, m]) => ({ h: h / 1000, W, I, m, et: `2×IPE ${h}` })),
     policz: (B, o) => { const qd = B.qd + 1.35 * 2 * o.m * 0.00981, qk = B.qk + 2 * o.m * 0.00981, M = qd * B.leff ** 2 / 8;
       const sig = M / (2 * o.W * 1e-6) / 1e3, f = 5 * qk * B.leff ** 4 / (384 * 210e6 * 2 * o.I * 1e-8);
       return { wyk: Math.max(sig / 235, f / (B.leff / 250)) * 100, koszt: (cena(C, /Konstrukcje stalowe/i) ?? 12000) / 1000 * 2 * o.m * (B.L + 0.5), dni: 1 }; },
     uw: 'cena wg cennika konstrukcji stalowych (t); oparcie min. 20 cm na podkładkach betonowych, ugięcie ≤ L/250' },
+  { id: 'upn', nazwa: 'Stalowe 2×UPN – ceowniki skręcane (np. z obu stron muru)', opcje: UPN.map(([h, W, I, m]) => ({ h: h / 1000, W, I, m, et: `2×UPN ${h}` })),
+    policz: (B, o) => { const qd = B.qd + 1.35 * 2 * o.m * 0.00981, qk = B.qk + 2 * o.m * 0.00981, M = qd * B.leff ** 2 / 8;
+      const sig = M / (2 * o.W * 1e-6) / 1e3, f = 5 * qk * B.leff ** 4 / (384 * 210e6 * 2 * o.I * 1e-8);
+      const ns = Math.max(3, Math.ceil((B.L + 0.5) / 0.6) + 1);                       // śruby M12–M16 co ok. 60 cm przez mur
+      return { wyk: Math.max(sig / 235, f / (B.leff / 250)) * 100, koszt: (cena(C, /Konstrukcje stalowe/i) ?? 12000) / 1000 * 2 * o.m * (B.L + 0.5) + ns * 35 + 150 * (B.L + 0.5) + 300, dni: 1.5, ns }; },
+    uw: 'przebudowa bez rozbiórki muru nad otworem: bruzdy i ceowniki kolejno z obu stron, skręcane śrubami M12–M16 co ok. 60 cm przez mur, oparcie min. 20–25 cm na poduszkach betonowych + podlewka; zwichrzenie pominięte (ceowniki trzymane przez mur i śruby); cena – stal z cennika + śruby, bruzdy i podlewka (założenie)' },
   { id: 'l19', nazwa: 'Prefabrykowane L19 (belki 9×19 cm)', opcje: [{ h: 0.19, et: 'L19' }],
     policz: (B, o) => { const n = Math.max(2, Math.round(B.b / 0.09)), lp = Math.ceil((B.L + 0.25) * 4) / 4, dop = B.leff <= 1.8 && B.qd <= 25 ? 0 : B.leff <= 3.0 && B.qd <= 40 ? 1 : 2;
       return { wyk: [60, 90, 999][dop], koszt: (cena(C, /Nadproża prefabrykowane L19/i) ?? 70) * n * lp, dni: 0.5, n, lp }; },
@@ -677,20 +685,20 @@ const NADPROZA = C => [
 ];
 function porownajNadproza(el, B, C) {
   if (!B) return;
-  const sys = NADPROZA(C), kol = w => w > 100 ? 'czerwony' : w >= 70 ? 'zolty' : 'zielony';
+  const sys = NADPROZA(C).filter(S => S.id !== 'l19' || B.rodz === 'N'), kol = w => w > 100 ? 'czerwony' : w >= 70 ? 'zolty' : 'zielony', co = B.rodz === 'N' ? 'nadproża' : 'belki';
   const wszystkie = sys.flatMap(S => S.opcje.map(o => ({ S, o, r: S.policz(B, o) })));
   const naj = S => wszystkie.find(x => x.S === S && x.r.wyk <= 100);
   const rysuj = () => {
     const S = sys.find(x => x.id === el.querySelector('.nSys').value), o = S.opcje[+el.querySelector('.nOp').value], R = S.policz(B, o);
-    el.querySelector('.sWyn').innerHTML = `<span class="wyk st-${kol(R.wyk)}">${R.wyk >= 999 ? 'poza zakresem' : pl(R.wyk, 0) + '%'}</span> ${esc(o.et)}${R.n ? ` · ${R.n} belki ${pl(R.lp)} m` : ''} · koszt ok. <b>${Math.round(R.koszt).toLocaleString('pl-PL')} zł</b> netto · gotowe do obciążenia po ok. <b>${pl(R.dni, R.dni < 1 ? 1 : 0)} dn.</b><br><span class="mut sm">${esc(S.uw)}</span>`;
+    el.querySelector('.sWyn').innerHTML = `<span class="wyk st-${kol(R.wyk)}">${R.wyk >= 999 ? 'poza zakresem' : pl(R.wyk, 0) + '%'}</span> ${esc(o.et)}${R.n ? ` · ${R.n} belki ${pl(R.lp)} m` : ''}${R.ns ? ` · ${R.ns} śrub` : ''} · koszt ok. <b>${Math.round(R.koszt).toLocaleString('pl-PL')} zł</b> netto · gotowe do obciążenia po ok. <b>${pl(R.dni, R.dni < 1 ? 1 : 0)} dn.</b><br><span class="mut sm">${esc(S.uw)}</span>`;
     el.querySelector('.sTab').innerHTML = `<table class="obc"><thead><tr><th>Rozwiązanie</th><th>Najniższe, które przenosi</th><th>Wykorzystanie</th><th>Czas</th><th>Koszt</th></tr></thead><tbody>${sys.map(X => { const k = naj(X);
       return `<tr class="${X.id === S.id ? 'akt' : ''}"><td>${esc(X.nazwa)}</td><td>${k ? esc(k.o.et) : '<span class="zle">poza zakresem</span>'}</td><td>${k ? `<span class="wyk st-${kol(k.r.wyk)}">${pl(k.r.wyk, 0)}%</span>` : '–'}</td><td>${k ? pl(k.r.dni, k.r.dni < 1 ? 1 : 0) + ' dn.' : '–'}</td><td>${k ? Math.round(k.r.koszt).toLocaleString('pl-PL') + ' zł' : '–'}</td></tr>`; }).join('')}</tbody></table>`;
   };
-  el.innerHTML = `<details open><summary>Porównaj rozwiązanie nadproża – na żywo</summary>
+  el.innerHTML = `<details open><summary>Porównaj rozwiązanie ${co} – na żywo</summary>
     <div class="row sRow"><label class="sm">Rozwiązanie <select class="nSys">${sys.map(S => `<option value="${S.id}">${esc(S.nazwa)}</option>`).join('')}</select></label><label class="sm">Przekrój <select class="nOp"></select></label></div>
     <div class="row sCel"><span class="sm mut">Wybierz za mnie:</span><button class="chip" data-cel="koszt">najtańsze</button><button class="chip" data-cel="h">najniższe</button><button class="chip" data-cel="dni">najszybsze</button></div>
-    <div class="sWyn"></div><div class="lab">Wszystkie rozwiązania – leff ${pl(B.leff)} m, mur ${pl(B.b * 100, 0)} cm, qd bez ciężaru własnego ${pl(B.qd)} kN/m</div><div class="scroll sTab"></div>
-    <p class="mut sm">Obciążenie z zestawienia powyżej, zmienia się tylko ciężar własny nadproża. Ceny netto (materiał + robocizna) za jedno nadproże. Wstępnie – do weryfikacji przez konstruktora.</p></details>`;
+    <div class="sWyn"></div><div class="lab">Wszystkie rozwiązania – leff ${pl(B.leff)} m, ${B.rodz === 'N' ? 'mur' : 'szerokość'} ${pl(B.b * 100, 0)} cm, qd bez ciężaru własnego ${pl(B.qd)} kN/m</div><div class="scroll sTab"></div>
+    <p class="mut sm">Obciążenie z zestawienia powyżej, zmienia się tylko ciężar własny ${co}. Ceny netto (materiał + robocizna) za jedną sztukę. Wstępnie – do weryfikacji przez konstruktora.</p></details>`;
   const nSys = el.querySelector('.nSys'), nOp = el.querySelector('.nOp');
   const opcje = h => { const S = sys.find(x => x.id === nSys.value); nOp.innerHTML = S.opcje.map((o, i) => `<option value="${i}">${esc(o.et)}</option>`).join('');
     nOp.value = String(S.opcje.reduce((a, o, i) => Math.abs(o.h - h) < Math.abs(S.opcje[a].h - h) ? i : a, 0)); };
@@ -963,11 +971,11 @@ function zaznacz(o) {
     const stEl = OBL.W.stany?.[e.id] || q.stan;
     d.insertAdjacentHTML('afterbegin', `<div class="poz elPoz ${stEl ? 'st-' + stEl : ''}"><h3>${esc(q.nr)} ${esc(plTxt(q.nazwa))}${q.wyk != null ? ` <span class="wyk">${q.wyk >= 999 ? 'przekrój za mały' : pl(q.wyk, 0) + '%'}</span>` : ''}</h3>
       ${q.wyniki?.length ? `<ul>${q.wyniki.map(x => `<li class="${/ > |za mały|nie spełniony/.test(x) ? 'zle' : ''}">${esc(plTxt(x))}</li>`).join('')}</ul>` : ''}
-      <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p>${q.plyta ? '<div class="sysStr"></div>' : ''}${q.mur ? '<div class="sysStr sysMur"></div>' : ''}${q.belka?.rodz === 'N' ? '<div class="sysStr sysNad"></div>' : ''}${q.krokiew ? '<div class="sysStr sysKr"></div>' : ''}
+      <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p>${q.plyta ? '<div class="sysStr"></div>' : ''}${q.mur ? '<div class="sysStr sysMur"></div>' : ''}${q.belka ? '<div class="sysStr sysNad"></div>' : ''}${q.krokiew ? '<div class="sysStr sysKr"></div>' : ''}
       <a class="chip" href="#/projekt/${encodeURIComponent(OBL.nr)}/konstrukcja/obliczenia">Pełne obliczenia →</a></div>`);
     if (q.plyta) porownajStropy(d.querySelector('.sysStr'), q.plyta, OBL.C || []);
     if (q.mur) porownajSciany(d.querySelector('.sysMur'), q.mur, OBL.C || []);
-    if (q.belka?.rodz === 'N') porownajNadproza(d.querySelector('.sysNad'), q.belka, OBL.C || []);
+    if (q.belka) porownajNadproza(d.querySelector('.sysNad'), q.belka, OBL.C || []);
     if (q.krokiew) porownajWiezbe(d.querySelector('.sysKr'), q.krokiew, OBL.C || []);
   }
 }

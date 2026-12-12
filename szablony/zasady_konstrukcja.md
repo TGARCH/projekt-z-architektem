@@ -42,6 +42,11 @@ Numeracji pozycji nie nadajesz – robi się sama.
   biorę z geometrii. Układu więźby nie trzeba opisywać – raport porównuje krokwiową, jętkową, płatwiowo-kleszczową i wiązary.
 - **Murłata, płatew, płatew kalenicowa, jętka, kleszcze, słupek** – wystarczy to słowo w nazwie typu albo w Komentarzach
   (bez „KONSTR:”). Murłata – oparta na ścianie, nie liczę jej na zginanie; płatew – zbiera obciążenie po połowie przęseł krokwi.
+- **Etapy (przebudowa)** – czytam „Etap utworzenia” i „Etap wyburzenia” z Revita. Elementy wyburzane pomijam (nie niosą
+  obciążeń), istniejące liczę razem z projektowanymi – ich ciężar i obciążenia (stara więźba, strop, mur nad otworem) idą na nowe
+  nadproża i belki, a ich własny wynik jest orientacyjny (materiał nieznany – odkrywka / ekspertyza). Eksportuj widok z filtrem
+  etapów, który pokazuje istniejące i nowe (wyburzone mogą być widoczne – i tak je pominę). Etap istniejący rozpoznaję po nazwie
+  zawierającej „istniej”.
 - **Słupy** – dociągnij podstawę i wierzch do elementów, na których stoją (przyda się przy obciążeniach punktowych).
 
 ## Układ obliczeń (wzór: Statyk, proj. 250207)

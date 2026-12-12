@@ -1,7 +1,7 @@
 """Projekt z Architektem – zamiana całego budynku z IFC (Revit) na JSON dla przeglądarki 3D.
 Wspólny moduł: używa go narzędzie tools/ifc_budynek.py i funkcja api/ifc.py (eksport z Dysku przez Make).
 """
-import collections, numpy as np
+import collections, re, numpy as np
 import ifcopenshell, ifcopenshell.util.element as ue, ifcopenshell.util.unit, ifcopenshell.geom as geom
 POMIN = {'IfcOpeningElement', 'IfcDistributionPort', 'IfcSite', 'IfcBuilding', 'IfcBuildingStorey', 'IfcSpace', 'IfcAnnotation', 'IfcGrid'}
 
@@ -66,6 +66,16 @@ def warstwy(e, sk=1.0):
     except Exception:
         return None
 
+def etap(ps):
+    """Etap z Revita (zestaw „Etapy” / „Phasing”): projektowany / istniejący / wyburzony + nazwa etapu utworzenia."""
+    p = ps.get('Etapy') or ps.get('Phasing') or {}
+    utw = p.get('Etap utworzenia') or p.get('Phase Created')
+    wyb = p.get('Etap wyburzenia') or p.get('Phase Demolished')
+    if wyb and str(wyb).strip().lower() not in ('brak', 'none', ''): return 'wyburzony', utw
+    if utw and re.search(r'istniej|exist|inwentar|stan obecny', str(utw).lower()): return 'istniejący', utw
+    return ('projektowany' if utw else None), utw
+
+
 def kom(ps):
     for p in ps.values():
         if p.get('Komentarze'): return str(p['Komentarze'])
@@ -94,7 +104,7 @@ def konwertuj(src, nazwa=None):
         st = ue.get_container(e)
         items.append(dict(id=e.GlobalId, ifc=e.is_a(), typ=ty, kat=kategoria(e, ty, ps), obwod=ps.get('Elektryczność- obciążenia', {}).get('Numer obwodu') or None, panel=ps.get('Elektryczność- obciążenia', {}).get('Panel') or None, wys_montazu=round((ps.get('Wiązania', {}).get('Rzędna względem poziomu') or 0) / 100, 2) if 'Wiązania' in ps else None, pomieszczenie=getattr(st, 'Name', None) if getattr(st, 'is_a', lambda: '')() == 'IfcSpace' else None, komentarz=kom(ps) or ty,
                           kondygnacja=getattr((st.Decomposes[0].RelatingObject if st is not None and st.is_a() == 'IfcSpace' and st.Decomposes else st), 'Name', None),
-                          material=material(e, ps), konstr=konstr(kom(ps)), nosna=nosna(ps),
+                          material=material(e, ps), konstr=konstr(kom(ps)), nosna=nosna(ps), etap=etap(ps)[0], etap_nazwa=etap(ps)[1],
                           warstwy=warstwy(e, sk) if e.is_a() in ('IfcWall', 'IfcWallStandardCase', 'IfcSlab', 'IfcRoof') else None,
                           wymiary={k: (round(x, 3) if isinstance(x, float) else x) for k, x in ps.get('Wymiary', {}).items() if k != 'id' and isinstance(x, (int, float))},
                           _v=v, _t=t))

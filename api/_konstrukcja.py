@@ -512,7 +512,10 @@ def oblicz(model, zalozenia=None):
     if 'sk' not in zalozenia and ('strefa_sniegu' in zalozenia or 'wysokosc_npm' in zalozenia):
         zalozenia['sk'] = sk_strefa(zalozenia.get('strefa_sniegu', ZALOZENIA['strefa_sniegu']), zalozenia.get('wysokosc_npm', ZALOZENIA['wysokosc_npm']))
     Z = {**ZALOZENIA, **zalozenia}
-    E = [e for e in model.get('elementy', []) if e.get('konstr') != '-']
+    wszystkie_el = [e for e in model.get('elementy', []) if e.get('konstr') != '-']
+    wyburzone = [e for e in wszystkie_el if e.get('etap') == 'wyburzony']
+    E = [e for e in wszystkie_el if e.get('etap') != 'wyburzony']             # wyburzane nie niosą obciążeń
+    istn = {e['id'] for e in E if e.get('etap') == 'istniejący'}
     stropy = [e for e in E if e['kat'] == 'strop' and e.get('bbox')]
     jest_wieniec = lambda e: e.get('konstr') == 'W' or 'wieni' in (e.get('typ') or '').lower()
     wience_str = [e for e in stropy if jest_wieniec(e)]                     # wieniec zamodelowany jako strop (pas)
@@ -749,6 +752,16 @@ def oblicz(model, zalozenia=None):
     if dach_skosny and not krokwie: uwagi.append('Dach skośny bez krokwi w modelu – wstaw krokwie jako ramę konstrukcyjną (drewno), wtedy policzę więźbę.')
     nieozn = [b for b in belki if rodzaj_belki(b) == 'B' and not b.get('konstr')]
     if nieozn: uwagi.append(f'{len(nieozn)} belek bez oznaczenia – policzono jako belki; nadproża oznacz „KONSTR: N” albo nazwą typu „Nadproże…”.')
+    if wyburzone: uwagi.append(f'{len(wyburzone)} elementów z etapem wyburzenia pominięto – nie przenoszą obciążeń.')
+    if istn:
+        for P in pozycje:
+            for q in P['pod']:
+                ile = sum(1 for i in q.get('elementy') or [] if i in istn)
+                if not ile: continue
+                q['istniejacy'] = True
+                q['nazwa'] += ' – istniejący' if ile == len(q['elementy']) else f' – w tym {ile} istniejących'
+                (q.setdefault('wyniki', [])).insert(0, 'Element istniejący (etap z modelu): materiał, zbrojenie i stan nieznane – wynik orientacyjny, do potwierdzenia odkrywką lub ekspertyzą.')
+        uwagi.append(f'{len(istn)} elementów istniejących liczono razem z projektowanymi – ich ciężar i obciążenia (np. stara więźba, strop, mur nad otworem) przechodzą na nowe nadproża i belki.')
     opis = opis_konstrukcji(model, Z, pozycje, uwagi)
     stany = {i: st for P in pozycje for q in P['pod'] for i, st in (q.get('stany') or {}).items()}
     przec = [i for i, st in stany.items() if st == 'czerwony']
