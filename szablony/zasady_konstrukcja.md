@@ -70,6 +70,16 @@ Numeracji pozycji nie nadajesz – robi się sama.
   projekcie i wchodzi do obliczeń – zmienia też obciążenia elementów pod nim. „Cofnij zamiennik” wraca do modelu.
   Nowy eksport modelu kasuje zamienniki (liczy się już poprawiony model).
 
+## Przebudowy – elementy warstwowe (istniejące + nowe)
+- **Ściana istniejąca + ocieplenie osobną ścianą**: ściana z samej izolacji (EPS, XPS, wełna) nie niesie obciążeń – pomijana w obliczeniach;
+  w wariantach nie liczy się do grubości muru ani do powierzchni ścian zewnętrznych.
+- **Strop istniejący + nowa posadzka / ocieplenie osobnym stropem**: warstwa bez warstwy nośnej (beton/żelbet ≥ 4 cm), która leży na stropie
+  albo jest do niego podwieszona, jest doliczana jako obciążenie tego stropu („Warstwy z modelu na stropie”) i zastępuje założone wykończenie.
+- **Dach w kilku warstwach** (poszycie na całej połaci, ocieplenie tylko w obrysie): pole dachu w wariantach z największej warstwy połaci.
+- Stropy bez warstwy nośnej, które na niczym nie leżą (np. drewniane – belki nie są w modelu, suche jastrychy na legarach), nie są liczone jako płyty –
+  belki stropu drewnianego modeluj jako ramy konstrukcyjne.
+- Kleszcze, jętki, miecze, słupki więźby, policzki schodów i szprosy fasad nie są liczone jako belki zginane.
+
 ## Analizy projektu: konstrukcja, warianty i koszty, przedmiar i kosztorys
 Na karcie projektu pod branżami są trzy analizy, każda włączana przyciskiem **Oblicz** i liczona potem sama z każdego nowego eksportu IFC:
 - **Konstrukcja – obliczenia** (jak wyżej).
