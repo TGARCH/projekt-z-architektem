@@ -222,7 +222,7 @@ def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=No
             linie.append('Sugestia: ' + sug + ('.' if sug.startswith('żelbet') else '. Dobór prefabrykatu: z tablicy producenta dla qd = ' + f'{q:.2f} kN/m i światła ok. {max(0.5, L - 0.5):.2f} m.'))
         if stan == 'czerwony': uwagi.append(f'POZ.{nr}.{k}: {nz} {B*100:.0f}/{H*100:.0f} cm – element przeciążony, wykorzystanie {"ponad 100" if wyk >= 999 else round(wyk)}%.')
         bez_wl = [w for w in Tb['wiersze'] if not w['opis'].startswith('Ciężar własny')]
-        belka = dict(L=r(L), leff=r(leff), b=r(B, 3), h=r(H, 3), mat=mat, rodz=rodz,
+        belka = dict(L=r(L), leff=r(leff), b=r(B, 3), h=r(H, 3), mat=mat, rodz=rodz, szer=r(szer),
                      qd=r(sum(w['obl'] for w in bez_wl)), qk=r(sum(w['char'] for w in bez_wl))) if mat in ('beton', 'drewno') else None
         podp.append(dict(nr=f'POZ.{nr}.{k}', nazwa=tytul, elementy=[b['id'] for b in gr], obciazenia=Tb, ok=bool(wyn.get('ok')), wyk=wyk, stan=stan, stany=stany_el, wyki={i: r(v[6], 0) for i, v in wyniki.items()}, belka=belka,
                          schemat=dict(typ='belka swobodnie podparta', leff=r(leff), qd=Tb['suma_obl']), wymiarowanie=wyn, wyniki=linie, przyjeto=przyj))

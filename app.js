@@ -565,7 +565,7 @@ async function pokazObliczenia(p, b) {
   const krok = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.krokiew).map(q => [q.nr, q.krokiew]));
   document.querySelectorAll('.sysKr').forEach(el => porownajWiezbe(el, krok[el.dataset.nr], C));
   const plyty = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.plyta).map(q => [q.nr, q.plyta]));
-  document.querySelectorAll('.sysStr:not(.sysMur)').forEach(el => porownajStropy(el, plyty[el.dataset.nr], C));
+  document.querySelectorAll('.sysStr:not(.sysMur)').forEach(el => porownajStropy(el, plyty[el.dataset.nr], C, { W, nr: el.dataset.nr }));
   const mury = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.mur).map(q => [q.nr, q.mur]));
   document.querySelectorAll('.sysMur').forEach(el => porownajSciany(el, mury[el.dataset.nr], C));
 }
@@ -769,7 +769,25 @@ function hcWyk(t, leff, qk) {                      // kanałowe: rozpiętość g
   const lmax = t * 40 * Math.min(1, 5 / Math.max(qk, 1)) ** 0.25;
   return leff / lmax * 100;
 }
-function porownajStropy(el, P, C) {
+// zmiana ciężaru stropu na żywo → ściany pod nim (i niżej) oraz belki/nadproża pod nim, kolory w 3D
+function wplywStropu(W, nr, dq, C) {
+  const iP = W?.pozycje.findIndex(P => P.pod.some(q => q.nr === nr)); if (iP == null || iP < 0) return [];
+  const pl_ = W.pozycje[iP].pod.find(q => q.nr === nr).plyta, wyn = [];
+  const murN = (M, dN0, dNsl) => { const S = MURY(C).find(x => x.id === ({ 'silikatowy': 'sil', 'z betonu komórkowego': 'bk', 'żelbetowy': 'zel' }[M.rodzaj] || 'cer'));
+    const N1 = M.N0 + dN0 + M.Nsl + dNsl; return N1 + S.ro * M.t * M.h * 1.35 / 2; };
+  let dN = 0;
+  W.pozycje.slice(iP).forEach((P, k) => P.pod.forEach(q => {
+    if (q.mur && q.wyk != null) {
+      const dNsl = k === 0 ? dq * pl_.leff / 2 * (q.mur.wewn ? 2 : 1) : 0; if (k === 0) dN = dNsl;
+      const r = murN(q.mur, k ? dN : 0, dNsl) / murN(q.mur, 0, 0); wyn.push({ q, r });
+    } else if (k === 0 && q.belka && q.wyk != null && q.wyk < 999) {
+      const B = q.belka, gw = 1.35 * (B.mat === 'drewno' ? 5 : 25) * B.b * B.h, base = B.qd + gw;
+      wyn.push({ q, r: base > 0 ? (base + dq * (B.szer || 0)) / base : 1 });
+    }
+  }));
+  return wyn.filter(x => Math.abs(x.r - 1) > 0.005).map(({ q, r }) => ({ q, r, przed: q.wyk, po: q.wyk * r }));
+}
+function porownajStropy(el, P, C, ctx = {}) {
   if (!P) return;
   const sys = SYSTEMY(C), kol = w => w > 100 ? 'czerwony' : w >= 70 ? 'zolty' : 'zielony';
   const policz = (S, t, leff) => {
@@ -782,6 +800,16 @@ function porownajStropy(el, P, C) {
     const leff = +el.querySelector('.sLeff').value, sel = el.querySelector('.sSys').value, S = sys.find(x => x.id === sel), t = +el.querySelector('.sGr').value;
     const R = policz(S, t, leff);
     el.querySelector('.sWyn').innerHTML = `<span class="wyk st-${kol(R.wyk)}">${R.wyk > 300 ? '> 300' : pl(R.wyk, 0)}%</span> ciężar własny ${pl(R.g)} kN/m² · qd = ${pl(R.qd)} kN/m² · koszt ok. <b>${Math.round(R.koszt).toLocaleString('pl-PL')} zł</b> netto (${Math.round(S.cena(t)).toLocaleString('pl-PL')} zł/m² × ${pl(P.pow, 1)} m²)<br><span class="mut sm">${esc(S.uw)}</span>`;
+    if (ctx.W) {                                     // wpływ na ściany i belki – w tekście i w kolorach modelu 3D
+      const dq = 1.35 * (R.g - 25 * P.t), lista = wplywStropu(ctx.W, ctx.nr, dq, C), kolS = w => w > 100 ? 'czerwony' : w >= 70 ? 'zolty' : 'zielony';
+      if (lista.length) el.querySelector('.sWyn').insertAdjacentHTML('beforeend', `<div class="lab">Wpływ na elementy pod stropem (ciężar ${dq >= 0 ? '+' : ''}${pl(dq / 1.35)} kN/m²)</div><ul class="sm wplyw">${lista.map(x => `<li>${esc(x.q.nr)} ${esc(plTxt(x.q.nazwa))}: ${pl(x.przed, 0)}% → <span class="wyk st-${kolS(x.po)}">${pl(x.po, 0)}%</span></li>`).join('')}</ul>`);
+      if (ctx.kolory3d && OBL.W === ctx.W) {
+        const stany = { ...ctx.W.stany }, wyki = { ...ctx.W.wyki };
+        for (const i of ctx.ids || []) { stany[i] = kolS(R.wyk); wyki[i] = R.wyk; }
+        for (const x of lista) for (const i of x.q.elementy || []) { const w = (ctx.W.wyki?.[i] ?? x.przed) * x.r; wyki[i] = w; stany[i] = kolS(w); }
+        kolorujWykorzystanie({ ...ctx.W, stany, wyki });
+      }
+    }
     el.querySelector('.sTab').innerHTML = `<table class="obc"><thead><tr><th>System</th><th>Najcieńszy, który przenosi</th><th>Wykorzystanie</th><th>Ciężar</th><th>Koszt</th></tr></thead><tbody>${sys.map(X => {
       const ok = X.grub.map(g => policz(X, g, leff)).find(r => r.wyk <= 100);
       return `<tr class="${X.id === sel ? 'akt' : ''}"><td>${esc(X.nazwa)}</td><td>${ok ? pl(ok.t * 100, 1).replace(',0', '') + ' cm' : '<span class="zle">poza zakresem</span>'}</td><td>${ok ? `<span class="wyk st-${kol(ok.wyk)}">${pl(ok.wyk, 0)}%</span>` : '–'}</td><td>${ok ? pl(ok.g) + ' kN/m²' : '–'}</td><td>${ok ? Math.round(ok.koszt).toLocaleString('pl-PL') + ' zł' : '–'}</td></tr>`; }).join('')}</tbody></table>`;
@@ -792,7 +820,7 @@ function porownajStropy(el, P, C) {
     <label class="sm">Rozpiętość <input class="sLeff" type="range" min="2" max="10" step="0.05" value="${P.leff}"> <b class="sLv"></b></label></div>
     <div class="row sCel"><span class="sm mut">Wybierz za mnie:</span><button class="chip" data-cel="t">najcieńszy</button><button class="chip" data-cel="g">najlżejszy</button><button class="chip" data-cel="k">najtańszy</button></div>
     <div class="sWyn"></div><div class="lab">Wszystkie systemy przy tej rozpiętości</div><div class="scroll sTab"></div>
-    <p class="mut sm">Wstępne porównanie: obciążenia z zestawienia powyżej, zmienia się tylko ciężar własny stropu. Ceny netto (materiał + robocizna). Wynik nie przenosi się automatycznie na belki i nadproża – po zmianie w modelu wyeksportuj go ponownie.</p></details>`;
+    <p class="mut sm">Wstępne porównanie: obciążenia z zestawienia powyżej, zmienia się tylko ciężar własny stropu. Ceny netto (materiał + robocizna). Zmiana ciężaru stropu przelicza na żywo ściany pod nim (i niżej) oraz belki i nadproża pod nim – w modelu 3D zmieniają się ich kolory. Żeby zapisać wybór, zmień strop w modelu i wyeksportuj go ponownie.</p></details>`;
   const sSys = el.querySelector('.sSys'), sGr = el.querySelector('.sGr'), sL = el.querySelector('.sLeff');
   const grubosci = () => { const S = sys.find(x => x.id === sSys.value), akt = +sGr.value || P.t;
     sGr.innerHTML = S.grub.map(g => `<option value="${g}">${pl(g * 100, 1).replace(',0', '')} cm</option>`).join('');
@@ -968,7 +996,7 @@ function zaznacz(o) {
   d.innerHTML = `<h4>${e.komentarz}</h4><div>${e.typ ?? ''}${e.material ? ' · ' + e.material : ''}</div>
     <table><tr><td>Klasa</td><td>${esc(String(e.ifc || "").replace(/^Ifc/, ""))}</td></tr>
     <tr><td>Rzędne (lokalnie)</td><td>${zl(mn[2], 2)} – ${zl(mx[2], 2)} m</td></tr>${e.pomieszczenie ? `<tr><td>Pomieszczenie</td><td>${esc(e.pomieszczenie)}</td></tr>` : ''}${e.kat === 'elektryka' ? `<tr><td>Wysokość montażu</td><td>${e.wys_montazu != null ? zl(e.wys_montazu, 2) + ' m' : '–'}</td></tr><tr><td>Obwód / Panel</td><td>${esc(e.obwod || '–')} / ${esc(e.panel || '–')}</td></tr>` : ''}${wiersze}</table>`;
-  if (OBL.W && WIDOK.tryb === 'brak') kolorujWykorzystanie(OBL.W);
+  if (OBL.W) kolorujWykorzystanie(OBL.W);        // zdejmuje kolory „co by było gdyby” z poprzedniego porównania
   if (PREZ.on) {                                 // klient widzi tylko rodzaj elementu i słowny stan
     const pe = document.getElementById('prezEl'), st = OBL.W?.stany?.[e.id];
     pe.hidden = false; pe.innerHTML = `<b>${rodzajEl(e)}</b>${st ? ` <span class="wyk st-${st}">${STAN_SLOWO[st]}</span>` : ''}`;
@@ -982,7 +1010,7 @@ function zaznacz(o) {
       ${q.wyniki?.length ? `<ul>${q.wyniki.map(x => `<li class="${/ > |za mały|nie spełniony/.test(x) ? 'zle' : ''}">${esc(plTxt(x))}</li>`).join('')}</ul>` : ''}
       <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p>${q.plyta ? '<div class="sysStr"></div>' : ''}${q.mur ? '<div class="sysStr sysMur"></div>' : ''}${q.belka ? '<div class="sysStr sysNad"></div>' : ''}${q.krokiew ? '<div class="sysStr sysKr"></div>' : ''}
       <a class="chip" href="#/projekt/${encodeURIComponent(OBL.nr)}/konstrukcja/obliczenia">Pełne obliczenia →</a></div>`);
-    if (q.plyta) porownajStropy(d.querySelector('.sysStr'), q.plyta, OBL.C || []);
+    if (q.plyta) porownajStropy(d.querySelector('.sysStr'), q.plyta, OBL.C || [], { W: OBL.W, nr: q.nr, kolory3d: true, ids: q.elementy });
     if (q.mur) porownajSciany(d.querySelector('.sysMur'), q.mur, OBL.C || []);
     if (q.belka) porownajNadproza(d.querySelector('.sysNad'), q.belka, OBL.C || []);
     if (q.krokiew) porownajWiezbe(d.querySelector('.sysKr'), q.krokiew, OBL.C || []);
