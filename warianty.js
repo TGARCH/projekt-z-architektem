@@ -151,7 +151,7 @@ export function panelWarianty(el, D, { nr, phi, onZmiana, demo = false }) {
     document.getElementById('wkGlowne').innerHTML = `<div class="wk-kafle">
         <div><span>Budowa</span><b>${zl(W.INW)}</b>${roz(P.INW, W.INW)}<em>ok. ${lic(W.tyg)} tyg. budowy${Math.abs(W.tyg - P.tyg) >= 0.5 ? ` (${W.tyg > P.tyg ? '+' : '−'}${lic(Math.abs(W.tyg - P.tyg))} vs projekt)` : ''}</em></div>
         <div><span>Użytkowanie / rok</span><b>${zl(W.rocznie)}</b>${roz(P.rocznie, W.rocznie)}</div>
-        <div><span>Razem po ${N} latach</span><b>${zl(W.kN)}</b>${roz(P.kN, W.kN)}</div>
+        <div class="wk-razem"><span>Razem po ${N} latach</span><b>${zl(W.kN)}</b>${roz(P.kN, W.kN)}</div>
         <div class="wk-co2"><span>Ślad węglowy (CO₂e)</span><b>${t1(W.CO2N)} <small>t po ${N} latach</small></b>${rozT(P.CO2N, W.CO2N)}<em>budowa ${t1(W.co2bud)} t · eksploatacja ${t1(W.co2rok)} t/rok</em></div>
         <div class="${epOk && !uw.length ? 'ok' : 'zle'}"><span>Energia pierwotna EP</span><b>${lic(W.EP)} <small>/ ${EP_MAX}</small></b>
           <em>${epOk ? 'spełnia WT 2021' : 'nie spełnia WT 2021'}${uw.length ? ` · za słabe: ${esc(uw.join(', '))}` : ''}</em></div>
