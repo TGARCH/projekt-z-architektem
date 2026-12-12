@@ -14,6 +14,9 @@ const KAT = {
   kalenica: { nazwa: 'Belka kalenicowa żelbetowa', kolor: 0xc2410c, wid: true },
   slup:     { nazwa: 'Słupy / podpory', kolor: 0x2563eb, wid: true },
   wieniec:  { nazwa: 'Wieniec',         kolor: 0x60a5fa, wid: true },
+  belka:    { nazwa: 'Belki / nadproża', kolor: 0x7c5cbf, wid: true },
+  fundament:{ nazwa: 'Fundamenty',      kolor: 0x8d8a84, wid: true },
+  schody:   { nazwa: 'Schody',          kolor: 0xbdb7ad, wid: true },
   strop:    { nazwa: 'Stropy',          kolor: 0xd6d3cd, przezr: 0.55, wid: true },
   sciana:   { nazwa: 'Ściany',          kolor: 0xe9e5dd, przezr: 0.7, wid: true },
   spa:      { nazwa: 'Spa',             kolor: 0x38bdf8, wid: true },
@@ -934,7 +937,13 @@ function trafienie(ev) {
   mysz.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
   ray.setFromCamera(mysz, camera);
   const wid = siatki.filter(m => m.parent.visible);
-  return ray.intersectObjects(wid, false)[0]?.object;
+  const traf = ray.intersectObjects(wid, false);
+  // półprzezroczyste ściany i stropy nie zasłaniają elementów w środku (np. nadproża w murze)
+  const h0 = traf.find(h => !(h.object.material.transparent && h.object.material.opacity < 0.5)) || traf[0];
+  if (!h0) return undefined;
+  // klik w ścianę tam, gdzie w murze siedzi nadproże / belka / słup → wybierz element w środku muru
+  const wMurze = h0.object.userData.kat === 'sciana' && traf.find(h => ['belka', 'slup', 'wieniec'].includes(h.object.userData.kat) && h.distance - h0.distance < 0.6);
+  return (wMurze || h0).object;
 }
 renderer.domElement.addEventListener('pointermove', ev => {
   const o = trafienie(ev);
