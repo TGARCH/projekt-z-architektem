@@ -457,10 +457,62 @@ function kolorujWykorzystanie(W) {
     <button class="chip${zapas || bez ? '' : ' on'}" data-tryb="sygnal">sygnalizacja</button><button class="chip${zapas ? ' on' : ''}" data-tryb="zapas">zapasy nośności</button>
     <button class="chip${bez ? ' on' : ''}" data-tryb="brak">bez kolorów</button>
     <button class="chip${przezr ? ' on' : ''}" data-przezr${bez ? ' disabled' : ''}>przezroczyste</button>
+    ${jestAdmin ? '<button class="chip" data-prez>tryb prezentacji</button>' : ''}
     <span class="mut sm">kliknij element, żeby zobaczyć jego obliczenia</span></div>`;
   const zapisz = () => { try { localStorage.setItem('pza-widok-kon', JSON.stringify(WIDOK)); } catch { } kolorujWykorzystanie(W); };
   h.querySelectorAll('[data-tryb]').forEach(b => b.onclick = () => { WIDOK.tryb = b.dataset.tryb; zapisz(); });
   h.querySelector('[data-przezr]').onclick = () => { WIDOK.przezr = !WIDOK.przezr; zapisz(); };
+  const bp = h.querySelector('[data-prez]'); if (bp) bp.onclick = () => prezentacja(true);
+}
+// ---------- tryb prezentacji: sam efekt dla klienta (bez liczb, norm, nazw typów i zasad modelowania) + nagrywanie filmu ----------
+const PREZ = { on: false, rec: null, c2: null, podpis: 'Konstrukcja sprawdzona już na etapie koncepcji', t0: 0 };
+const STAN_SLOWO = { zielony: 'z zapasem', zolty: 'blisko granicy', czerwony: 'do zmiany' };
+function rodzajEl(e) {
+  const t = (e.typ || '').toLowerCase();
+  if (/krokw|krokiew/.test(t)) return 'Krokiew'; if (/nadpro/.test(t)) return 'Nadproże'; if (/wieni/.test(t)) return 'Wieniec';
+  return { strop: 'Strop', belka: 'Belka', sciana: 'Ściana', slup: 'Słup', dach: 'Dach', fundament: 'Fundament', schody: 'Schody' }[e.kat] || 'Element';
+}
+function prezentacja(wl) {
+  PREZ.on = wl; document.body.classList.toggle('prez', wl);
+  let pas = document.getElementById('prezPas');
+  if (wl && !pas) {
+    pas = document.createElement('div'); pas.id = 'prezPas';
+    pas.innerHTML = `<div class="prezPodpis"><input id="prezTxt" value="${esc(PREZ.podpis)}" aria-label="Podpis filmu"></div>
+      <div class="prezLeg">${Object.entries(STAN).map(([k, [c]]) => `<span><i style="background:#${c.toString(16).padStart(6, '0')}"></i>${STAN_SLOWO[k]}</span>`).join('')}</div>
+      <div class="prezBtn"><button class="chip" data-p="obrot">obrót</button><button class="chip" data-p="nagraj">nagraj 20 s</button><button class="chip" data-p="koniec">zamknij</button><span class="prezSt sm"></span></div>
+      <div id="prezEl" hidden></div>`;
+    document.getElementById('scena').appendChild(pas);
+    pas.querySelector('#prezTxt').oninput = ev => PREZ.podpis = ev.target.value;
+    pas.querySelector('[data-p=obrot]').onclick = ev => { controls.autoRotate = !controls.autoRotate; controls.autoRotateSpeed = 1.2; ev.target.classList.toggle('on', controls.autoRotate); };
+    pas.querySelector('[data-p=nagraj]').onclick = () => nagrajFilm(20);
+    pas.querySelector('[data-p=koniec]').onclick = () => prezentacja(false);
+  }
+  if (pas) pas.hidden = !wl;
+  if (!wl) { controls.autoRotate = false; pas?.querySelector('[data-p=obrot]')?.classList.remove('on'); }
+  tip.hidden = true; resize();
+}
+function nagrajFilm(sek) {
+  const st = document.querySelector('#prezPas .prezSt');
+  if (PREZ.rec || !window.MediaRecorder) { if (!window.MediaRecorder) st.textContent = 'Ta przeglądarka nie nagrywa – użyj Chrome.'; return; }
+  const src = renderer.domElement, c2 = document.createElement('canvas'); c2.width = src.width; c2.height = src.height; PREZ.c2 = c2;
+  const typ = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || 'video/webm';
+  const rec = new MediaRecorder(c2.captureStream(30), { mimeType: typ, videoBitsPerSecond: 8e6 }), czesci = [];
+  rec.ondataavailable = e => e.data.size && czesci.push(e.data);
+  rec.onstop = () => { PREZ.rec = null; PREZ.c2 = null; st.textContent = '';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(czesci, { type: typ })); a.download = `prezentacja-konstrukcja.${typ.includes('mp4') ? 'mp4' : 'webm'}`; a.click(); };
+  if (!controls.autoRotate) document.querySelector('#prezPas [data-p=obrot]').click();
+  PREZ.rec = rec; PREZ.t0 = performance.now(); rec.start(); st.textContent = '● nagrywam…';
+  setTimeout(() => rec.state === 'recording' && rec.stop(), sek * 1000);
+}
+function klatkaFilmu() {                      // kopia klatki 3D + podpis i legenda – bez nazw typów i liczb
+  const c2 = PREZ.c2, g = c2.getContext('2d'), W = c2.width, H = c2.height, k = W / 1280;
+  g.drawImage(renderer.domElement, 0, 0, W, H);
+  const a = Math.min(1, (performance.now() - PREZ.t0) / 800);
+  g.globalAlpha = a; g.fillStyle = 'rgba(255,255,255,.88)'; g.fillRect(0, H - 86 * k, W, 86 * k);
+  g.fillStyle = '#111'; g.font = `600 ${30 * k}px Inter, sans-serif`; g.fillText(PREZ.podpis, 36 * k, H - 48 * k);
+  g.font = `400 ${18 * k}px Inter, sans-serif`; let x = 36 * k;
+  for (const [kl, [c]] of Object.entries(STAN)) { g.fillStyle = '#' + c.toString(16).padStart(6, '0'); g.fillRect(x, H - 32 * k, 14 * k, 14 * k); g.fillStyle = '#333'; g.fillText(STAN_SLOWO[kl], x + 22 * k, H - 19 * k); x += g.measureText(STAN_SLOWO[kl]).width + 56 * k; }
+  g.textAlign = 'right'; g.fillStyle = '#555'; g.fillText('TGARCHITEKT', W - 36 * k, H - 19 * k); g.textAlign = 'left'; g.globalAlpha = 1;
 }
 const pl = (x, d = 2) => x == null ? '' : Number(x).toLocaleString('pl-PL', { minimumFractionDigits: d, maximumFractionDigits: d });
 const plTxt = t => String(t).replace(/(\d)\.(\d)/g, (m, a, b, i, s) => /POZ\.[\d.]*$/.test(s.slice(0, i + 1)) ? m : a + ',' + b);   // przecinek dziesiętny, bez numerów pozycji
@@ -868,7 +920,7 @@ function trafienie(ev) {
 }
 renderer.domElement.addEventListener('pointermove', ev => {
   const o = trafienie(ev);
-  if (o) { tip.hidden = false; tip.textContent = o.userData.komentarz; const r = box.getBoundingClientRect(); tip.style.left = ev.clientX - r.left + 14 + 'px'; tip.style.top = ev.clientY - r.top + 10 + 'px'; }
+  if (o && !PREZ.on) { tip.hidden = false; tip.textContent = o.userData.komentarz; const r = box.getBoundingClientRect(); tip.style.left = ev.clientX - r.left + 14 + 'px'; tip.style.top = ev.clientY - r.top + 10 + 'px'; }
   else tip.hidden = true;
 });
 let dol; renderer.domElement.addEventListener('pointerdown', e => dol = [e.clientX, e.clientY]);
@@ -890,6 +942,11 @@ function zaznacz(o) {
     <table><tr><td>Klasa</td><td>${esc(String(e.ifc || "").replace(/^Ifc/, ""))}</td></tr>
     <tr><td>Rzędne (lokalnie)</td><td>${zl(mn[2], 2)} – ${zl(mx[2], 2)} m</td></tr>${e.pomieszczenie ? `<tr><td>Pomieszczenie</td><td>${esc(e.pomieszczenie)}</td></tr>` : ''}${e.kat === 'elektryka' ? `<tr><td>Wysokość montażu</td><td>${e.wys_montazu != null ? zl(e.wys_montazu, 2) + ' m' : '–'}</td></tr><tr><td>Obwód / Panel</td><td>${esc(e.obwod || '–')} / ${esc(e.panel || '–')}</td></tr>` : ''}${wiersze}</table>`;
   if (OBL.W && WIDOK.tryb === 'brak') kolorujWykorzystanie(OBL.W);
+  if (PREZ.on) {                                 // klient widzi tylko rodzaj elementu i słowny stan
+    const pe = document.getElementById('prezEl'), st = OBL.W?.stany?.[e.id];
+    pe.hidden = false; pe.innerHTML = `<b>${rodzajEl(e)}</b>${st ? ` <span class="wyk st-${st}">${STAN_SLOWO[st]}</span>` : ''}`;
+    return;
+  }
   // obliczenia wstępne konstrukcji: pozycja klikniętego elementu
   const q = OBL.W?.pozycje.flatMap(P => P.pod).find(x => (x.elementy || []).includes(e.id));
   if (q) {
@@ -1003,4 +1060,4 @@ function rysujAlternatywe(pokaz, qd, qk, L) {
   etyk(`Rozwiązanie: ${w.n}, P3 przesuwna`, (p[1].x + p[2].x) / 2, y, z0 + w.h + 0.3, 'wym');
 }
 
-function petla() { requestAnimationFrame(petla); controls.update(); renderer.render(scene, camera); labels.render(scene, camera); }
+function petla() { requestAnimationFrame(petla); controls.update(); renderer.render(scene, camera); labels.render(scene, camera); if (PREZ.c2) klatkaFilmu(); }
