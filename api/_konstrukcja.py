@@ -319,6 +319,51 @@ def uzytkowe_pomieszczenia(E, z_wierzch, plyta, Z):
     return max(wyn, key=lambda x: x[0]) if wyn else None
 
 
+# ślad węglowy A1–A3 [kg CO2e/m³] – te same wartości orientacyjne co co2.js (ICE v4 / ÖKOBAUDAT), drewno bez węgla biogenicznego
+CO2_M3 = dict(zelbet=415, ceramika=190, silikat=235, bk=155, drewno=145)
+CO2_MAT = [(r'żelbet|zelbet|beton(?! kom)|c\d{2}/\d{2}', 'zelbet'), (r'silika|wapienno', 'silikat'), (r'komórk|komork|gazobet|ytong|\bbk\b', 'bk'),
+           (r'pustak|cerami|cegł|cegl|porotherm|max', 'ceramika'), (r'drewn|c24|kvh|klejon|sklejk', 'drewno')]
+
+def co2_konstrukcji(E):
+    """Ślad węglowy elementów nośnych z modelu (A1–A3): objętość × wskaźnik materiału. Ściany – tylko warstwa nośna."""
+    suma = defaultdict(float)
+    def rodzaj(txt):
+        return next((k for wz, k in CO2_MAT if re.search(wz, (txt or '').lower())), None)
+    for e in E:
+        if not e.get('bbox') or e['kat'] not in ('strop', 'sciana', 'belka', 'slup', 'fundament', 'dach'): continue
+        L, B, H, _, _ = wymiary(e)
+        if e['kat'] == 'sciana':
+            if e.get('nosna') is False: continue
+            w = [x for x in (e.get('warstwy') or []) if rodzaj(x[0])]
+            t, k = (max(w, key=lambda x: x[1])[1], rodzaj(max(w, key=lambda x: x[1])[0])) if w else (B, rodzaj(e.get('material')) or 'ceramika')
+            V = L * H * t * 0.85                                                    # ok. 15 % na otwory
+        elif e['kat'] in ('strop', 'dach'):
+            w = [x for x in (e.get('warstwy') or []) if rodzaj(x[0]) in ('zelbet', 'drewno')]
+            if w: t, k = w[0][1], rodzaj(w[0][0])
+            elif e['kat'] == 'strop': t, k = H, 'zelbet'
+            else: continue
+            V = L * B * t
+        else:
+            Lp, Bp, Hp = przekroj(e) if e['kat'] in ('belka', 'slup') else (L, B, H)
+            V = (e.get('wymiary') or {}).get('Objętość') or Lp * Bp * Hp
+            k = 'drewno' if material_belki(e) == 'drewno' else rodzaj(e.get('material')) or 'zelbet'
+            if material_belki(e) == 'stal': continue
+        if k: suma[k] += V
+    kg = {k: v * CO2_M3[k] for k, v in suma.items()}
+    return dict(objetosc={k: r(v, 1) for k, v in suma.items()}, kg={k: r(v, 0) for k, v in kg.items()}, razem=r(sum(kg.values()), 0))
+
+
+NAZWY_MAT = dict(zelbet='żelbet', ceramika='mur ceramiczny', silikat='mur silikatowy', bk='beton komórkowy', drewno='drewno')
+
+def slad_txt(model):
+    c = model.get('_co2') or {}
+    if not c.get('razem'): return 'Brak elementów nośnych do policzenia.'
+    czesci = '; '.join(f'{NAZWY_MAT[k]} ok. {c["objetosc"][k]} m³ – {c["kg"][k] / 1000:.1f} t' for k in sorted(c['kg'], key=lambda k: -c['kg'][k]))
+    return (f'Ślad węglowy wbudowany elementów nośnych z modelu (etap A1–A3): ok. {c["razem"] / 1000:.1f} t CO2e ({czesci}). '
+            'Wskaźniki orientacyjne z baz ICE v4 i ÖKOBAUDAT, drewno bez węgla biogenicznego; ściany – tylko warstwa nośna, otwory ok. 15 %. '
+            'Do obliczenia GWP w cyklu życia (EPBD) – zastąpić deklaracjami EPD wyrobów i uzupełnić o etapy A4–C4.')
+
+
 def opis_konstrukcji(model, Z, pozycje, uwagi):
     """Opis techniczny konstrukcji (wstępny) złożony z wyników obliczeń – układ jak w opisie PT konstrukcji."""
     pod = [q for P in pozycje for q in P['pod']]
@@ -341,7 +386,8 @@ def opis_konstrukcji(model, Z, pozycje, uwagi):
         ('6. Ściany nośne', zd(grupa(lambda q: q.get('mur'))) or 'Brak ścian murowanych pod stropami w modelu.'),
         ('7. Nadproża, belki i podciągi', zd(grupa(lambda q: q.get('belka'))) or 'Brak.'),
         ('8. Uwagi', ' '.join(uwagi) or 'Brak uwag.'),
-        ('9. Zastrzeżenie', 'Opracowanie ma charakter koncepcyjny i nie zastępuje projektu konstrukcji wykonanego i podpisanego przez projektanta z uprawnieniami. Wszystkie rozwiązania do weryfikacji przez konstruktora.'),
+        ('9. Ślad węglowy konstrukcji (orientacyjnie)', slad_txt(model)),
+        ('10. Zastrzeżenie', 'Opracowanie ma charakter koncepcyjny i nie zastępuje projektu konstrukcji wykonanego i podpisanego przez projektanta z uprawnieniami. Wszystkie rozwiązania do weryfikacji przez konstruktora.'),
     ]
     return [dict(tytul=t, tekst=x) for t, x in sek]
 
@@ -762,11 +808,12 @@ def oblicz(model, zalozenia=None):
                 q['nazwa'] += ' – istniejący' if ile == len(q['elementy']) else f' – w tym {ile} istniejących'
                 (q.setdefault('wyniki', [])).insert(0, 'Element istniejący (etap z modelu): materiał, zbrojenie i stan nieznane – wynik orientacyjny, do potwierdzenia odkrywką lub ekspertyzą.')
         uwagi.append(f'{len(istn)} elementów istniejących liczono razem z projektowanymi – ich ciężar i obciążenia (np. stara więźba, strop, mur nad otworem) przechodzą na nowe nadproża i belki.')
-    opis = opis_konstrukcji(model, Z, pozycje, uwagi)
+    co2 = co2_konstrukcji(E)
+    opis = opis_konstrukcji({**model, '_co2': co2}, Z, pozycje, uwagi)
     stany = {i: st for P in pozycje for q in P['pod'] for i, st in (q.get('stany') or {}).items()}
     przec = [i for i, st in stany.items() if st == 'czerwony']
     wyki = {i: w for P in pozycje for q in P['pod'] for i in (q.get('stany') or {})
             for w in [(q.get('wyki') or {}).get(i, q.get('wyk'))] if w is not None}
     return dict(data=datetime.now(timezone.utc).isoformat(timespec='seconds'), zrodlo=model.get('zrodlo'),
-                zalozenia=Z, pozycje=pozycje, uwagi=uwagi, opis=opis, przeciazone=przec, stany=stany, wyki=wyki, progi=dict(zielony='< 70%', zolty='70–100%', czerwony='> 100% – przeciążony'),
+                zalozenia=Z, pozycje=pozycje, uwagi=uwagi, opis=opis, przeciazone=przec, stany=stany, wyki=wyki, co2=co2, progi=dict(zielony='< 70%', zolty='70–100%', czerwony='> 100% – przeciążony'),
                 zastrzezenie='Obliczenia wstępne, koncepcyjne – do weryfikacji przez konstruktora. Nie zastępują projektu konstrukcji.')
