@@ -116,11 +116,48 @@ function rysujZakladki(akt) {
   } else el.textContent = p ? p.nazwa : '';
 }
 // nawigacja wewnątrz etapu: projekt › branża (model 3D / opis) albo warianty i koszty
+const ANALIZY = { obliczenia: 'Konstrukcja – obliczenia', warianty: 'Warianty i koszty', kosztorys: 'Przedmiar i kosztorys' };
 function chipyProjektu(id, p, br, tryb) {
-  const baza = `#/projekt/${encodeURIComponent(p.numer)}`;
-  document.getElementById(id).innerHTML = `<div class="okr"><a href="#/projekt">Projekt PAB i PT</a> › <a href="${baza}">${esc(p.numer)} ${esc(p.nazwa)}</a>${br ? ' › ' + esc(BR[br] || 'Warianty i koszty') : ''}</div>
-    <div class="row">${Object.entries(BR).map(([k, n]) => `<a class="chip${k === br ? ' on' : ''}" href="${baza}/${k}">${n}</a>`).join('')}${p.warianty ? `<a class="chip${br === 'warianty' ? ' on' : ''}" href="${baza}/warianty">Warianty i koszty</a>` : ''}</div>
-    ${br && BR[br] ? `<div class="row" style="margin-top:8px"><a class="chip${tryb === 'model' ? ' on' : ''}" href="${baza}/${br}">Model 3D</a>${Object.entries(ETAPY).map(([e, n]) => `<a class="chip${tryb === e ? ' on' : ''}" href="${baza}/${br}/${e}">Opis ${n}</a>`).join('')}${br === 'konstrukcja' && p.branze?.konstrukcja?.obliczenia ? `<a class="chip${tryb === 'obliczenia' ? ' on' : ''}" href="${baza}/konstrukcja/obliczenia">Obliczenia wstępne</a>` : ''}</div>` : ''}`;
+  const baza = `#/projekt/${encodeURIComponent(p.numer)}`, an = ANALIZY[br] ? br : br === 'konstrukcja' && tryb === 'obliczenia' ? 'obliczenia' : null;
+  const gotowe = { obliczenia: !!p.branze?.konstrukcja?.obliczenia, warianty: !!p.warianty, kosztorys: !!p.warianty };
+  const adres = k => k === 'obliczenia' && gotowe.obliczenia ? `${baza}/konstrukcja/obliczenia` : `${baza}/${k}`;
+  document.getElementById(id).innerHTML = `<div class="okr"><a href="#/projekt">Projekt PAB i PT</a> › <a href="${baza}">${esc(p.numer)} ${esc(p.nazwa)}</a>${br ? ' › ' + esc(an ? ANALIZY[an] : BR[br]) : ''}</div>
+    <div class="row"><span class="sm mut grLab">Branże</span>${Object.entries(BR).map(([k, n]) => `<a class="chip${k === br && !an ? ' on' : ''}" href="${baza}/${k}">${n}</a>`).join('')}</div>
+    <div class="row" style="margin-top:6px"><span class="sm mut grLab">Analizy i obliczenia</span>${Object.entries(ANALIZY).map(([k, n]) => `<a class="chip an${k === an ? ' on' : ''}${gotowe[k] ? '' : ' wyl'}" href="${adres(k)}" title="${gotowe[k] ? '' : 'jeszcze nie liczone – kliknij, żeby uruchomić'}">${n}</a>`).join('')}</div>
+    ${br && BR[br] && !an ? `<div class="row" style="margin-top:8px"><a class="chip${tryb === 'model' ? ' on' : ''}" href="${baza}/${br}">Model 3D</a>${Object.entries(ETAPY).map(([e, n]) => `<a class="chip${tryb === e ? ' on' : ''}" href="${baza}/${br}/${e}">Opis ${n}</a>`).join('')}</div>` : ''}`;
+}
+// karty analiz projektu (strona projektu i ekran „uruchom”): obliczenia konstrukcji, warianty i koszty, przedmiar i kosztorys
+function kartaAnalizy(p, k) {
+  const baza = `#/projekt/${encodeURIComponent(p.numer)}`, kon = p.branze?.konstrukcja || {};
+  if (k === 'obliczenia') return `<div class="karta blok"><div class="nz">Konstrukcja – obliczenia wstępne</div><div class="op">Wstępne obliczenia statyczne z modelu: stropy, wieńce, nadproża, belki i krokwie – od góry do dołu, z zestawieniem obciążeń, porównaniami rozwiązań i kolorami wykorzystania w 3D.</div>
+    <div class="st">${!p.ifc ? 'Potrzebny model z eksportu IFC (000_IFC_EXP).' : p.ifc.konstrukcja ? esc(kon.status || 'Włączone') : 'Wyłączone – w tym projekcie nic się nie liczy.'}</div>
+    ${p.ifc ? `<div class="row" style="margin-top:10px">${p.ifc.konstrukcja ? `<a class="btn" href="${baza}/konstrukcja/obliczenia">Pokaż obliczenia</a><button class="btn ghost" data-kon="przelicz">Przelicz</button><button class="btn ghost" data-kon="wylacz">Wyłącz</button>` : `<button class="btn" data-kon="start">Oblicz – start konstrukcji</button>`}</div>` : ''}<div class="sm mut anMsg" data-msg="obliczenia"></div></div>`;
+  const auto = p.ifc?.warianty, reczne = p.warianty && !auto;
+  if (k === 'warianty') return `<div class="karta blok"><div class="nz">Warianty i koszty</div><div class="op">Technologia ścian, ogrzewanie, wentylacja, okna, dach, fotowoltaika – koszt i czas budowy, koszty użytkowania, EP i ślad węglowy. Ilości liczone z modelu IFC.</div>
+    <div class="st">${auto ? 'Włączone – ilości liczą się same z każdego nowego eksportu IFC.' : reczne ? 'Przygotowane ręcznie (dane projektu w repozytorium).' : p.ifc ? 'Wyłączone.' : 'Potrzebny model z eksportu IFC (000_IFC_EXP).'}</div>
+    <div class="row" style="margin-top:10px">${p.warianty ? `<a class="btn" href="${baza}/warianty">Pokaż warianty</a>` : ''}${auto ? '<button class="btn ghost" data-war="wylacz">Wyłącz</button>' : !p.warianty && p.ifc ? '<button class="btn" data-war="start" data-cel="warianty">Oblicz warianty i koszty</button>' : ''}</div><div class="sm mut anMsg" data-msg="warianty"></div></div>`;
+  return `<div class="karta blok"><div class="nz">Przedmiar i kosztorys</div><div class="op">Przedmiar robót z modelu i kosztorys szacunkowy wg cennika robót dla wybranego wariantu – 18 działów, PDF i CSV.</div>
+    <div class="st">${p.warianty ? 'Gotowy – liczony na żądanie dla wybranego wariantu.' : 'Liczy się z wariantów i kosztów projektu.'}</div>
+    <div class="row" style="margin-top:10px">${p.warianty ? `<a class="btn" href="${baza}/kosztorys">Otwórz przedmiar i kosztorys</a>` : p.ifc ? '<button class="btn" data-war="start" data-cel="kosztorys">Oblicz warianty, potem przedmiar</button>' : ''}</div><div class="sm mut anMsg" data-msg="kosztorys"></div></div>`;
+}
+function podepnijAnalizy(p) {
+  const baza = `#/projekt/${encodeURIComponent(p.numer)}`, wszystkie = () => document.querySelectorAll('[data-kon],[data-war]');
+  const idz = h => { if (location.hash === h) trasa(); else location.hash = h; };
+  const msg = (b, t) => { const m = b.closest('.karta').querySelector('.anMsg'); if (m) m.textContent = t; };
+  const wyslij = async (b, body, ok) => {
+    wszystkie().forEach(x => x.disabled = true);
+    try { const r = await fetch('/api/dane', { method: 'POST', headers: { 'content-type': 'application/json', 'x-dostep': xDostep() }, body: JSON.stringify(body) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.blad || 'Błąd'); await wczytajListe(); wczytaj.nr = null; ok(j); }
+    catch (e) { msg(b, e.message); wszystkie().forEach(x => x.disabled = false); }
+  };
+  document.querySelectorAll('[data-kon]').forEach(b => b.onclick = () => { msg(b, b.dataset.kon === 'wylacz' ? 'Wyłączam…' : 'Liczę… (do kilkunastu sekund)');
+    wyslij(b, { akcja: 'konstrukcja', numer: p.numer, wlacz: b.dataset.kon !== 'wylacz' }, j => { if (j.wlaczona) idz(`${baza}/konstrukcja/obliczenia`); else trasa(); }); });
+  document.querySelectorAll('[data-war]').forEach(b => b.onclick = () => { msg(b, b.dataset.war === 'wylacz' ? 'Wyłączam…' : 'Liczę ilości z modelu…');
+    wyslij(b, { akcja: 'warianty', numer: p.numer, wlacz: b.dataset.war !== 'wylacz' }, j => { if (j.wlaczone) idz(`${baza}/${b.dataset.cel || 'warianty'}`); else trasa(); }); });
+}
+function startAnalizy(p, k) {
+  zamknieta(`<div id="pChipy"></div><h2>${esc(p.numer)} ${esc(p.nazwa)} – ${esc(ANALIZY[k])}</h2><p class="lead">Ta analiza nie jest jeszcze liczona dla projektu. Uruchom ją przyciskiem – potem liczy się sama z każdego nowego eksportu IFC.</p><div class="karty">${kartaAnalizy(p, k)}</div>`);
+  chipyProjektu('pChipy', p, k); podepnijAnalizy(p);
 }
 const tysZl = v => Math.round(v / 1000).toLocaleString('pl-PL') + ' tys. zł';
 
@@ -200,18 +237,19 @@ async function edytujCennik(el) {
   };
   rysuj();
 }
-function rysujKosztorys(proj) {
+function rysujKosztorys(proj, jeden = false) {
   if (!proj.length) { zamknieta('<h2>Przedmiar i kosztorys</h2><p class="mut">Brak projektu z przygotowanym modelem i wariantami.</p>'); return; }
   const p0 = proj.find(p => p.numer === aktNr) || proj[0];
-  zamknieta(`<h2>Przedmiar i kosztorys szacunkowy</h2>
+  zamknieta(`${jeden ? '<div id="pChipy"></div>' : ''}<h2>${jeden ? `${esc(p0.numer)} ${esc(p0.nazwa)} – przedmiar i kosztorys` : 'Przedmiar i kosztorys szacunkowy'}</h2>
     <p class="lead">Przedmiar robót z modelu BIM i kosztorys wg cennika robót dla wybranego wariantu. Liczony na żądanie.</p>
     <div class="card"><div class="row" style="align-items:flex-end;gap:12px">
-      <label class="ks-pole">Projekt<select id="ksProj">${proj.map(p => `<option value="${esc(p.numer)}"${p === p0 ? ' selected' : ''}>${esc(p.numer)} · ${esc(p.nazwa)}</option>`).join('')}</select></label>
+      <label class="ks-pole"${jeden ? ' style="display:none"' : ''}>Projekt<select id="ksProj">${proj.map(p => `<option value="${esc(p.numer)}"${p === p0 ? ' selected' : ''}>${esc(p.numer)} · ${esc(p.nazwa)}</option>`).join('')}</select></label>
       <label class="ks-pole">Wariant<select id="ksWar"></select></label>
       <button class="btn" id="ksLicz">Policz przedmiar i kosztorys</button></div></div>
     <div id="ksWynik"></div>
     <div class="card cn"><div class="row" style="align-items:center;gap:12px"><b>Cennik robót</b><span class="sm mut">ceny netto (materiał + robocizna), z nich liczą się kosztorys i porównania konstrukcji</span><button class="btn ghost" id="cnOtworz">Edytuj ceny</button></div><div id="cnTab"></div></div>`);
   document.getElementById('cnOtworz').onclick = () => edytujCennik(document.getElementById('cnTab'));
+  if (jeden) chipyProjektu('pChipy', p0, 'kosztorys');
   const sp = document.getElementById('ksProj'), sw = document.getElementById('ksWar');
   let D = null;
   const warianty = async () => {
@@ -404,6 +442,8 @@ async function trasa() {
     await wczytaj({ ...p.branze.architektura, numer: p.numer, nazwa: p.nazwa, technologia: p.technologia, klucz: p.numer + '/architektura' }); resize();
     if (!petlaStart) { petlaStart = true; petla(); }
     const D = await dane(p.warianty);
+    ROLE = D.role ? { zew: new Set(D.role.zew), dz: new Set(D.role.dz), dach: new Set(D.role.dach) } : null;
+    if (D.automat && p.dostep === 'admin') document.getElementById('wkNaglowek').insertAdjacentHTML('beforeend', `<div class="wk-auto sm">Ilości policzone z modelu ${esc(p.ifc?.plik || '')}: obrys ${pl(D.ilosci.obrys_m2, 1)} m², obwód ${pl(D.ilosci.obwod_m, 1)} m, ${D.ilosci.kondygnacje} kond., pow. ogrzewana ${pl(D.ilosci.A_f_projekt_m2, 1)} m², okna ${D.ilosci.okna.length}, dach ${pl(D.ilosci.A_dach_m2, 1)} m². Kalkulator liczy na prostokącie o tym samym polu i obwodzie.${(D.uwagi || []).map(u => `<div class="zal">⚠ ${esc(u)}</div>`).join('')}</div>`);
     panelWarianty(document.getElementById('wkPanel'), D, { nr: p.numer, phi: powZapisane(p.numer)?.phi ?? 0, demo: p.dostep === 'demo', onZmiana: (W, sel) => zabarw(W, sel) });
   };
   if (zak === 'start') {
@@ -437,26 +477,15 @@ async function trasa() {
   ustawAkt(p.numer);
   if (!br) {
     zamknieta(`<div id="pChipy"></div><h2>${esc(p.numer)} ${esc(p.nazwa)}</h2><p class="lead">${esc([p.temat, p.miejsce, p.data].filter(Boolean).join(' · '))}</p>
-      <div class="karty">${Object.entries(BR).map(([k, n]) => { const b = p.branze?.[k] || {};
+      <h3 class="anH">Branże</h3><div class="karty">${Object.entries(BR).map(([k, n]) => { const b = p.branze?.[k] || {};
         return `<a class="karta${b.model || b.opis ? '' : ' off'}" href="#/${zak}/${encodeURIComponent(p.numer)}/${k}${b.model ? '' : '/pab'}"><div class="nz">${n}</div><div class="op">${esc(b.status || 'W przygotowaniu')}</div><div class="st">${b.model ? 'model 3D · ' : ''}opis PAB · opis PT</div></a>`; }).join('')}
-      ${p.ifc ? `<div class="karta blok"><div class="nz">Obliczenia konstrukcji</div><div class="op">Wstępne obliczenia statyczne z modelu: stropy, wieńce, nadproża i belki – od góry do dołu, z zestawieniem obciążeń i kolorami wykorzystania.</div>
-        <div class="st">${p.ifc.konstrukcja ? esc(p.branze?.konstrukcja?.status || 'Włączone') : 'Wyłączone – w tym projekcie nic się nie liczy.'}</div>
-        <div class="row" style="margin-top:10px">${p.ifc.konstrukcja ? `<a class="btn" href="#/${zak}/${encodeURIComponent(p.numer)}/konstrukcja/obliczenia">Pokaż obliczenia</a><button class="btn ghost" data-kon="przelicz">Przelicz</button><button class="btn ghost" data-kon="wylacz">Wyłącz</button>` : `<button class="btn" data-kon="start">Start – licz konstrukcję</button>`}</div><div class="st" id="konMsg"></div></div>` : ''}
-      ${p.warianty ? `<a class="karta" href="#/${zak}/${encodeURIComponent(p.numer)}/warianty"><div class="nz">Warianty i koszty</div><div class="op">Technologia, ogrzewanie, wentylacja, okna, dach, fotowoltaika – koszt i czas budowy, użytkowanie, EP.</div></a>` : ''}</div>`);
-    chipyProjektu('pChipy', p, null);
-    document.querySelectorAll('[data-kon]').forEach(b => b.onclick = async () => {
-      const msg = document.getElementById('konMsg'); msg.textContent = b.dataset.kon === 'wylacz' ? 'Wyłączam…' : 'Liczę… (do kilkunastu sekund)';
-      document.querySelectorAll('[data-kon]').forEach(x => x.disabled = true);
-      try {
-        const r = await fetch('/api/dane', { method: 'POST', headers: { 'content-type': 'application/json', 'x-dostep': xDostep() }, body: JSON.stringify({ akcja: 'konstrukcja', numer: p.numer, wlacz: b.dataset.kon !== 'wylacz' }) });
-        const j = await r.json(); if (!r.ok) throw new Error(j.blad || 'Błąd');
-        await wczytajListe(); wczytaj.nr = null;
-        if (j.wlaczona) location.hash = `#/${zak}/${encodeURIComponent(p.numer)}/konstrukcja/obliczenia`; else trasa();
-      } catch (e) { msg.textContent = e.message; document.querySelectorAll('[data-kon]').forEach(x => x.disabled = false); }
-    });
+      </div><h3 class="anH">Analizy i obliczenia</h3><div class="karty">${Object.keys(ANALIZY).map(k => kartaAnalizy(p, k)).join('')}</div>`);
+    chipyProjektu('pChipy', p, null); podepnijAnalizy(p);
     return;
   }
-  if (br === 'warianty') { chipyProjektu('mChipy', p, 'warianty'); await pokazWarianty(p, ''); return; }
+  if (br === 'obliczenia') { if (p.branze?.konstrukcja?.obliczenia) location.replace(`#/projekt/${encodeURIComponent(p.numer)}/konstrukcja/obliczenia`); else startAnalizy(p, 'obliczenia'); return; }
+  if (br === 'warianty') { if (!p.warianty || !p.branze?.architektura?.model) { startAnalizy(p, 'warianty'); return; } chipyProjektu('mChipy', p, 'warianty'); await pokazWarianty(p, ''); return; }
+  if (br === 'kosztorys') { if (!p.warianty) { startAnalizy(p, 'kosztorys'); return; } rysujKosztorys([p], true); return; }
   const b = p.branze?.[br] || {};
   if (pod === 'obliczenia' && b.obliczenia) { await pokazObliczenia(p, b); return; }
   if (ETAPY[pod] || pod === 'opis') { const et = ETAPY[pod] ? pod : 'pt'; chipyProjektu('oChipy', p, br, et); await pokazOpis(p, br, b, et); return; }
@@ -997,10 +1026,12 @@ function etykietyStron(nr) {
 }
 
 // kolory wariantów w 3D: ściany zewnętrzne, elewacja, działowe, dach
+let ROLE = null;                            // elementy modelu przypisane do ścian zewn. / działowych / dachu (warianty liczone automatycznie)
 function zabarw(W) {
   for (const m of siatki) {
     const e = m.userData, t = e.typ || '';
-    const rola = t.includes('SZ2') || e.kat === 'panel' ? 'zew' : t.includes('SW2') ? 'dz' : t.includes('D1_poszycie') ? 'dach' : null;
+    const rola = ROLE ? (ROLE.zew.has(e.id) ? 'zew' : ROLE.dz.has(e.id) ? 'dz' : ROLE.dach.has(e.id) ? 'dach' : null)
+      : t.includes('SZ2') || e.kat === 'panel' ? 'zew' : t.includes('SW2') ? 'dz' : t.includes('D1_poszycie') ? 'dach' : null;
     if (!rola) continue;
     m.userData._kol ??= m.material.color.getHex();
     let k = m.userData._kol;

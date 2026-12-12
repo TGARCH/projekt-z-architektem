@@ -70,6 +70,16 @@ Numeracji pozycji nie nadajesz – robi się sama.
   projekcie i wchodzi do obliczeń – zmienia też obciążenia elementów pod nim. „Cofnij zamiennik” wraca do modelu.
   Nowy eksport modelu kasuje zamienniki (liczy się już poprawiony model).
 
+## Analizy projektu: konstrukcja, warianty i koszty, przedmiar i kosztorys
+Na karcie projektu pod branżami są trzy analizy, każda włączana przyciskiem **Oblicz** i liczona potem sama z każdego nowego eksportu IFC:
+- **Konstrukcja – obliczenia** (jak wyżej).
+- **Warianty i koszty** – ilości z modelu: obrys i ściany zewnętrzne (rzut ścian każdej kondygnacji), okna i drzwi w ścianach
+  zewnętrznych, ściany działowe do 16 cm, połacie dachu, pomieszczenia ogrzewane (bez nieużytkowych, garażu, tarasów),
+  wywiew z nazw pomieszczeń (kuchnia, łazienka, WC, pralnia, spiżarnia/garderoba). Kalkulator liczy na prostokącie o tym samym
+  polu i obwodzie co obrys. Ściany zewnętrzne w projekcie dobierane z materiału (drewno → prefabrykat, beton komórkowy, ceramika).
+- **Przedmiar i kosztorys** – z wariantów i cennika robót, dla wybranego wariantu (PDF, CSV).
+Żeby liczyło się dobrze: zamknięty obrys ścian (ściany połączone), eksport pomieszczeń z nazwami, okna i drzwi wstawione w ściany.
+
 ## Założenia domyślne
 Katowice: śnieg strefa 2, sk = 0,9 kN/m², μ = 0,8; wykończenie stropu 1,5; ścianki działowe 0,8; użytkowe 2,0 kN/m² (kat. A);
 warstwy stropodachu 1,2 kN/m²; szerokość zbierania na belki 2,5 m; stal B500SP; wymiarowanie uproszczone wg PN-EN 1992-1-1.

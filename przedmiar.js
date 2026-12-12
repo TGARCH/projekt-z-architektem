@@ -22,11 +22,12 @@ export function przedmiar(D, model, sel, par, C) {
   const E = model.elementy, typ = re => E.filter(e => re.test(e.typ || ''));
   const dl = re => typ(re).reduce((s, e) => s + (e.wymiary?.['Długość'] || 0) / 100, 0);
   const pow = re => typ(re).reduce((s, e) => s + (e.wymiary?.['Powierzchnia'] || 0), 0);
-  const parter = model.pomieszczenia.filter(p => !/nieużytk/i.test(p.uzytkowanie || '') && p.kondygnacja === (model.pomieszczenia[0]?.kondygnacja));
-  const Af = parter.reduce((s, p) => s + p.powierzchnia, 0);
+  // pomieszczenia ogrzewane wszystkich kondygnacji (bez nieużytkowych, garażu, tarasów); bez pomieszczeń w modelu – powierzchnia z wariantów
+  const parter = (model.pomieszczenia || []).filter(p => !/nieużytk|nieuzytk|gara[zż]|taras|balkon|loggi|strych|wiata/i.test((p.uzytkowanie || '') + ' ' + (p.nazwa || '')));
+  const Af = parter.reduce((s, p) => s + p.powierzchnia, 0) || Q.A_f_projekt_m2;
   const otw = [...Q.okna, ...Q.drzwi_zew], obwOkien = Q.okna.reduce((s, x) => s + 2 * (x.szer_m + x.wys_m), 0), szerOkien = Q.okna.reduce((s, x) => s + x.szer_m, 0);
   const mur = o.sciany_zew.murowana, f = (v, d = 2) => (+v).toLocaleString('pl-PL', { maximumFractionDigits: d });
-  const drzwiWew = E.filter(e => e.kat === 'drzwi' && !/wejściowe/i.test(e.typ)).length;
+  const drzwiWew = Math.max(0, E.filter(e => e.kat === 'drzwi' && e.etap !== 'wyburzony').length - Q.drzwi_zew.length);
   const szt = re => typ(re).length;
 
   // 01–02
@@ -49,7 +50,7 @@ export function przedmiar(D, model, sel, par, C) {
   const dEPS = { PG_EPS12: 12, PG_EPS15: 15, PG_EPS20: 20 }[o.podloga.id] || 15, cE = cen('Ocieplenie podłogi na gruncie EPS 100 gr. 15 cm');
   if (cE) dodaj(3, `Ocieplenie podłogi na gruncie EPS 100 gr. ${dEPS} cm`, Aw, 'pow. wewnątrz ścian', { ...cE, mat: Math.round(cE.mat * dEPS / 15), uw: 'cena materiału przeliczona z 15 cm' });
   // 04
-  if (o.sciany_zew.id === 'WOODCORE') dodaj(4, 'Ściany zewnętrzne – system prefabrykowany Wood-core', W.Asc, `obwód ${f(Pz)} × ${f(h)} − otwory`, { j: 'm2', mat: 380, rob: 170, uw: 'założenie – cena z oferty producenta' });
+  if (o.sciany_zew.id === 'WOODCORE') dodaj(4, 'Ściany zewnętrzne – system prefabrykowany drewniany (Wood-core)', W.Asc, `obwód ${f(Pz)} × ${f(h)} − otwory`, { j: 'm2', mat: 380, rob: 170, uw: 'założenie – cena z oferty producenta' });
   else if (/^SZ_BK/.test(o.sciany_zew.id)) dodaj(4, 'Ściany nośne z betonu komórkowego 24 cm', W.Asc, `obwód ${f(Pz)} × ${f(h)} − otwory`);
   else dodaj(4, 'Ściany nośne z pustaków ceramicznych 25 cm', W.Asc, `obwód ${f(Pz)} × ${f(h)} − otwory`);
   if (mur) {
@@ -85,7 +86,7 @@ export function przedmiar(D, model, sel, par, C) {
   dodaj(8, 'Ocieplenie cokołu XPS + tynk mozaikowy', Pz * 0.5, `obwód ${f(Pz)} × 0,50`);
   dodaj(8, 'Rusztowanie elewacyjne (montaż + demontaż + najem 1 mc)', Pz * (h + 1.5), `obwód × (${f(h)} + 1,50)`);
   // 09 – ściany wewnętrzne pomieszczeń: Σ obwód × wysokość
-  const Asw = parter.reduce((s, p) => s + (p.obwod || 0) * (p.wysokosc || hp), 0) - W.Aok - drzwiWew * 2 * 0.8 * 2.06;
+  const Asw = (parter.length ? parter.reduce((s, p) => s + (p.obwod || 0) * (p.wysokosc || hp), 0) : (W.Asc + W.Aok) * 0.9 + 2 * Q.A_dzialowe_m2) - W.Aok - drzwiWew * 2 * 0.8 * 2.06;
   if (mur) dodaj(9, 'Tynk gipsowy maszynowy', Asw, 'Σ obwód pomieszczeń × wysokość − otwory');
   else dodaj(9, 'Gładź gipsowa 2-krotna ze szlifowaniem', Asw, 'Σ obwód pomieszczeń × wysokość − otwory');
   dodaj(9, 'Sufit podwieszany g-k na ruszcie', Af, 'pow. pomieszczeń');
