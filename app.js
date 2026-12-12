@@ -597,13 +597,13 @@ const SYSTEMY = C => [
   { id: 'teriva', nazwa: 'Gęstożebrowy (np. Teriva)', grub: [0.24, 0.30, 0.34], ciez: t => ({ 0.24: 2.85, 0.30: 3.45, 0.34: 3.9 })[t] ?? t * 12, zebrowa: true,
     cena: t => (cena(C, /gęstożebrowy/i) ?? 280) * (t > 0.3 ? 1.15 : t > 0.24 ? 1.08 : 1), uw: 'ciężar i nośność orientacyjne – sprawdzić w tablicy producenta' },
   { id: 'hc', nazwa: 'Kanałowy (HC / SP)', grub: [0.15, 0.20, 0.265, 0.32], ciez: t => ({ 0.15: 2.4, 0.2: 2.75, 0.265: 3.7, 0.32: 4.2 })[t] ?? t * 13, hc: true,
-    cena: t => 330 * (t > 0.25 ? 1.2 : 1), uw: 'cena – założenie (brak w cenniku); dobór z tablic producenta, montaż dźwigiem' },
+    cena: t => 380 * (t > 0.25 ? 1.2 : 1), uw: 'cena – założenie (brak w cenniku): płyty żelbetowe prefabrykowane ok. 220–450 zł/m² (Murator, 02.2026) + dźwig 250–500 zł/h; dobór z tablic producenta, montaż dźwigiem' },
   { id: 'smart', nazwa: 'Smart (panele strunobetonowe 60 cm)', grub: [0.15, 0.20], ciez: t => ({ 0.15: 2.5, 0.2: 3.0 })[t] ?? t * 15,
     lmax: t => ({ 0.15: 8.1, 0.2: 9.3 })[t] ?? t * 46,
-    cena: t => 230 * (t > 0.16 ? 1.1 : 1), uw: 'rozpiętość maks. i ciężar wg danych producenta (np. Konbet 15/60 – 8,1 m, 20/60 – 9,3 m) przy lekkim obciążeniu; bez stemplowania i nadbetonu, montaż HDS ok. 2 h/100 m²; cena – założenie, dobór z tablic producenta' },
+    cena: t => 360 * (t > 0.16 ? 1.1 : 1), uw: 'rozpiętość maks. i ciężar wg danych producenta (np. Konbet 15/60 – 8,1 m, 20/60 – 9,3 m) przy lekkim obciążeniu; bez stemplowania i nadbetonu, montaż HDS ok. 2 h/100 m²; cena: płyty ok. 250–350 zł/m² (Murator, 02.2026) + montaż, dźwig/HDS i zalanie zamków – ok. 360 zł/m², do potwierdzenia ofertą' },
   { id: 'rector', nazwa: 'Rector (Rectolight – belki sprężone + lekkie pustaki)', grub: [0.16, 0.20, 0.24, 0.28, 0.32], ciez: t => 1.9 + (t - 0.16) * 7.5,
     lmax: t => ({ 0.16: 5.0, 0.2: 6.3, 0.24: 7.4, 0.28: 8.4, 0.32: 9.5 })[t] ?? t * 30,
-    cena: t => 240 * (0.85 + 0.15 * t / 0.2), uw: 'gęstożebrowy z belkami sprężonymi, nadbeton ok. 4 cm, zwykle 0–1 podpora montażowa; rozpiętości i ciężar orientacyjne (system do ok. 10 m) – dobór z tablic Rector; cena – założenie' },
+    cena: t => 310 * (0.85 + 0.15 * t / 0.2), uw: 'gęstożebrowy z belkami sprężonymi, nadbeton ok. 4 cm, zwykle 0–1 podpora montażowa; rozpiętości i ciężar orientacyjne (system do ok. 10 m) – dobór z tablic Rector; cena – założenie jak strop gęstożebrowy (ok. 280–340 zł/m² z robocizną, kb.pl 2025), do potwierdzenia ofertą' },
 ];
 function prefWyk(S, t, leff, qk) {                // systemy prefabrykowane: rozpiętość graniczna z tablic producenta, maleje z obciążeniem
   const lmax = S.lmax(t) * Math.min(1, 3 / Math.max(qk, 1)) ** 0.25;   // tablice podają maks. rozpiętość przy lekkim obciążeniu (~3 kN/m²)
