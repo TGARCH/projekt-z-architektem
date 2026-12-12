@@ -432,16 +432,35 @@ async function trasa() {
 // ---------- obliczenia wstępne konstrukcji: kolory wykorzystania jak w grze z kratownicami ----------
 const OBL = { W: null, C: [], nr: '' };          // obliczenia wstępne bieżącego projektu – do klikania w 3D
 const STAN = { zielony: [0x16a34a, '< 70%'], zolty: [0xeab308, '70–100%'], czerwony: [0xdc2626, '> 100% – przeciążony'] };
+const WIDOK = (() => { try { return JSON.parse(localStorage.getItem('pza-widok-kon')) || {}; } catch { return {}; } })();   // tryb kolorów i przezroczystość – zapamiętane w przeglądarce
+function kolorZapasu(w) {                     // gradient: zielony (duży zapas) → żółty (70%) → czerwony (≥ 100%)
+  const h = w >= 100 ? 0 : w >= 70 ? 50 - (w - 70) / 30 * 40 : 140 - w / 70 * 90;
+  return new THREE.Color().setHSL(h / 360, 0.75, w >= 100 ? 0.45 : 0.42).getHex();
+}
 function kolorujWykorzystanie(W) {
   if (!W) return;
+  const zapas = WIDOK.tryb === 'zapas', przezr = !!WIDOK.przezr;
+  const bez = WIDOK.tryb === 'brak';
   for (const m of siatki) {
-    const st = W.stany?.[m.userData.id];
-    m.userData._kol ??= m.material.color.getHex();
-    if (st) { m.material.color.setHex(STAN[st][0]); m.material.opacity = 1; m.material.transparent = false; m.material.depthWrite = true; }
-    else if (['sciana', 'strop', 'dach', 'okno', 'drzwi', 'wyposazenie', 'pomieszczenie', 'teren', 'inne'].includes(m.userData.kat)) { m.material.transparent = true; m.material.opacity = .18; m.material.depthWrite = false; }
+    const st = W.stany?.[m.userData.id], w = W.wyki?.[m.userData.id], M = m.material;
+    m.userData._kol ??= M.color.getHex(); m.userData._mat ??= { transparent: M.transparent, opacity: M.opacity, depthWrite: M.depthWrite };
+    if (bez) { M.color.setHex(st && m === wybrany ? STAN[st][0] : m.userData._kol); Object.assign(M, m.userData._mat); }   // kolory wyłączone: model jak w architekturze, kolor tylko klikniętego
+    else if (st) {
+      m.material.color.setHex(zapas && w != null ? kolorZapasu(w) : STAN[st][0]);
+      Object.assign(m.material, przezr ? { transparent: true, opacity: 0.45, depthWrite: false } : { transparent: false, opacity: 1, depthWrite: true });
+    } else if (['sciana', 'strop', 'dach', 'okno', 'drzwi', 'wyposazenie', 'pomieszczenie', 'teren', 'inne'].includes(m.userData.kat)) { m.material.transparent = true; m.material.opacity = .18; m.material.depthWrite = false; }
     m.material.needsUpdate = true;
   }
-  document.getElementById('wkNaglowek').innerHTML = `<div class="legKon">${Object.entries(STAN).map(([k, [c, t]]) => `<span><i style="background:#${c.toString(16).padStart(6, '0')}"></i>${t}</span>`).join('')} <span class="mut sm">wykorzystanie nośności / ugięcia · kliknij element, żeby zobaczyć jego obliczenia</span></div>`;
+  const leg = bez ? '<span class="mut sm">kolory wyłączone – kolor pokazuje się na klikniętym elemencie</span>' : zapas ? `<span class="grad"><i></i>0% · zapas nośności · 70% · 100%+</span>` : Object.entries(STAN).map(([k, [c, t]]) => `<span><i style="background:#${c.toString(16).padStart(6, '0')}"></i>${t}</span>`).join('');
+  const h = document.getElementById('wkNaglowek');
+  h.innerHTML = `<div class="legKon">${leg}
+    <button class="chip${zapas || bez ? '' : ' on'}" data-tryb="sygnal">sygnalizacja</button><button class="chip${zapas ? ' on' : ''}" data-tryb="zapas">zapasy nośności</button>
+    <button class="chip${bez ? ' on' : ''}" data-tryb="brak">bez kolorów</button>
+    <button class="chip${przezr ? ' on' : ''}" data-przezr${bez ? ' disabled' : ''}>przezroczyste</button>
+    <span class="mut sm">kliknij element, żeby zobaczyć jego obliczenia</span></div>`;
+  const zapisz = () => { try { localStorage.setItem('pza-widok-kon', JSON.stringify(WIDOK)); } catch { } kolorujWykorzystanie(W); };
+  h.querySelectorAll('[data-tryb]').forEach(b => b.onclick = () => { WIDOK.tryb = b.dataset.tryb; zapisz(); });
+  h.querySelector('[data-przezr]').onclick = () => { WIDOK.przezr = !WIDOK.przezr; zapisz(); };
 }
 const pl = (x, d = 2) => x == null ? '' : Number(x).toLocaleString('pl-PL', { minimumFractionDigits: d, maximumFractionDigits: d });
 const plTxt = t => String(t).replace(/(\d)\.(\d)/g, (m, a, b, i, s) => /POZ\.[\d.]*$/.test(s.slice(0, i + 1)) ? m : a + ',' + b);   // przecinek dziesiętny, bez numerów pozycji
@@ -810,7 +829,7 @@ function zaznacz(o) {
   if (wybrany) wybrany.material.emissive?.setHex(0);
   wybrany = o || null;
   const d = document.getElementById('element');
-  if (!o) { d.className = 'element pusty'; d.textContent = 'Kliknij element w modelu.'; return; }
+  if (!o) { if (OBL.W && WIDOK.tryb === 'brak') kolorujWykorzystanie(OBL.W); d.className = 'element pusty'; d.textContent = 'Kliknij element w modelu.'; return; }
   o.material.emissive?.setHex(0x7c2d12);
   const e = o.userData, [mn, mx] = e.bbox;
   const wiersze = Object.entries(e.wymiary || {}).filter(([, v]) => typeof v === 'number')
@@ -819,6 +838,7 @@ function zaznacz(o) {
   d.innerHTML = `<h4>${e.komentarz}</h4><div>${e.typ ?? ''}${e.material ? ' · ' + e.material : ''}</div>
     <table><tr><td>Klasa</td><td>${esc(String(e.ifc || "").replace(/^Ifc/, ""))}</td></tr>
     <tr><td>Rzędne (lokalnie)</td><td>${zl(mn[2], 2)} – ${zl(mx[2], 2)} m</td></tr>${e.pomieszczenie ? `<tr><td>Pomieszczenie</td><td>${esc(e.pomieszczenie)}</td></tr>` : ''}${e.kat === 'elektryka' ? `<tr><td>Wysokość montażu</td><td>${e.wys_montazu != null ? zl(e.wys_montazu, 2) + ' m' : '–'}</td></tr><tr><td>Obwód / Panel</td><td>${esc(e.obwod || '–')} / ${esc(e.panel || '–')}</td></tr>` : ''}${wiersze}</table>`;
+  if (OBL.W && WIDOK.tryb === 'brak') kolorujWykorzystanie(OBL.W);
   // obliczenia wstępne konstrukcji: pozycja klikniętego elementu
   const q = OBL.W?.pozycje.flatMap(P => P.pod).find(x => (x.elementy || []).includes(e.id));
   if (q) {

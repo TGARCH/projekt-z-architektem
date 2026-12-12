@@ -222,7 +222,7 @@ def policz_belki(pb, nr, podp, uwagi, Z, obciazenie, z_spod, wszystkie, start=No
         bez_wl = [w for w in Tb['wiersze'] if not w['opis'].startswith('Ciężar własny')]
         belka = dict(L=r(L), leff=r(leff), b=r(B, 3), h=r(H, 3), mat=mat, rodz=rodz,
                      qd=r(sum(w['obl'] for w in bez_wl)), qk=r(sum(w['char'] for w in bez_wl))) if mat in ('beton', 'drewno') else None
-        podp.append(dict(nr=f'POZ.{nr}.{k}', nazwa=tytul, elementy=[b['id'] for b in gr], obciazenia=Tb, ok=bool(wyn.get('ok')), wyk=wyk, stan=stan, stany=stany_el, belka=belka,
+        podp.append(dict(nr=f'POZ.{nr}.{k}', nazwa=tytul, elementy=[b['id'] for b in gr], obciazenia=Tb, ok=bool(wyn.get('ok')), wyk=wyk, stan=stan, stany=stany_el, wyki={i: r(v[6], 0) for i, v in wyniki.items()}, belka=belka,
                          schemat=dict(typ='belka swobodnie podparta', leff=r(leff), qd=Tb['suma_obl']), wymiarowanie=wyn, wyniki=linie, przyjeto=przyj))
 
 
@@ -591,6 +591,8 @@ def oblicz(model, zalozenia=None):
     opis = opis_konstrukcji(model, Z, pozycje, uwagi)
     stany = {i: st for P in pozycje for q in P['pod'] for i, st in (q.get('stany') or {}).items()}
     przec = [i for i, st in stany.items() if st == 'czerwony']
+    wyki = {i: w for P in pozycje for q in P['pod'] for i in (q.get('stany') or {})
+            for w in [(q.get('wyki') or {}).get(i, q.get('wyk'))] if w is not None}
     return dict(data=datetime.now(timezone.utc).isoformat(timespec='seconds'), zrodlo=model.get('zrodlo'),
-                zalozenia=Z, pozycje=pozycje, uwagi=uwagi, opis=opis, przeciazone=przec, stany=stany, progi=dict(zielony='< 70%', zolty='70–100%', czerwony='> 100% – przeciążony'),
+                zalozenia=Z, pozycje=pozycje, uwagi=uwagi, opis=opis, przeciazone=przec, stany=stany, wyki=wyki, progi=dict(zielony='< 70%', zolty='70–100%', czerwony='> 100% – przeciążony'),
                 zastrzezenie='Obliczenia wstępne, koncepcyjne – do weryfikacji przez konstruktora. Nie zastępują projektu konstrukcji.')

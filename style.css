@@ -332,3 +332,5 @@ body.naStarcie .wrap{padding-top:0}
 .opisK h4{margin:12px 0 4px;font-size:14px}.opisK p{margin:0 0 6px;font-size:13.5px;line-height:1.5}
 @media print{body.drukObl .chipy,body.drukObl .legenda,body.drukObl .oblPas,body.drukObl .zalForm,body.drukObl .sysStr,body.drukObl .legKon .chip,body.drukObl .parts,body.drukObl header.top,body.drukObl footer{display:none!important}
 body.drukObl #opisWidok .lead{display:block!important}body.drukObl .poz{break-inside:avoid}body.drukObl .opisK{border:0;padding:0}body.drukObl summary{list-style:none}}
+.legKon .chip{padding:2px 10px;font-size:12px}.legKon .chip.on{background:var(--ink,#111);color:#fff}
+.legKon .grad i{display:inline-block;width:90px;height:10px;border-radius:5px;vertical-align:middle;margin-right:6px;background:linear-gradient(90deg,hsl(140,75%,42%),hsl(50,75%,42%) 70%,hsl(10,75%,42%) 99%,hsl(0,75%,45%))}
