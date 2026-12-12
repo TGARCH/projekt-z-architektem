@@ -447,6 +447,7 @@ def cpe_polaci(alfa):
 def nazwa_wiezby(e):
     """Element więźby opisany w modelu (nazwa typu albo Komentarze): murłata / płatew / kalenica / jętka / kleszcze / słupek."""
     t = ((e.get('typ') or '') + ' ' + (e.get('komentarz') or '')).lower()
+    if re.search(r'mur\w?[łl]at', t): return 'murłata'                        # też literówki typu „murułata”
     for k, n in (('murł', 'murłata'), ('murl', 'murłata'), ('kalenic', 'płatew kalenicowa'), ('płatw', 'płatew'), ('platw', 'płatew'), ('płatew', 'płatew'), ('platew', 'płatew'),
                  ('jętk', 'jętka'), ('jetk', 'jętka'), ('klesz', 'kleszcze'), ('miecz', 'miecz'), ('słupek', 'słupek'), ('slupek', 'słupek')):
         if k in t: return n
@@ -626,9 +627,47 @@ def oblicz(model, zalozenia=None, zmiany=None):
     stropy = [e for e in stropy if not jest_wieniec(e)]
     dachy = [e for e in E if e['kat'] == 'dach' and e.get('bbox')]
     belki = [e for e in E if e['kat'] == 'belka' and e.get('bbox')]
-    sciany = [e for e in E if e['kat'] == 'sciana' and e.get('bbox')]
     uwagi, uzyte, uzyte_w = [], set(), set()
+    # ściany z samej izolacji (ocieplenie modelowane osobną ścianą przy murze istniejącym) – nie niosą niczego
+    def izolacja(w):
+        ws = w.get('warstwy') or []
+        if ws: return all(ciezar_warstwy(m) <= 1.5 for m, _ in ws)
+        return bool(re.search(r'\b(eps|xps|wełn|welna|styropian|izolac|ocieplen)', (w.get('typ') or '').lower()))
+    sciany_wszystkie = [e for e in E if e['kat'] == 'sciana' and e.get('bbox')]
+    sciany = [w for w in sciany_wszystkie if not izolacja(w)]
+    if len(sciany) < len(sciany_wszystkie):
+        uwagi.append(f'{len(sciany_wszystkie) - len(sciany)} ścian z samej izolacji (ocieplenie modelowane osobno) pominięto w obliczeniach – nie przenoszą obciążeń.')
+    # warstwy stropu modelowane osobno (np. nowa posadzka z ociepleniem na stropie istniejącym): bez warstwy nośnej,
+    # leżą na innym stropie albo są do niego podwieszone → ich ciężar dochodzi do tamtego stropu, same nie są liczone jako płyty
+    nosny = lambda s: not s.get('warstwy') or any(ciezar_warstwy(m) >= 20 and g >= 0.04 for m, g in s['warstwy'])
+    def ciezar_el(s):
+        return sum(g * ciezar_warstwy(m) for m, g in (s.get('warstwy') or [])) or wymiary(s)[2] * 10
+    DOD = defaultdict(list); bez_nosnej = []
+    for s_ in [s for s in stropy if not nosny(s)]:
+        def pole_wsp(a, b):
+            ox = min(a['bbox'][1][0], b['bbox'][1][0]) - max(a['bbox'][0][0], b['bbox'][0][0])
+            oy = min(a['bbox'][1][1], b['bbox'][1][1]) - max(a['bbox'][0][1], b['bbox'][0][1])
+            return max(0, ox) * max(0, oy)
+        bazy = [b for b in stropy if b is not s_ and nosny(b) and pole_wsp(s_, b) > 0.2 and
+                (abs(s_['bbox'][0][2] - b['bbox'][1][2]) < 0.06 or abs(s_['bbox'][1][2] - b['bbox'][0][2]) < 0.06)]
+        pa = (s_['bbox'][1][0] - s_['bbox'][0][0]) * (s_['bbox'][1][1] - s_['bbox'][0][1])
+        if bazy and sum(pole_wsp(s_, b) for b in bazy) > 0.5 * pa:      # warstwa może leżeć na kilku płytach naraz
+            for b in bazy: DOD[b['id']].append(s_)
+        else: bez_nosnej.append(s_)
+    warstwy_ids = {s['id'] for L in DOD.values() for s in L}
+    if warstwy_ids:
+        uwagi.append(f'{len(warstwy_ids)} warstw stropu modelowanych osobno (np. nowa posadzka z ociepleniem, sufit) doliczono jako obciążenie stropów, na których leżą.')
+    if bez_nosnej:
+        nz = sorted({(s.get('typ') or '').split(':')[-1].strip() for s in bez_nosnej})
+        uwagi.append(f'Stropy bez warstwy nośnej w modelu (np. drewniane – belki nie są zamodelowane, suche jastrychy na legarach) nie są liczone jako płyty: ' + ', '.join(nz[:6]) + '. Belki stropu drewnianego zamodeluj jako ramy konstrukcyjne, żeby je policzyć.')
+    stropy = [s for s in stropy if nosny(s)]
     SKALA_WYM[0] = ustal_skale(belki)
+    # pręty, które nie są belkami zginanymi od stropu/dachu: policzki i podesty schodów, szprosy/słupki fasad, kleszcze, jętki, miecze, słupki więźby
+    nie_belki = [b for b in belki if re.search(r'policzek|stringer|carriage|mullion|szpros|fasad|kurtyn', (b.get('typ') or '').lower())
+                 or nazwa_wiezby(b) in ('kleszcze', 'jętka', 'miecz', 'słupek')]
+    if nie_belki:
+        uwagi.append(f'{len(nie_belki)} prętów pominięto jako belki (kleszcze, jętki, miecze, słupki więźby, elementy schodów i fasad) – pracują osiowo, nie na zginanie od stropu.')
+        belki = [b for b in belki if b not in nie_belki]
     krokwie = [b for b in belki if jest_krokwia(b)]
     belki = [b for b in belki if b not in krokwie]
     podk = policz_krokwie(krokwie, [e for e in sciany + belki], Z, uwagi) if krokwie else []   # przed belkami dachu – płatwie zbierają z krokwi
@@ -692,15 +731,19 @@ def oblicz(model, zalozenia=None, zmiany=None):
         if zm_s:                                                         # zamiennik stropu z porównania: ciężar i grubość systemu
             t = zm_s['t']; g_wl = zm_s['g']; z_warstw = False
             opis_wl = f'{zm_s.get("nazwa", "Strop")} gr. {t*100:.0f} cm – zamiennik [{g_wl:.2f}]'
+        dod = [x for s_ in P['el'] for x in DOD.get(s_['id'], [])]
+        if dod:                                                          # warstwy z modelu zastępują założone wykończenie
+            z_warstw = True; g_dod = max(ciezar_el(x) for x in dod)
+            nazwy_dod = ', '.join(sorted({(x.get('typ') or '').split(':')[-1].strip() for x in dod}))
         uz = uzytkowe_pomieszczenia(E, P['z1'], glowna, Z) if Z.get('uzytkowe_z_pomieszczen', True) else None
         if najwyzszy:
             sn = Z['mi'] * Z['sk']
             T = tabela(([] if z_warstw else [('Warstwy stropodachu (ocieplenie, pokrycie, tynk)', Z['warstwy_stropodachu'], 1.35)]) + [
-                        (opis_wl, g_wl, 1.35),
+                        (opis_wl, g_wl, 1.35)] + ([(f'Warstwy z modelu na stropie: {nazwy_dod}', g_dod, 1.35)] if dod else []) + [
                         (f'Śnieg – strefa {Z["strefa_sniegu"]}, μ = {Z["mi"]}, sk = {Z["sk"]} kN/m²', sn, 1.5)])
         else:
             T = tabela(([] if z_warstw else [('Warstwy wykończeniowe (posadzka, wylewka, tynk)', Z['wykonczenie_stropu'], 1.35)]) + [
-                        (opis_wl, g_wl, 1.35),
+                        (opis_wl, g_wl, 1.35)] + ([(f'Warstwy z modelu na stropie: {nazwy_dod}', g_dod, 1.35)] if dod else []) + [
                         ('Ścianki działowe (obciążenie zastępcze)', Z['sciany_dzialowe'], 1.5),
                         ((f'Obciążenie użytkowe – {uz[1]} (pom. {uz[2]})' if uz else 'Obciążenie użytkowe – kat. A' + (' (brak pomieszczeń nad stropem w modelu)' if Z.get('uzytkowe_z_pomieszczen', True) else '')), uz[0] if uz else Z['uzytkowe'], 1.5)])
         podp = []
@@ -728,7 +771,7 @@ def oblicz(model, zalozenia=None, zmiany=None):
         if stan_p == 'czerwony': uwagi.append(f'POZ.{nr}.1: płyta stropowa – element przeciążony (wykorzystanie {round(wyk_p)}%).')
         podp.append(dict(nr=f'POZ.{nr}.1', nazwa=(f'Strop {zm_s.get("nazwa")} gr. {t*100:.0f} cm, leff = {leff:.2f} m – zamiennik' if zm_s else f'Płyta stropowa gr. {t*100:.0f} cm, leff = {leff:.2f} m'),
                          zamiennik=dict(klucz=klucz_s, opis=f'{zm_s.get("nazwa")} {t*100:.0f} cm') if zm_s else None, elementy=[s['id'] for s in P['el']], obciazenia=T,
-                         ok=stan_p != 'czerwony', wyk=wyk_p, stan=stan_p, stany={s_['id']: stan_p for s_ in plyty},
+                         ok=stan_p != 'czerwony', wyk=wyk_p, stan=stan_p, stany={**{s_['id']: stan_p for s_ in plyty}, **{x['id']: stan_p for x in dod}},
                          schemat=dict(typ='płyta jednokierunkowa, pasmo 1 m', leff=r(leff), qd=T['suma_obl']), wymiarowanie=wp,
                          plyta=dict(leff=r(leff), pow=r(pow_, 1), ciagla=ciagla, beton=bet, t=r(t, 3), najwyzszy=najwyzszy, klucz=klucz_s, sys=(zm_s or {}).get('sys'), g0=r(g_wl, 3),
                                     obc=[w for w in T['wiersze'] if w['opis'] != opis_wl and not w['opis'].startswith('Strop wg warstw')],
