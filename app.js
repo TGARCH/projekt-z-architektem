@@ -432,16 +432,87 @@ async function trasa() {
 // ---------- obliczenia wstępne konstrukcji: kolory wykorzystania jak w grze z kratownicami ----------
 const OBL = { W: null, C: [], nr: '' };          // obliczenia wstępne bieżącego projektu – do klikania w 3D
 const STAN = { zielony: [0x16a34a, '< 70%'], zolty: [0xeab308, '70–100%'], czerwony: [0xdc2626, '> 100% – przeciążony'] };
+const WIDOK = (() => { try { return JSON.parse(localStorage.getItem('pza-widok-kon')) || {}; } catch { return {}; } })();   // tryb kolorów i przezroczystość – zapamiętane w przeglądarce
+function kolorZapasu(w) {                     // gradient: zielony (duży zapas) → żółty (70%) → czerwony (≥ 100%)
+  const h = w >= 100 ? 0 : w >= 70 ? 50 - (w - 70) / 30 * 40 : 140 - w / 70 * 90;
+  return new THREE.Color().setHSL(h / 360, 0.75, w >= 100 ? 0.45 : 0.42).getHex();
+}
 function kolorujWykorzystanie(W) {
   if (!W) return;
+  const zapas = WIDOK.tryb === 'zapas', przezr = !!WIDOK.przezr;
+  const bez = WIDOK.tryb === 'brak';
   for (const m of siatki) {
-    const st = W.stany?.[m.userData.id];
-    m.userData._kol ??= m.material.color.getHex();
-    if (st) { m.material.color.setHex(STAN[st][0]); m.material.opacity = 1; m.material.transparent = false; m.material.depthWrite = true; }
-    else if (['sciana', 'strop', 'dach', 'okno', 'drzwi', 'wyposazenie', 'pomieszczenie', 'teren', 'inne'].includes(m.userData.kat)) { m.material.transparent = true; m.material.opacity = .18; m.material.depthWrite = false; }
+    const st = W.stany?.[m.userData.id], w = W.wyki?.[m.userData.id], M = m.material;
+    m.userData._kol ??= M.color.getHex(); m.userData._mat ??= { transparent: M.transparent, opacity: M.opacity, depthWrite: M.depthWrite };
+    if (bez) { M.color.setHex(st && m === wybrany ? STAN[st][0] : m.userData._kol); Object.assign(M, m.userData._mat); }   // kolory wyłączone: model jak w architekturze, kolor tylko klikniętego
+    else if (st) {
+      m.material.color.setHex(zapas && w != null ? kolorZapasu(w) : STAN[st][0]);
+      Object.assign(m.material, przezr ? { transparent: true, opacity: 0.45, depthWrite: false } : { transparent: false, opacity: 1, depthWrite: true });
+    } else if (['sciana', 'strop', 'dach', 'okno', 'drzwi', 'wyposazenie', 'pomieszczenie', 'teren', 'inne'].includes(m.userData.kat)) { m.material.transparent = true; m.material.opacity = .18; m.material.depthWrite = false; }
     m.material.needsUpdate = true;
   }
-  document.getElementById('wkNaglowek').innerHTML = `<div class="legKon">${Object.entries(STAN).map(([k, [c, t]]) => `<span><i style="background:#${c.toString(16).padStart(6, '0')}"></i>${t}</span>`).join('')} <span class="mut sm">wykorzystanie nośności / ugięcia · kliknij element, żeby zobaczyć jego obliczenia</span></div>`;
+  const leg = bez ? '<span class="mut sm">kolory wyłączone – kolor pokazuje się na klikniętym elemencie</span>' : zapas ? `<span class="grad"><i></i>0% · zapas nośności · 70% · 100%+</span>` : Object.entries(STAN).map(([k, [c, t]]) => `<span><i style="background:#${c.toString(16).padStart(6, '0')}"></i>${t}</span>`).join('');
+  const h = document.getElementById('wkNaglowek');
+  h.innerHTML = `<div class="legKon">${leg}
+    <button class="chip${zapas || bez ? '' : ' on'}" data-tryb="sygnal">sygnalizacja</button><button class="chip${zapas ? ' on' : ''}" data-tryb="zapas">zapasy nośności</button>
+    <button class="chip${bez ? ' on' : ''}" data-tryb="brak">bez kolorów</button>
+    <button class="chip${przezr ? ' on' : ''}" data-przezr${bez ? ' disabled' : ''}>przezroczyste</button>
+    ${jestAdmin ? '<button class="chip" data-prez>tryb prezentacji</button>' : ''}
+    <span class="mut sm">kliknij element, żeby zobaczyć jego obliczenia</span></div>`;
+  const zapisz = () => { try { localStorage.setItem('pza-widok-kon', JSON.stringify(WIDOK)); } catch { } kolorujWykorzystanie(W); };
+  h.querySelectorAll('[data-tryb]').forEach(b => b.onclick = () => { WIDOK.tryb = b.dataset.tryb; zapisz(); });
+  h.querySelector('[data-przezr]').onclick = () => { WIDOK.przezr = !WIDOK.przezr; zapisz(); };
+  const bp = h.querySelector('[data-prez]'); if (bp) bp.onclick = () => prezentacja(true);
+}
+// ---------- tryb prezentacji: sam efekt dla klienta (bez liczb, norm, nazw typów i zasad modelowania) + nagrywanie filmu ----------
+const PREZ = { on: false, rec: null, c2: null, podpis: 'Konstrukcja sprawdzona już na etapie koncepcji', t0: 0 };
+const STAN_SLOWO = { zielony: 'z zapasem', zolty: 'blisko granicy', czerwony: 'do zmiany' };
+function rodzajEl(e) {
+  const t = (e.typ || '').toLowerCase();
+  if (/krokw|krokiew/.test(t)) return 'Krokiew'; if (/nadpro/.test(t)) return 'Nadproże'; if (/wieni/.test(t)) return 'Wieniec';
+  return { strop: 'Strop', belka: 'Belka', sciana: 'Ściana', slup: 'Słup', dach: 'Dach', fundament: 'Fundament', schody: 'Schody' }[e.kat] || 'Element';
+}
+function prezentacja(wl) {
+  PREZ.on = wl; document.body.classList.toggle('prez', wl);
+  let pas = document.getElementById('prezPas');
+  if (wl && !pas) {
+    pas = document.createElement('div'); pas.id = 'prezPas';
+    pas.innerHTML = `<div class="prezPodpis"><input id="prezTxt" value="${esc(PREZ.podpis)}" aria-label="Podpis filmu"></div>
+      <div class="prezLeg">${Object.entries(STAN).map(([k, [c]]) => `<span><i style="background:#${c.toString(16).padStart(6, '0')}"></i>${STAN_SLOWO[k]}</span>`).join('')}</div>
+      <div class="prezBtn"><button class="chip" data-p="obrot">obrót</button><button class="chip" data-p="nagraj">nagraj 20 s</button><button class="chip" data-p="koniec">zamknij</button><span class="prezSt sm"></span></div>
+      <div id="prezEl" hidden></div>`;
+    document.getElementById('scena').appendChild(pas);
+    pas.querySelector('#prezTxt').oninput = ev => PREZ.podpis = ev.target.value;
+    pas.querySelector('[data-p=obrot]').onclick = ev => { controls.autoRotate = !controls.autoRotate; controls.autoRotateSpeed = 1.2; ev.target.classList.toggle('on', controls.autoRotate); };
+    pas.querySelector('[data-p=nagraj]').onclick = () => nagrajFilm(20);
+    pas.querySelector('[data-p=koniec]').onclick = () => prezentacja(false);
+  }
+  if (pas) pas.hidden = !wl;
+  if (!wl) { controls.autoRotate = false; pas?.querySelector('[data-p=obrot]')?.classList.remove('on'); }
+  tip.hidden = true; resize();
+}
+function nagrajFilm(sek) {
+  const st = document.querySelector('#prezPas .prezSt');
+  if (PREZ.rec || !window.MediaRecorder) { if (!window.MediaRecorder) st.textContent = 'Ta przeglądarka nie nagrywa – użyj Chrome.'; return; }
+  const src = renderer.domElement, c2 = document.createElement('canvas'); c2.width = src.width; c2.height = src.height; PREZ.c2 = c2;
+  const typ = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || 'video/webm';
+  const rec = new MediaRecorder(c2.captureStream(30), { mimeType: typ, videoBitsPerSecond: 8e6 }), czesci = [];
+  rec.ondataavailable = e => e.data.size && czesci.push(e.data);
+  rec.onstop = () => { PREZ.rec = null; PREZ.c2 = null; st.textContent = '';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(czesci, { type: typ })); a.download = `prezentacja-konstrukcja.${typ.includes('mp4') ? 'mp4' : 'webm'}`; a.click(); };
+  if (!controls.autoRotate) document.querySelector('#prezPas [data-p=obrot]').click();
+  PREZ.rec = rec; PREZ.t0 = performance.now(); rec.start(); st.textContent = '● nagrywam…';
+  setTimeout(() => rec.state === 'recording' && rec.stop(), sek * 1000);
+}
+function klatkaFilmu() {                      // kopia klatki 3D + podpis i legenda – bez nazw typów i liczb
+  const c2 = PREZ.c2, g = c2.getContext('2d'), W = c2.width, H = c2.height, k = W / 1280;
+  g.drawImage(renderer.domElement, 0, 0, W, H);
+  const a = Math.min(1, (performance.now() - PREZ.t0) / 800);
+  g.globalAlpha = a; g.fillStyle = 'rgba(255,255,255,.88)'; g.fillRect(0, H - 86 * k, W, 86 * k);
+  g.fillStyle = '#111'; g.font = `600 ${30 * k}px Inter, sans-serif`; g.fillText(PREZ.podpis, 36 * k, H - 48 * k);
+  g.font = `400 ${18 * k}px Inter, sans-serif`; let x = 36 * k;
+  for (const [kl, [c]] of Object.entries(STAN)) { g.fillStyle = '#' + c.toString(16).padStart(6, '0'); g.fillRect(x, H - 32 * k, 14 * k, 14 * k); g.fillStyle = '#333'; g.fillText(STAN_SLOWO[kl], x + 22 * k, H - 19 * k); x += g.measureText(STAN_SLOWO[kl]).width + 56 * k; }
+  g.textAlign = 'right'; g.fillStyle = '#555'; g.fillText('TGARCHITEKT', W - 36 * k, H - 19 * k); g.textAlign = 'left'; g.globalAlpha = 1;
 }
 const pl = (x, d = 2) => x == null ? '' : Number(x).toLocaleString('pl-PL', { minimumFractionDigits: d, maximumFractionDigits: d });
 const plTxt = t => String(t).replace(/(\d)\.(\d)/g, (m, a, b, i, s) => /POZ\.[\d.]*$/.test(s.slice(0, i + 1)) ? m : a + ',' + b);   // przecinek dziesiętny, bez numerów pozycji
@@ -473,7 +544,7 @@ async function pokazObliczenia(p, b) {
       <div class="poz ${q.stan ? 'st-' + q.stan : ''}"><h3>${esc(q.nr)} ${esc(plTxt(q.nazwa))}${q.wyk != null ? ` <span class="wyk">${q.wyk >= 999 ? 'przekrój za mały' : pl(q.wyk, 0) + '%'}</span>` : ''}</h3>
       ${q.obciazenia ? tab(q.obciazenia) : ''}${q.schemat ? sch(q.schemat) : ''}
       ${q.wyniki?.length ? `<div class="lab">Wyniki i wymiarowanie</div><ul>${q.wyniki.map(x => `<li class="${/ > |za mały|nie spełniony/.test(x) ? 'zle' : ''}">${esc(plTxt(x))}</li>`).join('')}</ul>` : ''}
-      <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p>${q.plyta ? `<div class="sysStr" data-nr="${esc(q.nr)}"></div>` : ''}${q.mur ? `<div class="sysStr sysMur" data-nr="${esc(q.nr)}"></div>` : ''}${q.belka?.rodz === 'N' ? `<div class="sysStr sysNad" data-nr="${esc(q.nr)}"></div>` : ''}</div>`).join('')).join('')}`;
+      <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p>${q.plyta ? `<div class="sysStr" data-nr="${esc(q.nr)}"></div>` : ''}${q.mur ? `<div class="sysStr sysMur" data-nr="${esc(q.nr)}"></div>` : ''}${q.belka?.rodz === 'N' ? `<div class="sysStr sysNad" data-nr="${esc(q.nr)}"></div>` : ''}${q.krokiew ? `<div class="sysStr sysKr" data-nr="${esc(q.nr)}"></div>` : ''}</div>`).join('')).join('')}`;
   document.getElementById('oblPdf').onclick = () => { document.body.classList.add('drukObl'); document.querySelectorAll('#oTresc details').forEach(d => d.open = !d.classList.contains('zalForm') && !d.closest('.sysStr')); print(); };
   addEventListener('afterprint', () => document.body.classList.remove('drukObl'), { once: true });
   const fz = t.querySelector('.zf');
@@ -488,6 +559,8 @@ async function pokazObliczenia(p, b) {
   const C = await dane('data/cennik.json').catch(() => []);
   const nadp = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.belka?.rodz === 'N').map(q => [q.nr, q.belka]));
   document.querySelectorAll('.sysNad').forEach(el => porownajNadproza(el, nadp[el.dataset.nr], C));
+  const krok = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.krokiew).map(q => [q.nr, q.krokiew]));
+  document.querySelectorAll('.sysKr').forEach(el => porownajWiezbe(el, krok[el.dataset.nr], C));
   const plyty = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.plyta).map(q => [q.nr, q.plyta]));
   document.querySelectorAll('.sysStr:not(.sysMur)').forEach(el => porownajStropy(el, plyty[el.dataset.nr], C));
   const mury = Object.fromEntries(W.pozycje.flatMap(P => P.pod).filter(q => q.mur).map(q => [q.nr, q.mur]));
@@ -621,6 +694,55 @@ function porownajNadproza(el, B, C) {
     el.querySelector('.sWyn').insertAdjacentHTML('afterbegin', `<div class="sm"><b>${b.textContent[0].toUpperCase() + b.textContent.slice(1)}:</b> ${esc(best.S.nazwa)}, ${esc(best.o.et)}</div>`);
   });
   nSys.value = B.mat === 'beton' ? 'zel' : 'ipe'; opcje(B.h); rysuj();
+}
+// ---------- porównanie więźby dachowej (krokwie z modelu, układ nieokreślony) – wstępne ----------
+const KROKWIE_PRZ = [[6, 14], [6, 16], [8, 14], [8, 16], [8, 18], [8, 20], [10, 20], [10, 22], [12, 22], [12, 24], [14, 24]];
+const WIEZBY = C => { const c = cena(C, /Więźba dachowa/i) ?? 190, mat = (C.find(x => /Więźba dachowa/i.test(x.nazwa))?.mat ?? 110) / c;
+  return [
+    { id: 'kr', nazwa: 'Krokwiowa (bez podpór pośrednich)', l: K => K.lcal, dop: [1, 1], uw: 'krokwie oparte tylko na murłacie i w kalenicy – duży rozpór, wieniec/ściągi' },
+    { id: 'je', nazwa: 'Jętkowa', l: K => 0.6 * K.lcal, dop: [1.15, 1.1], uw: 'jętka w ok. 2/3 wysokości – przęsło krokwi ok. 0,6 długości (uproszczenie)' },
+    { id: 'pk', nazwa: 'Płatwiowo-kleszczowa', l: K => 0.55 * K.lcal, dop: [1.3, 1.25], uw: 'płatwie ze słupkami i mieczami, kleszcze – przęsło krokwi ok. połowy; płatwie liczone osobno' },
+    { id: 'wi', nazwa: 'Wiązary prefabrykowane', wiazar: true, l: K => 0.5 * K.lcal, dop: [1, 1], uw: 'dobór i obliczenia producenta; montaż dźwigiem, poddasze praktycznie nieużytkowe – cena założenie' },
+  ].map(S => ({ ...S, cena: (b, h, a) => S.wiazar ? 170 : c * (mat * S.dop[0] * (b * h / a) / (0.08 * 0.18 / 0.9) + (1 - mat) * S.dop[1]) })); };
+function krokiewWyk(K, l, b, h, a) {
+  const ca = Math.cos(K.alfa * Math.PI / 180), gp = K.pokr * a / ca, gw = 5 * b * h / ca, sh = K.mu * K.sk * a;
+  const qd = (1.35 * (gp + gw) + 1.5 * sh) * ca * ca + 0.9 * K.w * a, qk = (gp + gw + sh) * ca * ca + 0.6 * K.w * a, Ls = l / ca;
+  const W = b * h * h / 6, I = b * h ** 3 / 12, M = qd * Ls * Ls / 8, V = qd * Ls / 2;
+  const sig = M / W / 1000, tau = 1.5 * V / (b * h) / 1000, u = 5 * qk * Ls ** 4 / (384 * 11e6 * I) * 1.6 * 1000;
+  return Math.max(sig / (24 * 0.8 / 1.3), tau / (4 * 0.8 / 1.3), u / (Ls * 1000 / 200)) * 100;
+}
+function porownajWiezbe(el, K, C) {
+  if (!K) return;
+  const sys = WIEZBY(C), kol = w => w > 100 ? 'czerwony' : w >= 70 ? 'zolty' : 'zielony', ROZ = [0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2];
+  const pow = K.n * K.a * (K.lcal + K.wsp) / Math.cos(K.alfa * Math.PI / 180);     // połać objęta krokwiami z modelu
+  const policz = (S, a, p) => { const [b, h] = p.map(x => x / 100), wyk = S.wiazar ? 60 : krokiewWyk(K, S.l(K), b, h, a);
+    return { S, a, p, b, h, wyk, koszt: S.cena(b, h, a) * pow, kg: S.wiazar ? 18 : 500 * b * h / a * S.dop[0] / Math.cos(K.alfa * Math.PI / 180) }; };
+  const najm = (S, a) => policz(S, a, S.wiazar ? [5, 15] : KROKWIE_PRZ.find(p => policz(S, a, p).wyk <= 100) || KROKWIE_PRZ.at(-1));
+  const rysuj = () => {
+    const S = sys.find(x => x.id === el.querySelector('.kSys').value), a = +el.querySelector('.kRoz').value, R = policz(S, a, el.querySelector('.kPrz').value.split('x').map(Number));
+    el.querySelector('.sWyn').innerHTML = `<span class="wyk st-${kol(R.wyk)}">${S.wiazar ? 'producent' : pl(R.wyk, 0) + '%'}</span> ${S.wiazar ? 'wiązary – przekroje wg producenta' : `krokwie ${R.p[0]}×${R.p[1]} cm co ${pl(a)} m, przęsło w rzucie ${pl(S.l(K))} m`} · drewno ok. ${pl(R.kg, 0)} kg/m² · koszt ok. <b>${Math.round(R.koszt).toLocaleString('pl-PL')} zł</b> netto (${Math.round(R.koszt / pow)} zł/m² × ${pl(pow, 0)} m² połaci)<br><span class="mut sm">${esc(S.uw)}</span>`;
+    el.querySelector('.sTab').innerHTML = `<table class="obc"><thead><tr><th>Układ więźby</th><th>Najmniejsza krokiew co ${pl(a)} m</th><th>Wykorzystanie</th><th>Drewno</th><th>Koszt</th></tr></thead><tbody>${sys.map(X => { const k = najm(X, a);
+      return `<tr class="${X.id === S.id ? 'akt' : ''}"><td>${esc(X.nazwa)}</td><td>${X.wiazar ? 'wg producenta' : k.wyk <= 100 ? `${k.p[0]}×${k.p[1]} cm` : '<span class="zle">poza zakresem</span>'}</td><td>${X.wiazar ? '–' : `<span class="wyk st-${kol(k.wyk)}">${pl(k.wyk, 0)}%</span>`}</td><td>${pl(k.kg, 0)} kg/m²</td><td>${Math.round(k.koszt).toLocaleString('pl-PL')} zł</td></tr>`; }).join('')}</tbody></table>`;
+  };
+  el.innerHTML = `<details open><summary>Porównaj więźbę dachową – na żywo</summary>
+    <div class="row sRow"><label class="sm">Układ <select class="kSys">${sys.map(S => `<option value="${S.id}">${esc(S.nazwa)}</option>`).join('')}</select></label>
+    <label class="sm">Rozstaw <select class="kRoz">${ROZ.map(a => `<option value="${a}">${pl(a)} m</option>`).join('')}</select></label>
+    <label class="sm">Krokiew <select class="kPrz">${KROKWIE_PRZ.map(p => `<option value="${p.join('x')}">${p[0]}×${p[1]} cm</option>`).join('')}</select></label></div>
+    <div class="row sCel"><span class="sm mut">Wybierz za mnie:</span><button class="chip" data-cel="koszt">najtańsza</button><button class="chip" data-cel="kg">najlżejsza</button><button class="chip" data-cel="h">najniższa krokiew</button></div>
+    <div class="sWyn"></div><div class="lab">Wszystkie układy – α = ${pl(K.alfa, 0)}°, krokiew od podpory do kalenicy ${pl(K.lcal)} m w rzucie</div><div class="scroll sTab"></div>
+    <p class="mut sm">Model nie mówi, jaki to układ więźby – porównanie pokazuje, jakie krokwie wyjdą w każdym z nich. Pokrycie, śnieg i wiatr jak w zestawieniu powyżej. Ceny netto wg cennika więźby (m² połaci), przeliczone na ilość drewna; dopłaty za płatwie, słupki i jętki – założenie. Wstępnie – do weryfikacji przez konstruktora.</p></details>`;
+  const kSys = el.querySelector('.kSys'), kRoz = el.querySelector('.kRoz'), kPrz = el.querySelector('.kPrz');
+  const bez = () => el.querySelectorAll('[data-cel]').forEach(x => x.classList.remove('on'));
+  const ustaw = R => { kSys.value = R.S.id; kRoz.value = String(R.a); kPrz.value = R.p.join('x'); kPrz.disabled = !!R.S.wiazar; rysuj(); };
+  kSys.onchange = kRoz.onchange = () => { bez(); ustaw(najm(sys.find(x => x.id === kSys.value), +kRoz.value)); };
+  kPrz.onchange = () => { bez(); rysuj(); };
+  el.querySelectorAll('[data-cel]').forEach(b => b.onclick = () => {
+    const pole = b.dataset.cel, kand = sys.filter(X => !(pole === 'h' && X.wiazar)).flatMap(X => ROZ.map(a => najm(X, a))).filter(k => k.wyk <= 100);
+    const best = kand.reduce((x, k) => k[pole] < x[pole] - 1e-9 || (Math.abs(k[pole] - x[pole]) < 1e-9 && k.koszt < x.koszt) ? k : x);
+    ustaw(best); el.querySelectorAll('[data-cel]').forEach(x => x.classList.toggle('on', x === b));
+    el.querySelector('.sWyn').insertAdjacentHTML('afterbegin', `<div class="sm"><b>${b.textContent[0].toUpperCase() + b.textContent.slice(1)}:</b> ${esc(best.S.nazwa)}${best.S.wiazar ? '' : `, krokwie ${best.p[0]}×${best.p[1]} cm`} co ${pl(best.a)} m</div>`);
+  });
+  ustaw({ S: sys[0], a: ROZ.reduce((x, r) => Math.abs(r - K.a) < Math.abs(x - K.a) ? r : x), p: KROKWIE_PRZ.reduce((x, p) => Math.abs(p[0] - K.b * 100) + Math.abs(p[1] - K.h * 100) < Math.abs(x[0] - K.b * 100) + Math.abs(x[1] - K.h * 100) ? p : x) });
 }
 function hcWyk(t, leff, qk) {                      // kanałowe: rozpiętość graniczna ok. 40·h przy lekkim stropie, maleje z obciążeniem
   const lmax = t * 40 * Math.min(1, 5 / Math.max(qk, 1)) ** 0.25;
@@ -798,7 +920,7 @@ function trafienie(ev) {
 }
 renderer.domElement.addEventListener('pointermove', ev => {
   const o = trafienie(ev);
-  if (o) { tip.hidden = false; tip.textContent = o.userData.komentarz; const r = box.getBoundingClientRect(); tip.style.left = ev.clientX - r.left + 14 + 'px'; tip.style.top = ev.clientY - r.top + 10 + 'px'; }
+  if (o && !PREZ.on) { tip.hidden = false; tip.textContent = o.userData.komentarz; const r = box.getBoundingClientRect(); tip.style.left = ev.clientX - r.left + 14 + 'px'; tip.style.top = ev.clientY - r.top + 10 + 'px'; }
   else tip.hidden = true;
 });
 let dol; renderer.domElement.addEventListener('pointerdown', e => dol = [e.clientX, e.clientY]);
@@ -810,7 +932,7 @@ function zaznacz(o) {
   if (wybrany) wybrany.material.emissive?.setHex(0);
   wybrany = o || null;
   const d = document.getElementById('element');
-  if (!o) { d.className = 'element pusty'; d.textContent = 'Kliknij element w modelu.'; return; }
+  if (!o) { if (OBL.W && WIDOK.tryb === 'brak') kolorujWykorzystanie(OBL.W); d.className = 'element pusty'; d.textContent = 'Kliknij element w modelu.'; return; }
   o.material.emissive?.setHex(0x7c2d12);
   const e = o.userData, [mn, mx] = e.bbox;
   const wiersze = Object.entries(e.wymiary || {}).filter(([, v]) => typeof v === 'number')
@@ -819,17 +941,24 @@ function zaznacz(o) {
   d.innerHTML = `<h4>${e.komentarz}</h4><div>${e.typ ?? ''}${e.material ? ' · ' + e.material : ''}</div>
     <table><tr><td>Klasa</td><td>${esc(String(e.ifc || "").replace(/^Ifc/, ""))}</td></tr>
     <tr><td>Rzędne (lokalnie)</td><td>${zl(mn[2], 2)} – ${zl(mx[2], 2)} m</td></tr>${e.pomieszczenie ? `<tr><td>Pomieszczenie</td><td>${esc(e.pomieszczenie)}</td></tr>` : ''}${e.kat === 'elektryka' ? `<tr><td>Wysokość montażu</td><td>${e.wys_montazu != null ? zl(e.wys_montazu, 2) + ' m' : '–'}</td></tr><tr><td>Obwód / Panel</td><td>${esc(e.obwod || '–')} / ${esc(e.panel || '–')}</td></tr>` : ''}${wiersze}</table>`;
+  if (OBL.W && WIDOK.tryb === 'brak') kolorujWykorzystanie(OBL.W);
+  if (PREZ.on) {                                 // klient widzi tylko rodzaj elementu i słowny stan
+    const pe = document.getElementById('prezEl'), st = OBL.W?.stany?.[e.id];
+    pe.hidden = false; pe.innerHTML = `<b>${rodzajEl(e)}</b>${st ? ` <span class="wyk st-${st}">${STAN_SLOWO[st]}</span>` : ''}`;
+    return;
+  }
   // obliczenia wstępne konstrukcji: pozycja klikniętego elementu
   const q = OBL.W?.pozycje.flatMap(P => P.pod).find(x => (x.elementy || []).includes(e.id));
   if (q) {
     const stEl = OBL.W.stany?.[e.id] || q.stan;
     d.insertAdjacentHTML('afterbegin', `<div class="poz elPoz ${stEl ? 'st-' + stEl : ''}"><h3>${esc(q.nr)} ${esc(plTxt(q.nazwa))}${q.wyk != null ? ` <span class="wyk">${q.wyk >= 999 ? 'przekrój za mały' : pl(q.wyk, 0) + '%'}</span>` : ''}</h3>
       ${q.wyniki?.length ? `<ul>${q.wyniki.map(x => `<li class="${/ > |za mały|nie spełniony/.test(x) ? 'zle' : ''}">${esc(plTxt(x))}</li>`).join('')}</ul>` : ''}
-      <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p>${q.plyta ? '<div class="sysStr"></div>' : ''}${q.mur ? '<div class="sysStr sysMur"></div>' : ''}${q.belka?.rodz === 'N' ? '<div class="sysStr sysNad"></div>' : ''}
+      <p class="przyj"><b>Przyjęto:</b> ${esc(plTxt(q.przyjeto))}</p>${q.plyta ? '<div class="sysStr"></div>' : ''}${q.mur ? '<div class="sysStr sysMur"></div>' : ''}${q.belka?.rodz === 'N' ? '<div class="sysStr sysNad"></div>' : ''}${q.krokiew ? '<div class="sysStr sysKr"></div>' : ''}
       <a class="chip" href="#/projekt/${encodeURIComponent(OBL.nr)}/konstrukcja/obliczenia">Pełne obliczenia →</a></div>`);
     if (q.plyta) porownajStropy(d.querySelector('.sysStr'), q.plyta, OBL.C || []);
     if (q.mur) porownajSciany(d.querySelector('.sysMur'), q.mur, OBL.C || []);
     if (q.belka?.rodz === 'N') porownajNadproza(d.querySelector('.sysNad'), q.belka, OBL.C || []);
+    if (q.krokiew) porownajWiezbe(d.querySelector('.sysKr'), q.krokiew, OBL.C || []);
   }
 }
 
@@ -931,4 +1060,4 @@ function rysujAlternatywe(pokaz, qd, qk, L) {
   etyk(`Rozwiązanie: ${w.n}, P3 przesuwna`, (p[1].x + p[2].x) / 2, y, z0 + w.h + 0.3, 'wym');
 }
 
-function petla() { requestAnimationFrame(petla); controls.update(); renderer.render(scene, camera); labels.render(scene, camera); }
+function petla() { requestAnimationFrame(petla); controls.update(); renderer.render(scene, camera); labels.render(scene, camera); if (PREZ.c2) klatkaFilmu(); }

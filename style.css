@@ -332,3 +332,17 @@ body.naStarcie .wrap{padding-top:0}
 .opisK h4{margin:12px 0 4px;font-size:14px}.opisK p{margin:0 0 6px;font-size:13.5px;line-height:1.5}
 @media print{body.drukObl .chipy,body.drukObl .legenda,body.drukObl .oblPas,body.drukObl .zalForm,body.drukObl .sysStr,body.drukObl .legKon .chip,body.drukObl .parts,body.drukObl header.top,body.drukObl footer{display:none!important}
 body.drukObl #opisWidok .lead{display:block!important}body.drukObl .poz{break-inside:avoid}body.drukObl .opisK{border:0;padding:0}body.drukObl summary{list-style:none}}
+.legKon .chip{padding:2px 10px;font-size:12px}.legKon .chip.on{background:var(--ink,#111);color:#fff}
+.legKon .grad i{display:inline-block;width:90px;height:10px;border-radius:5px;vertical-align:middle;margin-right:6px;background:linear-gradient(90deg,hsl(140,75%,42%),hsl(50,75%,42%) 70%,hsl(10,75%,42%) 99%,hsl(0,75%,45%))}
+
+/* tryb prezentacji */
+body.prez header.top,body.prez .parts,body.prez #mChipy,body.prez #wkNaglowek,body.prez #widok aside,body.prez .pomoc,body.prez footer,body.prez #powiazanie,body.prez .card{display:none!important}
+body.prez #widok{grid-template-columns:minmax(0,1fr)!important}
+body.prez #scena{position:fixed;inset:0;height:100vh;z-index:60;border-radius:0;border:0}
+#prezPas{position:absolute;inset:auto 0 0 0;padding:12px 16px;background:rgba(255,255,255,.88);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:14px}
+#prezPas .prezPodpis input{font:600 17px Inter,sans-serif;border:0;border-bottom:1px dashed var(--line);background:transparent;min-width:min(420px,80vw)}
+#prezPas .prezLeg{display:flex;gap:14px}#prezPas .prezLeg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#prezPas .prezBtn{display:flex;gap:6px;align-items:center;margin-left:auto}#prezPas .chip{min-height:28px;font-size:13px}
+#prezEl{position:absolute;bottom:calc(100% + 10px);left:16px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
+#prezEl .wyk{color:#fff;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;margin-left:6px}
+#prezEl .wyk.st-zielony{background:#16a34a}#prezEl .wyk.st-zolty{background:#ca8a04}#prezEl .wyk.st-czerwony{background:#dc2626}
