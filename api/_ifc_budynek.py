@@ -79,6 +79,16 @@ def etap(ps):
     return ('projektowany' if utw else None), utw
 
 
+def profil_rvt(ps):
+    """Przekrój ramy konstrukcyjnej z Revita (Analiza konstrukcyjna + Geometria sekcji): W [m³], A [m²], h, b [m], nazwa."""
+    a, g, d = ps.get('Analiza konstrukcyjna') or {}, ps.get('Geometria sekcji konstrukcyjnej') or {}, ps.get('Dane identyfikacyjne') or {}
+    W = a.get('Oś główna modułu sprężystości podłużnej') or a.get('Strong Axis Elastic Modulus')
+    if not (W or g.get('Wysokość')): return None
+    h, b = g.get('Wysokość') or g.get('Height'), g.get('Szerokość') or g.get('Width')
+    sk = 0.01 if (h or 0) > 2 else 1.0                          # parametry sekcji w cm (jednostki projektu) albo w m
+    return {k: v for k, v in dict(W=W, A=a.get('Powierzchnia przekroju') or a.get('Section Area'), h=h and h * sk, b=b and b * sk,
+            tw=(g.get('Grubość środnika') or 0) * sk or None, nazwa=d.get('Klucz nazwy przekroju') or d.get('Section Name Key')).items() if v}
+
 def kom(ps):
     for p in ps.values():
         if p.get('Komentarze'): return str(p['Komentarze'])
@@ -111,6 +121,7 @@ def konwertuj(src, nazwa=None):
                           kondygnacja=getattr((st.Decomposes[0].RelatingObject if st is not None and st.is_a() == 'IfcSpace' and st.Decomposes else st), 'Name', None),
                           material=material(e, ps), konstr=konstr(kom(ps)), nosna=nosna(ps), etap=etap(ps)[0], etap_nazwa=etap(ps)[1],
                           funkcja=ps.get('Budowa', {}).get('Funkcja') or ps.get('Construction', {}).get('Function') or None,
+                          profil=profil_rvt(ps) if e.is_a() in ('IfcBeam', 'IfcColumn', 'IfcMember') else None,
                           warstwy=warstwy(e, sk) if e.is_a() in ('IfcWall', 'IfcWallStandardCase', 'IfcSlab', 'IfcRoof') else None,
                           wymiary={k: (round(x, 3) if isinstance(x, float) else x) for k, x in ps.get('Wymiary', {}).items() if k != 'id' and isinstance(x, (int, float))},
                           _v=v, _t=t))
